@@ -776,18 +776,16 @@
           }
         }
         g.restore();
-        // perimeter walls and openings copied from sketch
+        // perimeter walls, closed on all four sides
         function wall(x, y, X, Y) {
           line(x + 4, y + 6, X + 4, Y + 6, "#87978477", 15);
           line(x, y, X, Y, "#728473", 12);
           line(x, y - 2, X, Y - 2, "#f2f2e7", 8);
         }
-        wall(63, 83, 162, 83);
-        wall(300, 83, 925, 83);
+        wall(63, 83, 925, 83);
         wall(925, 83, 925, 464);
         wall(925, 464, 63, 464);
-        wall(63, 464, 63, 372);
-        wall(63, 83, 63, 149);
+        wall(63, 464, 63, 83);
         // Cổng hai cánh, trụ và tay cầm
         shadow(28, 148, 75, 224, 6);
         for (const y of [156, 262]) {
@@ -940,11 +938,11 @@
         }
       }
       const living = [
-        { x: 84, y: 104, hint: "Cửa sắt inox màu bạc phía ngoài, bên trái phòng khách." },
-        { x: 228, y: 272, hint: "Qua cửa sắt là lớp cửa kính phía trong." },
-        { x: 487, y: 280, hint: "Tivi đặt sát bức tường phía dưới sơ đồ." },
-        { x: 836, y: 307, hint: "Bàn nước màu đen đặt dọc ở góc trên bên phải." },
-        { x: 410, y: 210, hint: "Bộ ghế gỗ nâu có hai gối vàng, kê sát tường, đối diện tivi." },
+        { x: 125, y: 260, hint: "Cửa sắt inox màu bạc bên trái phòng khách." },
+        { x: 461, y: 370, hint: "Đi vào, nhìn tivi đặt sát bức tường phía dưới sơ đồ." },
+        { x: 888, y: 300, hint: "Bàn nước màu đen đặt dọc sát tường bên phải; phía dưới là lối ra cầu thang." },
+        { x: 700, y: 195, hint: "Bộ ghế gỗ nâu gồm một ghế dài và một ghế ngắn, kê sát tường trên, từ mép trái kéo đến gần bàn nước." },
+        { x: 517, y: 265, hint: "Từ bộ ghế, ngước lên quạt trần treo ngay chính giữa phòng." },
       ];
       function drawLiving() {
         g.setTransform(c.width / 1000, 0, 0, c.height / 520, 0, 0);
@@ -969,14 +967,12 @@
           [87, 43, 87, 183],
           [87, 338, 87, 466],
           [87, 466, 948, 466],
-          [948, 466, 948, 286],
-          [948, 43, 948, 59],
+          [948, 43, 948, 250],
         ]) {
           line(...a, "#788573", 14);
           line(...a, "#f9f8ee", 8);
         }
-        // Two door layers
-        shadow(28, 179, 117, 165, 4);
+        shadow(28, 179, 49, 165, 4);
         const steel = g.createLinearGradient(26, 0, 75, 0);
         ["#828e96", "#e2e8eb", "#ffffff", "#adb9c1", "#eef3f6", "#929da5"].forEach((v, i) =>
           steel.addColorStop(i / 5, v),
@@ -988,15 +984,7 @@
         }
         line(28, 260, 72, 260, "#535e67", 5);
         rr(41, 251, 19, 5, 2, "#e2b561");
-        rr(100, 178, 49, 166, 3, "#b7e5ef", "#436172");
-        for (let y of [184, 264]) {
-          rr(105, y, 39, 72, 2, "#a1d4e3", "#f8ffff");
-          line(111, y + 42, 137, y + 13, "#ddfaff", 5);
-          line(114, y + 54, 138, y + 27, "#edfaff", 2);
-        }
-        rr(135, 234, 6, 49, 2, "#48616a");
-        // Wooden bench
-        shadow(248, 62, 316, 101, 5);
+        // Wooden bench set: a long and a short bench side by side
         function timber(x, y, w, h) {
           const grain = g.createLinearGradient(x, y, x + (h > w ? w : 0), y + (w >= h ? h : 0));
           ["#d79b60", "#ae662f", "#965023", "#713711"].forEach((c, i) => grain.addColorStop(i / 3, c));
@@ -1011,33 +999,40 @@
               g.stroke();
             }
         }
-        for (let x of [254, 352, 451, 548]) timber(x, 58, 10, 50);
-        for (let i = 0; i < 3; i++) for (let j = 0; j < 5; j++) timber(271 + i * 98 + j * 16, 65, 8, 32);
-        timber(248, 54, 315, 13);
-        timber(254, 90, 304, 9);
-        for (let i = 0; i < 4; i++) timber(261, 99 + i * 13, 289, 12);
-        timber(248, 151, 315, 12);
-        for (let x of [246, 539]) {
-          timber(x, 61, 24, 98);
-          line(x + 6, 69, x + 6, 144, "#e8ab6a", 1.5);
-          for (let y of [64, 150]) {
-            ellipse(x + 12, y, 12, 11, "#653514");
-            ellipse(x + 12, y - 2, 9, 8, "#b77438");
-            ellipse(x + 12, y - 2, 5, 5, "#86441e");
+        function bench(x, w, n, cushions) {
+          const sec = (w - 25) / n;
+          shadow(x + 2, 62, w - 1, 101, 5);
+          for (let i = 0; i <= n; i++) timber(x + 8 + i * sec, 58, 10, 50);
+          for (let i = 0; i < n; i++)
+            for (let j = 0; j < Math.floor((sec - 10) / 16); j++) timber(x + 25 + i * sec + j * 16, 65, 8, 32);
+          timber(x + 2, 54, w - 2, 13);
+          timber(x + 8, 90, w - 13, 9);
+          for (let i = 0; i < 4; i++) timber(x + 15, 99 + i * 13, w - 28, 12);
+          timber(x + 2, 151, w - 2, 12);
+          for (let ax of [x, x + w - 24]) {
+            timber(ax, 61, 24, 98);
+            line(ax + 6, 69, ax + 6, 144, "#e8ab6a", 1.5);
+            for (let y of [64, 150]) {
+              ellipse(ax + 12, y, 12, 11, "#653514");
+              ellipse(ax + 12, y - 2, 9, 8, "#b77438");
+              ellipse(ax + 12, y - 2, 5, 5, "#86441e");
+            }
+          }
+          for (let [cx, tilt] of cushions) {
+            g.save();
+            g.translate(cx, 116);
+            g.rotate(tilt);
+            shadow(-19, -16, 40, 36, 7);
+            rr(-20, -18, 40, 36, 7, "#edba70", "#b88950");
+            line(-13, 0, 13, 0, "#ffda99", 3);
+            g.restore();
           }
         }
-        for (let x of [302, 509]) {
-          g.save();
-          g.translate(x, 116);
-          g.rotate(x === 302 ? 0.23 : -0.23);
-          shadow(-19, -16, 40, 36, 7);
-          rr(-20, -18, 40, 36, 7, "#edba70", "#b88950");
-          line(-13, 0, 13, 0, "#ffda99", 3);
-          g.restore();
-        }
+        bench(95, 485, 5, [[151, 0.23]]);
+        bench(592, 164, 2, [[674, -0.23]]);
         // Table with tea set
         g.save();
-        g.translate(836, 155);
+        g.translate(888, 155);
         g.rotate(Math.PI / 2);
         g.translate(-827, -123);
         const black = g.createLinearGradient(740, 75, 910, 170);
@@ -1058,7 +1053,11 @@
           ellipse(851, y, 7, 7, "#9e572a");
         }
         g.restore();
-        // Television
+        // Television, scaled down against the bottom wall
+        g.save();
+        g.translate(461, 452);
+        g.scale(0.55, 0.55);
+        g.translate(-461, -452);
         shadow(327, 381, 268, 70, 8);
         rr(326, 380, 270, 72, 6, "#946742");
         rr(335, 386, 252, 59, 5, "#c09872");
@@ -1071,15 +1070,32 @@
         line(384, 415, 427, 377, "#6a91a1", 5);
         line(404, 414, 443, 379, "#688998", 2);
         ellipse(549, 431, 2, 2, "#a5e094");
+        g.restore();
+        // Ceiling fan, overhead view
+        g.save();
+        g.translate(517, 265);
+        for (let i = 0; i < 3; i++) {
+          g.save();
+          g.rotate(-Math.PI / 2 + (i * 2 * Math.PI) / 3);
+          shadow(12, -9, 38, 18, 8);
+          rr(10, -9, 38, 18, 8, "#f3f1e8", "#9aa39a");
+          line(17, 0, 42, 0, "#ffffff", 3);
+          rr(8, -4, 14, 8, 2, "#8a948f");
+          g.restore();
+        }
+        ellipse(0, 0, 16, 16, "#7c8782");
+        ellipse(0, 0, 12, 12, "#dfe3dc");
+        ellipse(0, 0, 4, 4, "#6b7671");
+        g.restore();
         const links = [
-          [53, 175],
-          [153, 265],
-          [486, 357],
-          [836, 249],
-          [410, 166],
+          [75, 260],
+          [461, 400],
+          [888, 249],
+          [700, 163],
+          [517, 265],
         ];
         living.forEach(({ x, y }, i) => line(x, y, ...links[i], "#456356", 2));
-        const path = [living[0], { x: 221, y: 115 }, ...living.slice(1)];
+        const path = living;
         g.save();
         g.setLineDash([8, 9]);
         g.beginPath();
@@ -1088,7 +1104,7 @@
         g.lineWidth = 3;
         g.stroke();
         g.restore();
-        for (let i = 1; i < 5; i++) {
+        for (let i = 0; i < 4; i++) {
           const a = path[i],
             b = path[i + 1];
           g.save();
@@ -1245,37 +1261,43 @@
         }
       }
       const kitchen = [
-        { x: 470, y: 378, hint: "Bắt đầu ở dãy ghế để đồ kê cạnh nhau sát tường dưới." },
-        { x: 750, y: 365, hint: "Đi dọc tường dưới sang phải, tủ lạnh sát tường phải, cửa quay về phía dãy ghế." },
-        { x: 805, y: 232, hint: "Đi lên qua lối đi, lò vi sóng đặt trên kệ sát tường phải, quay cùng hướng tủ lạnh." },
-        { x: 652, y: 222, hint: "Đi sang trái đến bếp từ đặt trên kệ bếp." },
-        { x: 240, y: 222, hint: "Tiếp tục sang trái, bồn rửa bát ở phía trái kệ bếp." },
+        { x: 394, y: 325, hint: "Bước vào từ lối bên trái, dãy ghế để đồ kê cạnh nhau sát tường dưới." },
+        { x: 620, y: 385, hint: "Đi dọc tường dưới sang phải, tủ lạnh sát tường phải, cửa quay về phía dãy ghế." },
+        { x: 655, y: 245, hint: "Đi lên, lò vi sóng đặt trên kệ sát tường phải, ngay dưới lối ra ngoài, quay cùng hướng tủ lạnh." },
+        { x: 535, y: 195, hint: "Đi sang trái đến bếp từ đặt trên kệ bếp." },
+        { x: 322, y: 195, hint: "Tiếp tục sang trái, bồn rửa bát ở phía trái kệ bếp." },
       ];
+      const kitchenZoom = 1.2,
+        kitchenHeight = 560;
       function drawKitchen() {
-        g.setTransform(c.width / 1000, 0, 0, c.height / 520, 0, 0);
-        rr(0, 0, 1000, 520, 0, "#e4e9df");
+        g.setTransform(c.width / 1000, 0, 0, c.height / kitchenHeight, 0, 0);
+        rr(0, 0, 1000, kitchenHeight, 0, "#e4e9df");
+        g.translate(500, kitchenHeight / 2);
+        g.scale(kitchenZoom, kitchenZoom);
+        g.translate(-500, -260);
         g.save();
         g.beginPath();
-        g.rect(48, 100, 884, 328);
+        g.rect(230, 70, 540, 380);
         g.clip();
-        for (let i = 0; i < 16; i++)
-          for (let j = 0; j < 6; j++) rr(48 + 56 * i, 100 + 56 * j, 55, 55, 1, (i + j) % 2 ? "#e7dfcf" : "#ece5d6");
+        for (let i = 0; i < 10; i++)
+          for (let j = 0; j < 7; j++) rr(230 + 56 * i, 70 + 56 * j, 55, 55, 1, (i + j) % 2 ? "#e7dfcf" : "#ece5d6");
         g.restore();
         for (const a of [
-          [48, 100, 932, 100],
-          [48, 100, 48, 428],
-          [48, 428, 932, 428],
-          [932, 428, 932, 300],
-          [932, 100, 932, 222],
+          [230, 70, 770, 70],
+          [230, 70, 230, 320],
+          [230, 450, 770, 450],
+          [770, 450, 770, 180],
         ]) {
           line(...a, "#788573", 14);
           line(...a, "#f9f8ee", 8);
         }
         // Countertop along the top wall
-        shadow(55, 107, 695, 58, 3);
-        rr(55, 107, 695, 58, 3, "#f3f1ea", "#a9aea4");
-        line(57, 161, 748, 161, "#d4d5cc", 4);
+        shadow(237, 77, 383, 58, 3);
+        rr(237, 77, 383, 58, 3, "#f3f1ea", "#a9aea4");
+        line(239, 131, 618, 131, "#d4d5cc", 4);
         // Sink
+        g.save();
+        g.translate(82, -30);
         const steel = g.createLinearGradient(178, 113, 302, 159);
         ["#9fb0b8", "#eef4f6", "#b4c3ca"].forEach((v, i) => steel.addColorStop(i / 2, v));
         rr(178, 113, 124, 46, 6, steel, "#6f838c");
@@ -1284,7 +1306,10 @@
         ellipse(240, 113, 7, 7, "#8a9ca5");
         line(240, 113, 240, 131, "#5f747d", 6);
         line(240, 113, 240, 129, "#dfe8ec", 2);
+        g.restore();
         // Induction hob
+        g.save();
+        g.translate(-118, -30);
         const hob = g.createLinearGradient(583, 112, 723, 158);
         ["#1b1d20", "#3a3d41", "#111214"].forEach((v, i) => hob.addColorStop(i / 2, v));
         shadow(583, 112, 140, 46, 6);
@@ -1298,9 +1323,10 @@
         rr(628, 149, 50, 6, 3, "#2b2e32");
         for (const x of [636, 648, 660]) ellipse(x, 152, 1.8, 1.8, "#cfd3d6");
         ellipse(671, 152, 2, 2, "#e8553a");
+        g.restore();
         // Microwave on a cabinet against the right wall, facing the same way as the fridge
         g.save();
-        g.translate(893.5, 177);
+        g.translate(731.5, 245);
         shadow(-31.5, -40, 63, 80, 3);
         rr(-31.5, -40, 63, 80, 3, "#e9c79c", "#a07446");
         line(-28.5, -38, -28.5, 38, "#c99b68", 3);
@@ -1318,7 +1344,7 @@
         g.restore();
         // Fridge against the right wall, doors facing the chairs
         g.save();
-        g.translate(882.5, 365);
+        g.translate(720.5, 387);
         g.rotate(-Math.PI / 2);
         const silver = g.createLinearGradient(-56, 0, 56, 0);
         ["#b9c4cb", "#f4f7f8", "#dfe5e8", "#ffffff", "#c2ccd2"].forEach((v, i) => silver.addColorStop(i / 4, v));
@@ -1337,28 +1363,27 @@
         // Three storage chairs side by side against the bottom wall, a basket on the middle one
         const wood = g.createLinearGradient(-32, -35, 32, 27);
         ["#d79b60", "#ae662f", "#8a4a1f"].forEach((v, i) => wood.addColorStop(i / 2, v));
-        for (const x of [232, 306, 380]) {
+        for (const x of [320, 394, 468]) {
           g.save();
-          g.translate(x, 384);
+          g.translate(x, 406);
           shadow(-34, -35, 68, 72, 6);
           rr(-32, -35, 64, 62, 5, wood, "#603316");
           for (const y of [-20, -4, 12]) line(-28, y, 28, y, "#74330e80", 1);
           rr(-35, 23, 70, 14, 4, "#7a3f17", "#4f2a10");
           g.restore();
         }
-        rr(286, 356, 40, 32, 7, "#dcb86c", "#8f6a2c");
-        for (let k = 0; k < 3; k++) line(296 + k * 10, 359, 296 + k * 10, 385, "#b48d45", 2);
-        line(289, 372, 323, 372, "#b48d45", 2);
+        rr(374, 378, 40, 32, 7, "#dcb86c", "#8f6a2c");
+        for (let k = 0; k < 3; k++) line(384 + k * 10, 381, 384 + k * 10, 407, "#b48d45", 2);
+        line(377, 394, 411, 394, "#b48d45", 2);
         const ends = [
-          [414, 378],
-          [829, 365],
-          [878, 211],
-          [652, 160],
-          [240, 161],
+          [394, 371],
+          [678, 387],
+          [700, 245],
+          [535, 130],
+          [322, 131],
         ];
         kitchen.forEach(({ x, y }, i) => line(x, y, ...ends[i], "#456356", 2));
-        // Detour past the doorway so the path reaches the microwave pin without crossing its label
-        const path = [kitchen[0], kitchen[1], { x: 890, y: 262 }, ...kitchen.slice(2)];
+        const path = kitchen;
         g.save();
         g.setLineDash([8, 9]);
         g.beginPath();
@@ -1367,7 +1392,7 @@
         g.lineWidth = 3;
         g.stroke();
         g.restore();
-        for (let i of [0, 1, 3, 4]) {
+        for (let i = 0; i < 4; i++) {
           const a = path[i],
             b = path[i + 1];
           g.save();
@@ -1415,7 +1440,7 @@
         g.restore();
         for (const a of [
           [260, 45, 760, 45],
-          [760, 45, 760, 475],
+          [760, 45, 760, 345],
           [260, 475, 760, 475],
           [260, 45, 260, 80],
           [260, 140, 260, 315],
@@ -2161,7 +2186,7 @@
         [points, draw],
         [living, drawLiving],
         [bath, drawBath],
-        [kitchen, drawKitchen],
+        [kitchen, drawKitchen, kitchenZoom, kitchenHeight],
         [bedroom, drawBedroom, bedroomZoom],
         [bath2, drawBath2, bath2Zoom, bath2Height],
         [bedroom2, drawBedroom2, bedroom2Zoom, bedroom2Height],
@@ -2181,7 +2206,7 @@
       });
       const rooms = [
         ["Sân nhà", points.map((p) => p.name)],
-        ["Phòng khách", ["Cửa sắt", "Cửa kính", "Tivi", "Bàn nước", "Bộ ghế gỗ"]],
+        ["Phòng khách", ["Cửa sắt", "Tivi", "Bàn nước", "Bộ ghế gỗ", "Quạt trần"]],
         ["Nhà vệ sinh tầng 1", ["Cửa", "Đèn tuýp", "Gương", "Bệ rửa mặt", "Bồn cầu"]],
         ["Nhà bếp", ["Ghế để đồ", "Tủ lạnh", "Lò vi sóng", "Bếp", "Bồn rửa bát"]],
         ["Phòng ngủ chính", ["Cửa", "Bàn học", "Tủ quần áo", "Giường", "Cửa sổ"]],

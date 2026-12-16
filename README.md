@@ -21,7 +21,7 @@ Giữ nguyên thứ tự ngay cả khi các phòng có đồ vật trùng tên. 
 | Tầng | Khu vực | Điểm | Thứ tự đồ vật |
 |---|---|---|---|
 | 1 | 01 · Sân nhà | 01–05 | Cổng → Ô tô đậu sân → Giá để dép → Camera sân → Vòi nước |
-| 1 | 02 · Phòng khách | 06–10 | Cửa sắt → Cửa kính → Tivi → Bàn nước → Bộ ghế gỗ |
+| 1 | 02 · Phòng khách | 06–10 | Cửa sắt → Tivi → Bàn nước → Bộ ghế gỗ → Quạt trần |
 | 1 | 03 · Nhà vệ sinh tầng 1 | 11–15 | Cửa → Đèn tuýp → Gương → Bệ rửa mặt → Bồn cầu |
 | 1 | 04 · Nhà bếp | 16–20 | Ghế để đồ → Tủ lạnh → Lò vi sóng → Bếp → Bồn rửa bát |
 | 2 | 05 · Phòng ngủ chính | 21–25 | Cửa → Bàn học → Tủ quần áo → Giường → Cửa sổ |
@@ -37,7 +37,7 @@ Giữ nguyên thứ tự ngay cả khi các phòng có đồ vật trùng tên. 
 - Đặt số và tên bên ngoài vật thể. Dùng nét liền ngắn chỉ vào đồ vật, nét đứt có mũi tên nối các điểm theo thứ tự. Tránh để đường đi đè lên vật thể hoặc nhãn. Giữ màu xanh cho điểm thường và cam cho điểm đang chọn.
 - Đồ vật ở cùng vị trí nhưng khác độ cao cần thể hiện rõ quan hệ trên dưới. Hướng nhìn có thể khác nhau giữa các phòng.
 - Giữ các chi tiết đã chỉnh ở sân. Cổng lớn bên trái, ô tô trắng, giá dép inox sát góc trên bên phải, camera ngay phía trên giá dép, vòi nước phía trên bên trái.
-- Phòng khách có cửa inox bạc rồi đến cửa kính, tivi phía dưới, bàn đen đặt dọc ở góc trên bên phải, bộ ghế gỗ nâu có hai gối vàng đối diện tivi.
+- Phòng khách có cửa inox bạc, quạt trần ở giữa phòng, tivi phía dưới, bàn đen đặt dọc sát tường bên phải, phía dưới bên phải để trống làm lối ra cầu thang, bộ ghế gỗ nâu (một dài, một ngắn) kê sát tường trên, từ mép trái kéo đến gần bàn nước.
 - WC tầng 1 có cửa trắng bạc thẳng với bệ rửa mặt, đèn tuýp dài khoảng 50 cm ở tường phải, gương ngay trên bệ, bồn cầu giữa phòng hướng về bệ rửa mặt.
 
 ## Cách thêm sơ đồ vào mã hiện tại
