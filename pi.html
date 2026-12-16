@@ -5,7 +5,7 @@
     <title>500 chữ số thập phân của π</title>
     <style>
         :root {
-            --text: #1e293b; --muted: #64748b;
+            --text: #1e293b; --muted: #94a3b8;
             --cell: #ffffff; --cell-border: #e2e8f0;
             --accent1: #0ea5e9; --accent2: #8b5cf6; --accent3: #ec4899;
         }
@@ -14,7 +14,7 @@
             margin: 0; min-height: 100vh; padding: 0 16px 60px;
             color: var(--text);
             font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-            background: #f8fafc radial-gradient(1000px 520px at 15% -10%, #e0e7ff 0%, transparent 60%) radial-gradient(900px 500px at 110% 25%, #cffafe 0%, transparent 55%) radial-gradient(800px 500px at 50% 120%, #fce7f3 0%, transparent 60%);
+            background: #f8fafc radial-gradient(1000px 520px at 15% -10%, #e0e7ff 0%, transparent 60%) radial-gradient(900px 500px at 110% 25%, #cffafe 0%, transparent 55%) radial-gradient(800px 500px at 50% 120%, #fce7f3 0%, transparent 60%) fixed;
             display: flex; flex-direction: column; align-items: center;
             overflow-x: hidden;
         }
@@ -32,7 +32,7 @@
             background: linear-gradient(90deg, var(--accent1), var(--accent2), var(--accent3), var(--accent1));
             background-size: 300% 100%;
             -webkit-background-clip: text; background-clip: text; color: transparent;
-            animation: shine 8s linear 3;
+            animation: shine 8s linear infinite;
         }
         @keyframes shine { to { background-position: 300% 0; } }
 
@@ -42,7 +42,7 @@
             margin: 0 -16px 36px;
             background: #203b32; color: #f8f7ee;
             padding: 22px max(24px, calc((100vw - 1240px) / 2));
-            display: flex; align-items: center; gap: 20px;
+            display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px;
         }
         .brand { display: flex; align-items: center; gap: 13px; }
         .logo {
@@ -60,11 +60,27 @@
         }
         .toggle-all:hover { background: #ffffff2a; }
         .toggle-all:active { transform: scale(.96); }
-        @media (max-width: 480px) { header { padding: 16px; } .title { font-size: 16px; } }
+        .focus {
+            position: relative; z-index: 1; max-width: 720px; margin: 0 0 22px;
+            display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+        }
+        .focus button { padding: 7px 14px; border-radius: 999px; cursor: pointer;
+            border: 1px solid #ddd6fe; background: #fff; color: #6d28d9;
+            font: 500 14px "JetBrains Mono", Consolas, monospace; letter-spacing: .5px;
+            box-shadow: 0 1px 3px rgba(139,92,246,.1);
+            transition: background .15s, color .15s, border-color .15s, transform .15s;
+        }
+        .focus button:hover { border-color: #8b5cf6; transform: translateY(-1px); }
+        .focus button[aria-pressed="true"] { background: #8b5cf6; border-color: #8b5cf6; color: #fff; font-weight: 700; }
+        @media (max-width: 480px) {
+            header { padding: 16px; } .title { font-size: 16px; }
+            .focus { gap: 5px; } .focus button { padding: 4px 9px; font-size: 12px; }
+        }
 
         .wrap {
             position: relative; z-index: 1;
-            background: rgba(255,255,255,.85); border: 1px solid rgba(255,255,255,.9);
+            background: rgba(255,255,255,.7); border: 1px solid rgba(255,255,255,.9);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
             padding: 28px 32px 32px; border-radius: 18px;
             box-shadow: 0 20px 50px rgba(99,102,241,.15), 0 2px 6px rgba(15,23,42,.05);
         }
@@ -106,29 +122,19 @@
         }
         tr.row:hover td.idx { color: var(--accent2); }
 
-        /* mỗi nhóm 5 dòng có tiêu đề kèm ô tick; nhóm được tick nổi lên đầu bảng */
         tr.gap td { padding: 0; height: 30px; }
         .sep { position: relative; height: 30px; }
         .sep::before {
             content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px;
             background: linear-gradient(90deg, transparent, var(--accent1), var(--accent2), var(--accent3), transparent);
         }
-        .sep label {
+        .sep span {
             position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-            display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none;
             background: #fff; border: 1px solid #c4b5fd; border-radius: 999px;
-            padding: 3px 14px 3px 10px; font-size: 13px; color: #7c3aed; letter-spacing: 1px;
+            padding: 3px 14px; font-size: 13px; color: #7c3aed; letter-spacing: 1px;
             font-family: "JetBrains Mono", Consolas, monospace; white-space: nowrap;
             box-shadow: 0 2px 8px rgba(139,92,246,.15);
-            transition: background .15s, border-color .15s, color .15s;
         }
-        .sep label:hover { border-color: #8b5cf6; }
-        .sep input { margin: 0; width: 15px; height: 15px; accent-color: #ea580c; cursor: pointer; }
-        tbody.pinned .sep label { background: #fff7ed; border-color: #fb923c; color: #c2410c; }
-        tbody.pinned td.d { border-color: #fdba74; background: #fff7ed; }
-        tbody.pinned .sep::before { background: linear-gradient(90deg, transparent, #fb923c, transparent); }
-        tbody.moved { animation: moved .5s ease-out; }
-        @keyframes moved { from { opacity: .2; transform: translateY(-12px); } }
 
         .hint { position: relative; z-index: 1; margin-top: 18px; color: var(--muted); font-size: 13px; }
 
@@ -147,13 +153,12 @@
         }
         @media print {
             body { background: #fff; padding: 0; }
-            body::before, .hint, header { display: none; }
+            body::before, .hint, header, .focus { display: none; }
             h1 { color: #111; background: none; -webkit-text-fill-color: #111; animation: none; }
             .wrap { background: none; border: none; box-shadow: none; backdrop-filter: none; }
             td.d { opacity: 1; animation: none; color: #111 !important; box-shadow: none; border-color: #bbb; text-shadow: none; }
             .sep::before { background: #4a6fa5; }
-            .sep label { box-shadow: none; }
-            .sep input { display: none; }
+            .sep span { box-shadow: none; }
         }
     </style>
 </head>
@@ -168,11 +173,12 @@
     </div>
 </header>
 <h1>π — 500 chữ số thập phân</h1>
+<nav class="focus" id="focus" aria-label="Chọn nhóm để học"></nav>
 <div class="wrap">
     <div class="head">π = <span>3.</span></div>
     <table id="pi"></table>
 </div>
-<div class="hint">Bấm vào một ô để che / hiện số · Tick nhóm đang học để đưa lên đầu bảng</div>
+<div class="hint">Bấm vào một ô để che / hiện số · Chọn một hoặc nhiều nhóm phía trên để chỉ hiện nhóm đang học</div>
 
 <script>
   const DIGITS =
@@ -192,13 +198,11 @@
   const ROWS = DIGITS.length / PER_ROW;
 
   const GROUP = 5;   // dòng mỗi nhóm
-  const PIN_KEY = "pi-table-pinned";
-  const pinned = new Set(JSON.parse(localStorage.getItem(PIN_KEY) || "[]"));
+  const FOCUS_KEY = "pi-table-focus";
   const groups = [];
 
   for (let r = 0; r < ROWS; r++) {
     if (r % GROUP === 0) {
-      const g = r / GROUP;
       const body = table.createTBody();
       groups.push(body);
       const head = body.insertRow();
@@ -206,14 +210,7 @@
       head.insertCell();
       const c = head.insertCell();
       c.colSpan = 5;
-      c.innerHTML = `<div class="sep"><label><input type="checkbox">${r * PER_ROW + 1}–${(r + GROUP) * PER_ROW}</label></div>`;
-      const box = c.querySelector("input");
-      box.checked = pinned.has(g);
-      box.addEventListener("change", () => {
-        box.checked ? pinned.add(g) : pinned.delete(g);
-        localStorage.setItem(PIN_KEY, JSON.stringify([...pinned]));
-        arrange(g);
-      });
+      c.innerHTML = `<div class="sep"><span>${r * PER_ROW + 1}–${(r + GROUP) * PER_ROW}</span></div>`;
     }
     const tr = groups[groups.length - 1].insertRow();
     tr.className = "row";
@@ -233,22 +230,31 @@
     }
   }
 
-  // nhóm đã tick lên đầu (giữ thứ tự gốc), phần còn lại giữ nguyên thứ tự
-  function arrange(changed) {
-    const order = [...groups.keys()].sort((a, b) => pinned.has(b) - pinned.has(a) || a - b);
-    order.forEach(g => {
-      groups[g].classList.toggle("pinned", pinned.has(g));
-      table.appendChild(groups[g]);
+  const focusBar = document.getElementById("focus");
+  const chips = ["Tất cả", ...groups.map((_, g) => `${g * GROUP * PER_ROW + 1}–${(g + 1) * GROUP * PER_ROW}`)]
+    .map((label, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = label;
+      b.addEventListener("click", () => setFocus(i - 1));
+      focusBar.appendChild(b);
+      return b;
     });
-    if (changed !== undefined) {
-      const body = groups[changed];
-      body.classList.remove("moved");
-      void body.offsetWidth;
-      body.classList.add("moved");
-      if (pinned.has(changed)) window.scrollTo({ top: 0, behavior: "smooth" });
-    }
+
+  // rỗng = tất cả
+  const focus = new Set();
+  function setFocus(g) {
+    if (g < 0) focus.clear();
+    else if (!focus.delete(g)) focus.add(g);
+    render();
   }
-  arrange();
+  function render() {
+    localStorage.setItem(FOCUS_KEY, JSON.stringify([...focus]));
+    groups.forEach((body, i) => body.hidden = focus.size > 0 && !focus.has(i));
+    chips.forEach((b, i) => b.setAttribute("aria-pressed", i === 0 ? focus.size === 0 : focus.has(i - 1)));
+    syncToggle();
+    window.scrollTo({ top: 0 });
+  }
 
   table.addEventListener("keydown", (e) => {
     if ((e.key === "Enter" || e.key === " ") && e.target.matches("td.d")) {
@@ -259,16 +265,24 @@
 
   const cells = table.querySelectorAll("td.d");
   const toggleAll = document.getElementById("toggleAll");
-  const anyVisible = () => [...cells].some(td => !td.classList.contains("hidden"));
+  const activeCells = () => focus.size ? [...cells].filter(td => !td.closest("tbody").hidden) : [...cells];
+  const anyVisible = () => activeCells().some(td => !td.classList.contains("hidden"));
   function syncToggle() {
     toggleAll.textContent = anyVisible() ? "Ẩn tất cả" : "Hiện tất cả";
     cells.forEach(td => td.setAttribute("aria-pressed", td.classList.contains("hidden")));
   }
   toggleAll.addEventListener("click", () => {
     const hide = anyVisible();
-    cells.forEach(td => td.classList.toggle("hidden", hide));
+    activeCells().forEach(td => td.classList.toggle("hidden", hide));
     syncToggle();
   });
+
+  let saved = [];
+  try { saved = [].concat(JSON.parse(localStorage.getItem(FOCUS_KEY)) ?? []); } catch {}
+  saved.filter(g => g >= 0 && g < groups.length).forEach(g => focus.add(g));
+  render();
+  // nhóm cuối có animationDelay tới ~2s; khi chỉ hiện vài nhóm thì cho chúng xuất hiện ngay
+  if (focus.size) activeCells().forEach((td, i) => td.style.animationDelay = (Math.floor(i / 5) * 0.04 + (i % 5) * 0.03) + "s");
 </script>
 
 </body></html>
