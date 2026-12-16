@@ -1440,7 +1440,7 @@
       const bath2 = [
         { x: 545, y: 265, hint: "Bước vào, đi lên, vòi hoa sen gắn giữa tường bên phải." },
         { x: 515, y: 135, label: "left", hint: "Đi lên, bồn cầu ngay phía trên vòi hoa sen, kê sát tường phải, quay về phía tường trái." },
-        { x: 595, y: 62, label: "up", hint: "Ngay phía trên bồn cầu, vòi xịt gác trên giá treo ở tường trên, cách góc phải một chút." },
+        { x: 590, y: 55, label: "up", hint: "Ngay phía trên bồn cầu, vòi xịt gác trên giá treo ở tường trên, cách góc phải một chút." },
         { x: 400, y: 135, label: "up", hint: "Quay sang trái, quạt treo trên tường trái, đối diện bồn cầu." },
         { x: 390, y: 262, hint: "Đi xuống, đèn sưởi treo trên tường trái, đối diện vòi hoa sen." },
       ];
@@ -1508,22 +1508,42 @@
         ellipse(309, 158, 8, 8, "#e5eff1");
         line(309, 151, 309, 165, "#8a9fa6", 2);
         g.restore();
-        // Bidet spray in its holder on the top wall, a little in from the right corner; hose runs to the valve by the tank
+        // Bidet spray hung on the top wall, a little in from the right corner. Drawn side-on (like the mirrors) so the
+        // chrome handset reads as an upside-down L: wall bracket, upright handle with lever, head bent over, hose to the valve
         ellipse(676, 84, 5, 5, "#8fa3ab");
         g.save();
-        g.strokeStyle = "#7f939b";
-        g.lineWidth = 3;
+        g.strokeStyle = "#8a949b";
+        g.lineWidth = 4;
         g.lineCap = "round";
         g.beginPath();
-        g.moveTo(646, 66);
-        g.bezierCurveTo(652, 96, 670, 96, 676, 84);
+        g.moveTo(636, 75);
+        g.bezierCurveTo(636, 98, 672, 102, 676, 84);
         g.stroke();
         g.restore();
-        rr(630, 31, 20, 10, 3, "#d7e0e4", "#7f939b");
-        shadow(633, 38, 14, 32, 7);
-        rr(633, 38, 14, 32, 7, "#ffffff", "#7f939b");
-        rr(633, 58, 14, 6, 2, "#c9d6dc");
-        ellipse(640, 46, 3, 3, "#5aaedb");
+        // Shrink the handset around its bracket and mirror it so the head points left
+        g.save();
+        g.translate(636, 70);
+        g.scale(-0.75, 0.75);
+        g.translate(-636, -81);
+        shadow(626, 34, 42, 54, 8);
+        const handle = g.createLinearGradient(630, 0, 642, 0);
+        ["#7f8a92", "#eef2f4", "#b9c2c8", "#ffffff", "#8e989f"].forEach((v, i) => handle.addColorStop(i / 4, v));
+        rr(630, 44, 12, 36, 5, handle, "#5d6a73");
+        line(645, 54, 645, 72, "#5d6a73", 2.5);
+        g.save();
+        g.translate(636, 44);
+        g.rotate(-0.15);
+        const head = g.createLinearGradient(0, -8, 0, 8);
+        ["#7f8a92", "#eef2f4", "#b9c2c8", "#ffffff", "#8e989f"].forEach((v, i) => head.addColorStop(i / 4, v));
+        rr(-6, -8, 34, 16, 7, head, "#5d6a73");
+        ellipse(28, 0, 3.5, 8, "#9aa4ab");
+        for (const y of [-4, -1, 2, 5]) ellipse(28, y, 1, 1, "#3d474e");
+        g.restore();
+        const bracket = g.createLinearGradient(626, 0, 646, 0);
+        ["#7f8a92", "#ffffff", "#aab3b9"].forEach((v, i) => bracket.addColorStop(i / 2, v));
+        rr(626, 74, 20, 14, 5, bracket, "#5d6a73");
+        ellipse(636, 81, 4, 4, "#4d585f");
+        g.restore();
         // Fan hung on the left wall, facing the toilet
         line(316, 135, 336, 135, "#7f939b", 5);
         ellipse(350, 135, 24, 24, "#eef3f5");
@@ -1553,7 +1573,7 @@
         const ends = [
           [633, 260],
           [560, 135],
-          [631, 55],
+          [612, 43],
           [374, 135],
           [347, 262],
         ];
