@@ -22,7 +22,7 @@ Giữ nguyên thứ tự ngay cả khi các phòng có đồ vật trùng tên. 
 |---|---|---|---|
 | 1 | 01 · Sân nhà | 01–05 | Cổng → Ô tô đậu sân → Giá để dép → Camera sân → Vòi nước |
 | 1 | 02 · Phòng khách | 06–10 | Cửa sắt → Tivi → Bàn nước → Bộ ghế gỗ → Quạt trần |
-| 1 | 03 · Nhà vệ sinh tầng 1 | 11–15 | Đèn tuýp → Gương → Bệ rửa mặt → Bồn cầu → Hộp giấy |
+| 1 | 03 · Nhà vệ sinh tầng 1 | 11–15 | Đèn tuýp → Ống thoát sàn → Bệ rửa mặt → Bồn cầu → Hộp giấy |
 | 1 | 04 · Nhà bếp | 16–20 | Ghế để đồ → Tủ lạnh → Lò vi sóng → Bếp → Bồn rửa bát |
 | 2 | 05 · Phòng ngủ chính | 21–25 | Cục wifi → Bàn học của con → Tủ thấp → Tủ quần áo → Giường |
 | 2 | 06 · Nhà vệ sinh tầng 2 | 26–30 | Giá để đồ → Vòi hoa sen → Vòi xịt → Quạt treo → Đèn sưởi |
@@ -47,7 +47,7 @@ Mỗi điểm chứa 5 hình nên dễ nhớ sai thứ tự trong cảnh (14-15 
 - Giữ các chi tiết đã chỉnh ở sân. Cổng lớn bên trái, ô tô trắng, giá dép inox sát góc trên bên phải, camera ngay phía trên giá dép, vòi nước phía trên bên trái.
 - Phòng khách có cửa inox bạc, quạt trần ở giữa phòng, tivi phía dưới, bàn đen đặt dọc sát tường bên phải, phía dưới bên phải để trống làm lối ra cầu thang, bộ ghế gỗ nâu (một dài, một ngắn) kê sát tường trên, từ mép trái kéo đến gần bàn nước.
 - Chọn điểm nhớ: vật cố định (không lấy đồ hay dời chỗ), tránh trùng món giữa các phòng, hai vật nhỏ sát nhau thì gộp làm một điểm. Trong mỗi phòng đi ngược chiều kim đồng hồ. Vật đã bị thay khỏi danh sách (cửa, cửa sổ…) thì xóa khỏi hình, chỗ cửa để trống làm lối vào.
-- WC tầng 1 có lối vào để trống ở tường dưới, hở từ ngang bệ rửa mặt sang tận góc phải, đèn tuýp dài khoảng 50 cm ở tường phải, gương ngay trên bệ, bồn cầu giữa phòng hướng về bệ rửa mặt, hộp đựng cuộn giấy gắn ở tường dưới, ngang với bồn cầu.
+- WC tầng 1 có lối vào để trống ở tường dưới, hở từ ngang bệ rửa mặt sang tận góc phải, đèn tuýp dài khoảng 50 cm ở tường phải, ống thoát sàn ở góc trên bên phải, bồn cầu giữa phòng hướng về bệ rửa mặt, hộp đựng cuộn giấy gắn ở tường dưới, ngang với bồn cầu.
 
 ## Cách thêm sơ đồ vào mã hiện tại
 

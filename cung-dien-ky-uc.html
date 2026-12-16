@@ -1088,9 +1088,9 @@
         }
       }
       const bath = [
-        { x: 851, y: 337, hint: "Bước vào lối hở bên phải, ngước nhìn đèn tuýp dài khoảng 50 cm trên tường bên phải." },
-        { x: 812, y: 65, hint: "Nhìn sang gương treo phía trên bệ rửa mặt." },
-        { x: 812, y: 197, hint: "Từ gương, nhìn xuống bệ rửa mặt ngay bên dưới." },
+        { x: 850, y: 300, hint: "Bước vào lối hở bên phải, ngước nhìn đèn tuýp dài khoảng 50 cm trên tường bên phải." },
+        { x: 845, y: 190, hint: "Đi lên góc trên bên phải, ống thoát sàn nằm sát góc tường." },
+        { x: 700, y: 275, hint: "Từ ống thoát sàn, sang trái là bệ rửa mặt." },
         { x: 490, y: 271, label: "up", hint: "Nhìn sang trái, bồn cầu giữa phòng quay về phía bệ rửa mặt." },
         { x: 430, y: 417, hint: "Cúi xuống, hộp đựng cuộn giấy gắn ở tường dưới, ngang với bồn cầu." },
       ];
@@ -1120,36 +1120,32 @@
         g.save();
         g.shadowColor = "#ffef95";
         g.shadowBlur = 42;
-        rr(910, 153, 44, 170, 7, "#fffbd8", "#687879");
+        rr(912, 220, 40, 110, 6, "#fffbd8", "#687879");
         g.restore();
-        rr(918, 160, 28, 156, 8, "#fff8bb", "#c9bc7a");
-        rr(924, 163, 16, 148, 6, "#fff");
-        for (let y of [155, 305]) {
-          rr(914, y, 36, 16, 3, "#849193");
-          line(918, y + 4, 946, y + 4, "#d3dfe1", 3);
+        rr(918, 226, 28, 98, 7, "#fff8bb", "#c9bc7a");
+        rr(924, 229, 16, 92, 5, "#fff");
+        for (let y of [221, 315]) {
+          rr(915, y, 34, 14, 3, "#849193");
+          line(919, y + 4, 945, y + 4, "#d3dfe1", 3);
         }
-        for (let y of [195, 236, 277]) line(899, y, 886, y + (y - 236) * 0.28, "#e3b454", 4);
-        // Mirror
-        shadow(597, 14, 142, 113, 12);
-        rr(597, 13, 142, 112, 12, "#86a1aa", "#465f68");
-        const glass = g.createLinearGradient(604, 18, 724, 118);
-        ["#81b2c6", "#def8ff", "#97c3d6"].forEach((v, i) => glass.addColorStop(i / 2, v));
-        rr(604, 20, 128, 98, 7, glass, "#f9feff");
-        line(616, 80, 663, 32, "#f5ffff", 6);
-        line(624, 94, 663, 55, "#f3ffff", 3);
+        for (let y of [248, 275, 302]) line(899, y, 886, y + (y - 275) * 0.28, "#e3b454", 4);
+        // Floor drain in the top-right corner: square steel grate with slots
+        rr(853, 124, 34, 34, 3, "#9aa8ae", "#6c7c83");
+        rr(857, 128, 26, 26, 2, "#c9d3d7");
+        for (let y = 132; y <= 148; y += 4) line(861, y, 879, y, "#56656c", 2);
         // Washbasin
-        shadow(579, 145, 178, 103, 14);
-        rr(578, 143, 180, 104, 13, "#fafdfb", "#83a1a5");
-        rr(590, 165, 156, 71, 28, "#c3dadf", "#94adb3");
-        rr(595, 172, 146, 60, 24, "#e6f1f3");
-        ellipse(668, 206, 7, 7, "#758990");
-        ellipse(668, 206, 4, 4, "#384f57");
+        shadow(579, 119, 178, 103, 14);
+        rr(578, 117, 180, 104, 13, "#fafdfb", "#83a1a5");
+        rr(590, 139, 156, 71, 28, "#c3dadf", "#94adb3");
+        rr(595, 146, 146, 60, 24, "#e6f1f3");
+        ellipse(668, 180, 7, 7, "#758990");
+        ellipse(668, 180, 4, 4, "#384f57");
         for (let x of [637, 699]) {
-          ellipse(x, 155, 8, 8, "#a6b8bc");
-          ellipse(x, 155, 4, 4, x < 668 ? "#cb7861" : "#5f99c8");
+          ellipse(x, 129, 8, 8, "#a6b8bc");
+          ellipse(x, 129, 4, 4, x < 668 ? "#cb7861" : "#5f99c8");
         }
-        line(668, 155, 668, 182, "#607881", 15);
-        line(666, 154, 666, 180, "#cedde1", 8);
+        line(668, 129, 668, 156, "#607881", 15);
+        line(666, 128, 666, 154, "#cedde1", 8);
         // Toilet
         g.save();
         g.translate(360, 271.5);
@@ -1178,15 +1174,15 @@
         rr(343, 408, 34, 8, 2, "#dfe6ea");
         rr(351, 396, 18, 12, 2, "#ffffff", "#c9d6dc");
         const ends = [
-          [905, 277],
-          [742, 65],
-          [761, 197],
+          [905, 275],
+          [862, 155],
+          [695, 221],
           [441, 271],
           [384, 417],
         ];
         bath.forEach(({ x, y }, i) => line(x, y, ...ends[i], "#456356", 2));
         // Counterclockwise from the open bottom right: up the right wall, across to the toilet, down to the roll box
-        const path = [bath[0], { x: 884, y: 65 }, bath[1], bath[2], { x: 767, y: 283 }, bath[3], bath[4]];
+        const path = bath;
         g.save();
         g.setLineDash([8, 9]);
         g.beginPath();
@@ -1195,7 +1191,7 @@
         g.lineWidth = 3;
         g.stroke();
         g.restore();
-        for (let i of [0, 2, 4, 5]) {
+        for (let i = 0; i < 4; i++) {
           const a = path[i],
             b = path[i + 1];
           g.save();
@@ -2166,7 +2162,7 @@
       const rooms = [
         ["Sân nhà", points.map((p) => p.name)],
         ["Phòng khách", ["Cửa sắt", "Tivi", "Bàn nước", "Bộ ghế gỗ", "Quạt trần"]],
-        ["Nhà vệ sinh tầng 1", ["Đèn tuýp", "Gương", "Bệ rửa mặt", "Bồn cầu", "Hộp giấy"]],
+        ["Nhà vệ sinh tầng 1", ["Đèn tuýp", "Ống thoát sàn", "Bệ rửa mặt", "Bồn cầu", "Hộp giấy"]],
         ["Nhà bếp", ["Ghế để đồ", "Tủ lạnh", "Lò vi sóng", "Bếp", "Bồn rửa bát"]],
         ["Phòng ngủ chính", ["Cục wifi", "Bàn học của con", "Tủ thấp", "Tủ quần áo", "Giường"]],
         ["Nhà vệ sinh tầng 2", ["Giá để đồ", "Vòi hoa sen", "Vòi xịt", "Quạt treo", "Đèn sưởi"]],
