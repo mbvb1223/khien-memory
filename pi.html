@@ -38,7 +38,7 @@
 
         /* Same dark header as cung-dien-ky-uc.html */
         header {
-            position: relative; z-index: 1; align-self: stretch;
+            position: sticky; top: 0; z-index: 10; align-self: stretch;
             margin: 0 -16px 36px;
             background: #203b32; color: #f8f7ee;
             padding: 22px max(24px, calc((100vw - 1240px) / 2));
@@ -52,8 +52,8 @@
         }
         .logo:hover { background: #ffffff1a; }
         .title { font-size: 19px; font-weight: 700; letter-spacing: -0.3px; }
-        .toggle-all {
-            margin-left: auto; padding: 10px 18px; border-radius: 999px; cursor: pointer;
+        .actions { margin-left: auto; display: flex; gap: 10px; }
+        .toggle-all { padding: 10px 18px; border-radius: 999px; cursor: pointer;
             border: 1px solid #ffffff40; background: #ffffff14; color: #f8f7ee;
             font: 600 14px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
             transition: background .15s, transform .15s;
@@ -98,6 +98,7 @@
             color: #4c1d95;
         }
         /* bấm vào ô để che số khi tự kiểm tra */
+        td.d:focus-visible, td.idx:focus-visible { outline: 3px solid var(--accent2); outline-offset: 2px; }
         td.d.hidden { color: transparent; text-shadow: 0 0 14px rgba(30,41,59,.45); }
 
         td.idx {
@@ -105,6 +106,13 @@
             font-family: "JetBrains Mono", Consolas, monospace;
         }
         tr.row:hover td.idx { color: var(--accent2); }
+        td.idx { cursor: pointer; user-select: none; }
+        tr.row.mark td.idx { color: #ea580c; font-weight: 700; }
+        tr.row.mark td.idx::before { content: "📍 "; }
+        tr.row.mark td.d { border-color: #fdba74; background: #fff7ed; }
+        tr.row { scroll-margin-top: 140px; }
+        @keyframes flash { 50% { box-shadow: 0 0 0 4px #fdba74; } }
+        tr.row.flash td.d { animation: flash .6s ease-in-out 2; opacity: 1; }
 
         /* đường phân cách mỗi 5 dòng */
         tr.gap td { padding: 0; height: 30px; }
@@ -153,14 +161,17 @@
         <a class="logo" href="index.html" title="Trang chủ" aria-label="Về trang chủ">⌂</a>
         <div class="title">500 chữ số thập phân của π</div>
     </div>
-    <button class="toggle-all" id="toggleAll" type="button">Ẩn tất cả</button>
+    <div class="actions">
+        <button class="toggle-all" id="jump" type="button" hidden></button>
+        <button class="toggle-all" id="toggleAll" type="button">Ẩn tất cả</button>
+    </div>
 </header>
 <h1>π — 500 chữ số thập phân</h1>
 <div class="wrap">
     <div class="head">π = <span>3.</span></div>
     <table id="pi"></table>
 </div>
-<div class="hint">Bấm vào một ô để che / hiện số, hoặc dùng nút “Ẩn tất cả”</div>
+<div class="hint">Bấm vào một ô để che / hiện số · Bấm số thứ tự bên trái để đánh dấu chỗ đang học</div>
 
 <script>
   const DIGITS =
@@ -193,14 +204,68 @@
     const idx = tr.insertCell();
     idx.className = "idx";
     idx.textContent = (r + 1) * PER_ROW;        // số chữ số tính đến hết dòng
+    idx.title = "Đánh dấu chỗ đang học";
+    idx.tabIndex = 0;
+    idx.setAttribute("role", "button");
+    idx.setAttribute("aria-pressed", "false");
+    idx.addEventListener("click", () => setMark(mark === r ? null : r));
     for (let k = 0; k < 5; k++) {
       const start = r * PER_ROW + k * 2;
       const td = tr.insertCell();
       td.className = "d";
       td.textContent = DIGITS.slice(start, start + 2);
       td.style.animationDelay = (r * 0.04 + k * 0.03) + "s";
+      td.tabIndex = 0;
+      td.setAttribute("role", "button");
+      td.setAttribute("aria-pressed", "false");
       td.addEventListener("click", () => { td.classList.toggle("hidden"); syncToggle(); });
     }
+  }
+
+  table.addEventListener("keydown", (e) => {
+    if ((e.key === "Enter" || e.key === " ") && e.target.matches("td.d, td.idx")) {
+      e.preventDefault();
+      e.target.click();
+    }
+  });
+
+  const rows = table.querySelectorAll("tr.row");
+  const jump = document.getElementById("jump");
+  const MARK_KEY = "pi-table-mark";
+  let mark = null;
+
+  function setMark(r) {
+    if (mark !== null) {
+      rows[mark].classList.remove("mark");
+      rows[mark].cells[0].setAttribute("aria-pressed", "false");
+    }
+    mark = r;
+    if (r === null) {
+      localStorage.removeItem(MARK_KEY);
+      jump.hidden = true;
+      return;
+    }
+    localStorage.setItem(MARK_KEY, r);
+    rows[r].classList.add("mark");
+    rows[r].cells[0].setAttribute("aria-pressed", "true");
+    jump.textContent = `📍 ${(r + 1) * PER_ROW}`;
+    jump.title = "Đến chỗ đang học";
+    jump.hidden = false;
+  }
+  function goToMark(smooth) {
+    if (mark === null) return;
+    const row = rows[mark];
+    row.scrollIntoView({ block: "center", behavior: smooth ? "smooth" : "auto" });
+    row.classList.remove("flash");
+    void row.offsetWidth;
+    row.classList.add("flash");
+  }
+  jump.addEventListener("click", () => goToMark(true));
+
+  const saved = localStorage.getItem(MARK_KEY);
+  if (saved !== null && rows[+saved]) {
+    setMark(+saved);
+    goToMark(false);
   }
 
   const cells = table.querySelectorAll("td.d");
@@ -208,6 +273,7 @@
   const anyVisible = () => [...cells].some(td => !td.classList.contains("hidden"));
   function syncToggle() {
     toggleAll.textContent = anyVisible() ? "Ẩn tất cả" : "Hiện tất cả";
+    cells.forEach(td => td.setAttribute("aria-pressed", td.classList.contains("hidden")));
   }
   toggleAll.addEventListener("click", () => {
     const hide = anyVisible();
