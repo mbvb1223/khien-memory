@@ -1077,7 +1077,7 @@
         { x: 851, y: 337, hint: "Ngước nhìn đèn tuýp dài khoảng 50 cm trên tường bên phải." },
         { x: 812, y: 65, hint: "Nhìn sang gương treo phía trên bệ rửa mặt." },
         { x: 812, y: 197, hint: "Từ gương, nhìn xuống bệ rửa mặt ngay bên dưới." },
-        { x: 490, y: 383, hint: "Nhìn sang trái, bồn cầu ở giữa phòng quay về phía bệ rửa mặt." },
+        { x: 360, y: 383, hint: "Nhìn sang trái, bồn cầu sát tường trái quay về phía bệ rửa mặt." },
       ];
       function drawBath() {
         g.setTransform(c.width / 1000, 0, 0, c.height / 520, 0, 0);
@@ -1149,7 +1149,7 @@
         line(666, 154, 666, 180, "#cedde1", 8);
         // Toilet
         g.save();
-        g.translate(490, 271.5);
+        g.translate(360, 271.5);
         g.scale(0.81, 0.81);
         g.rotate(-Math.PI / 2);
         g.translate(-309, -232);
@@ -1174,7 +1174,7 @@
           [905, 277],
           [742, 65],
           [761, 197],
-          [490, 334],
+          [360, 334],
         ];
         bath.forEach(({ x, y }, i) => line(x, y, ...ends[i], "#456356", 2));
         const path = [
