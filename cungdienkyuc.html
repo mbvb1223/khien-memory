@@ -588,7 +588,7 @@
       </section>
       <div class="layout" id="layout">
         <section id="yard" class="panel">
-          <div class="mapheader"><strong>Mặt bằng tương tác</strong></div>
+          <div class="mapheader"><strong>Mặt bằng tương tác</strong>sưa</div>
           <div class="mapframe" id="mapframe"><canvas id="map" width="2000" height="1040"></canvas></div>
           <div class="mapfooter">
             <div class="legend">
@@ -1861,10 +1861,10 @@
       }
       const bedroom3 = [
         { x: 510, y: 440, hint: "Đàn piano kê sát tường dưới, lệch về bên trái." },
-        { x: 765, y: 385, hint: "Sang phải, cửa gỗ ở tường bên phải, phía dưới." },
-        { x: 765, y: 195, label: "right", hint: "Đi lên, cửa sổ kính khung inox ở tường bên phải, tủ vải kê sát ngay trước." },
-        { x: 600, y: 110, label: "up", hint: "Quay vào, tủ quần áo bằng vải kê sát cửa sổ, cửa tủ quay vào phòng." },
-        { x: 510, y: 175, hint: "Sang trái, giường ở góc trên bên trái, đầu giường sát tường trên." },
+        { x: 655, y: 385, hint: "Sang phải, cửa gỗ ở tường bên phải, phía dưới." },
+        { x: 630, y: 250, label: "left", hint: "Đi lên, tủ vải kê sát tường bên phải, cửa tủ quay vào phòng." },
+        { x: 520, y: 80, label: "right", hint: "Sang trái, đầu giường sát tường trên, chỗ để gối." },
+        { x: 400, y: 305, hint: "Đi xuống dọc bên phải giường đến chân giường, hướng về phía piano." },
       ];
       // Square room, same frame as the second floor bedroom
       const bedroom3Zoom = 1.45,
@@ -1894,8 +1894,7 @@
           [280, 45, 720, 45],
           [280, 45, 280, 340],
           [280, 475, 720, 475],
-          [720, 45, 720, 160],
-          [720, 235, 720, 350],
+          [720, 45, 720, 350],
           [720, 420, 720, 475],
         ]) {
           line(...a, "#788573", 14);
@@ -1909,17 +1908,7 @@
         rr(703, 355, 34, 28, 2, "#b5763f", "#7a4522");
         rr(703, 387, 34, 28, 2, "#b5763f", "#7a4522");
         ellipse(708, 385, 4, 4, "#e2b561");
-        // Glass window with a stainless steel frame in the right wall, the wardrobe pressed right against it
-        const steel = g.createLinearGradient(705, 0, 735, 0);
-        ["#8f9aa2", "#e4e9ec", "#939ea6"].forEach((v, i) => steel.addColorStop(i / 2, v));
-        const glass = g.createLinearGradient(709, 162, 731, 233);
-        ["#9cc9dc", "#e3f7ff", "#a8d2e3"].forEach((v, i) => glass.addColorStop(i / 2, v));
-        rr(705, 158, 30, 79, 3, steel, "#5d6a73");
-        rr(709, 162, 22, 35, 1, glass);
-        rr(709, 200, 22, 33, 1, glass);
-        line(712, 190, 725, 168, "#ffffff", 2);
-        line(712, 226, 725, 206, "#ffffff", 2);
-        // Fabric wardrobe flush against the window, zip doors facing the room
+        // Fabric wardrobe against the right wall, zip doors facing the room
         shadow(673, 80, 40, 215, 5);
         rr(673, 80, 40, 215, 5, "#c9c2d6", "#7d7391");
         rr(673, 80, 12, 215, 4, "#b3aac4", "#7d7391");
@@ -1949,14 +1938,14 @@
         line(345, 446, 445, 446, "#4a403b", 2);
         const ends = [
           [457, 445],
-          [742, 385],
-          [737, 195],
-          [671, 110],
-          [474, 175],
+          [698, 385],
+          [671, 250],
+          [476, 80],
+          [400, 268],
         ];
         bedroom3.forEach(({ x, y }, i) => line(x, y, ...ends[i], "#456356", 2));
-        // Out through the door, up past the window outside the wall, back in over the top of the wardrobe
-        const path = [bedroom3[0], bedroom3[1], bedroom3[2], { x: 745, y: 55 }, bedroom3[3], bedroom3[4]];
+        // Down the right side of the bed to reach its foot without crossing it
+        const path = [bedroom3[0], bedroom3[1], bedroom3[2], bedroom3[3], { x: 500, y: 290 }, bedroom3[4]];
         g.save();
         g.setLineDash([8, 9]);
         g.beginPath();
@@ -1965,7 +1954,7 @@
         g.lineWidth = 3;
         g.stroke();
         g.restore();
-        for (let i of [0, 1, 3, 4]) {
+        for (let i of [0, 1, 2, 4]) {
           const a = path[i],
             b = path[i + 1];
           g.save();
@@ -1982,11 +1971,11 @@
         }
       }
       const drying = [
-        { x: 255, y: 355, hint: "Bước vào qua cửa sắt chính ở tường bên trái, phía dưới." },
-        { x: 640, y: 215, hint: "Ngước lên, giàn phơi treo từ trần dọc theo tường phải, lệch lên trên." },
-        { x: 596, y: 120, label: "right", hint: "Đi lên, vòi nước gắn ở tường trên." },
+        { x: 780, y: 440, hint: "Ngước lên góc dưới bên phải, lối lên mái, chỗ bắc thang trèo lên tầng thượng." },
+        { x: 780, y: 375, label: "right", hint: "Hạ mắt xuống, nhìn ngang sang phải qua khung sắt mở thoáng ra bầu trời." },
+        { x: 640, y: 215, label: "left", hint: "Ngước lên, giàn phơi treo từ trần dọc theo khung sắt bên phải, lệch lên trên." },
+        { x: 630, y: 130, label: "right", hint: "Đi lên, vòi nước gắn ở tường trên, chậu đặt ngay bên dưới." },
         { x: 362, y: 165, hint: "Sang trái, máy giặt cửa ngang kê sát tường trên, cửa tròn quay ra sân." },
-        { x: 255, y: 183, hint: "Quay xuống bên trái, cửa sổ kính khung inox ở tường bên trái." },
       ];
       // Wide room: frame 1000 × dryingHeight; above ~1.4 the outside pins run off the sides
       const dryingZoom = 1.4,
@@ -2006,33 +1995,30 @@
         g.restore();
         for (const a of [
           [200, 50, 800, 50],
-          [800, 50, 800, 465],
           [200, 465, 800, 465],
-          [200, 50, 200, 143],
-          [200, 224, 200, 320],
+          [200, 50, 200, 320],
           [200, 390, 200, 465],
         ]) {
           line(...a, "#788573", 14);
           line(...a, "#f9f8ee", 8);
         }
-        // Solid iron main door in the left wall
-        const iron = g.createLinearGradient(178, 0, 222, 0);
-        ["#3d4349", "#69727a", "#454b52"].forEach((v, i) => iron.addColorStop(i / 2, v));
-        shadow(178, 320, 44, 70, 4);
-        rr(178, 320, 44, 70, 4, iron, "#1f2327");
-        rr(183, 325, 34, 28, 2, "#565e66", "#2c3136");
-        rr(183, 357, 34, 28, 2, "#565e66", "#2c3136");
-        rr(210, 346, 5, 18, 2, "#c9d1d6", "#6f7c85");
-        // Glass window with a stainless steel frame in the left wall
-        const steel = g.createLinearGradient(185, 0, 215, 0);
-        ["#8f9aa2", "#e4e9ec", "#939ea6"].forEach((v, i) => steel.addColorStop(i / 2, v));
-        const glass = g.createLinearGradient(189, 147, 211, 220);
-        ["#9cc9dc", "#e3f7ff", "#a8d2e3"].forEach((v, i) => glass.addColorStop(i / 2, v));
-        rr(185, 143, 30, 81, 3, steel, "#5d6a73");
-        rr(189, 147, 22, 36, 1, glass);
-        rr(189, 186, 22, 34, 1, glass);
-        line(192, 176, 205, 153, "#ffffff", 2);
-        line(192, 213, 205, 192, "#ffffff", 2);
+        // Roof hatch in the ceiling at the bottom right, with the ladder propped up into it
+        rr(700, 405, 50, 50, 3, "#8a5a32", "#5e3519");
+        rr(705, 410, 40, 40, 2, "#2b2f33");
+        for (const [x1, x2] of [
+          [712, 716],
+          [738, 734],
+        ])
+          line(x1, 452, x2, 414, "#d5dce1", 3);
+        for (let k = 0; k < 4; k++) line(713 - k * 0.4 + k, 444 - k * 9, 737 + k * 0.4 - k, 444 - k * 9, "#d5dce1", 2);
+        // Tap on the top wall with the basin that usually sits under it
+        rr(586, 52, 20, 12, 3, "#c9d1d6", "#6f7c85");
+        line(596, 62, 596, 78, "#8f9aa2", 5);
+        line(595, 62, 595, 76, "#e3ecef", 2);
+        ellipse(596, 57, 5, 5, "#5f99c8");
+        ellipse(596, 100, 25, 19, "#5f87a8");
+        ellipse(596, 100, 21, 15, "#8fb6d4");
+        ellipse(596, 102, 15, 10, "#b9daf0");
         // Front-loading washing machine against the top wall, round door facing the yard
         shadow(318, 57, 88, 80, 8);
         rr(318, 57, 88, 80, 8, "#f4f6f7", "#8d99a0");
@@ -2048,11 +2034,23 @@
         g.lineWidth = 2;
         g.stroke();
         line(337, 137, 387, 137, "#5d6a73", 3);
-        // Tap on the top wall
-        rr(586, 52, 20, 12, 3, "#c9d1d6", "#6f7c85");
-        line(596, 62, 596, 78, "#8f9aa2", 5);
-        line(595, 62, 595, 76, "#e3ecef", 2);
-        ellipse(596, 57, 5, 5, "#5f99c8");
+        // Right side is open to the sky behind an iron frame: sky beyond, a rail with posts along the edge
+        const sky = g.createLinearGradient(800, 50, 860, 465);
+        ["#9fd3f2", "#d9f0fb", "#a8d8f0"].forEach((v, i) => sky.addColorStop(i / 2, v));
+        rr(804, 43, 56, 429, 0, sky);
+        for (const [x, y] of [
+          [826, 120],
+          [840, 300],
+        ])
+          for (const [dx, r] of [
+            [0, 12],
+            [14, 9],
+            [-13, 8],
+          ])
+            ellipse(x + dx, y, r, r * 0.7, "#ffffff");
+        line(800, 50, 800, 465, "#3a444c", 6);
+        line(800, 50, 800, 465, "#7b838b", 2);
+        for (let y = 50; y <= 465; y += 41.5) rr(795, y - 5, 10, 10, 2, "#3a444c");
         // Drying rack hung from the ceiling along the right side
         const shirts = ["#d98f7a", "#7fa7c9", "#e2b65a", "#93b88f", "#c9c2d6"];
         for (const [x, off] of [
@@ -2070,24 +2068,26 @@
         ])
           ellipse(x, y, 4, 4, "#5d6a73");
         const ends = [
-          [222, 355],
+          [752, 435],
+          [797, 375],
           [698, 215],
-          [596, 80],
+          [614, 113],
           [362, 147],
-          [217, 183],
         ];
         drying.forEach(({ x, y }, i) => line(x, y, ...ends[i], "#456356", 2));
+        // Duck under the bottom of the drying rack on the way to its pin
+        const path = [drying[0], drying[1], { x: 690, y: 385 }, ...drying.slice(2)];
         g.save();
         g.setLineDash([8, 9]);
         g.beginPath();
-        drying.forEach(({ x, y }, i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+        path.forEach(({ x, y }, i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
         g.strokeStyle = "#46775a";
         g.lineWidth = 3;
         g.stroke();
         g.restore();
-        for (let i = 0; i < 4; i++) {
-          const a = drying[i],
-            b = drying[i + 1];
+        for (let i of [0, 2, 3, 4]) {
+          const a = path[i],
+            b = path[i + 1];
           g.save();
           g.translate((a.x + b.x) / 2, (a.y + b.y) / 2);
           g.rotate(Math.atan2(b.y - a.y, b.x - a.x));
@@ -2132,8 +2132,8 @@
         ["Nhà vệ sinh tầng 2", ["Vòi hoa sen", "Bồn cầu", "Vòi xịt", "Quạt treo", "Đèn sưởi"]],
         ["Phòng ngủ tầng 2", ["Cửa sổ", "Điều hòa", "Giường", "Aptomat", "Ổ cắm"]],
         ["Phòng làm việc", ["Cây cảnh", "Màn hình", "Ghế làm việc", "Rèm chắn", "Kệ sách"]],
-        ["Phòng ngủ tầng 3", ["Piano", "Cửa vào", "Cửa sổ", "Tủ quần áo", "Giường"]],
-        ["Sân phơi", ["Cửa sắt", "Dây phơi", "Vòi nước", "Máy giặt", "Cửa sổ"]],
+        ["Phòng ngủ tầng 3", ["Piano", "Cửa vào", "Tủ vải", "Đầu giường", "Chân giường"]],
+        ["Sân phơi", ["Lối lên mái", "Khung trời", "Dây phơi", "Vòi nước", "Máy giặt"]],
       ];
       const piDigits =
         "14159265358979323846264338327950288419716939937510582097494459230781640628620899862803482534211706798214808651328230664709384460955058223172535940812848111745028410270193852110555964462294895493038196442881097566593344612847564823378678316527120190914564856692346034861045432664821339360726024914127372458700660631558817488152092096282925409171536436789259036001133053054882046652138414695194151160943305727036575959195309218611738193261179310511854807446237996274956735188575272489122793818301194912";
