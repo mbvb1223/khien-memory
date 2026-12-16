@@ -157,7 +157,7 @@
         position: relative;
         overflow: hidden;
         background: #e7ede4;
-        aspect-ratio: 1000/640;
+        aspect-ratio: 1000/448;
         border-block: 1px solid #e0e6db;
         container-type: inline-size;
       }
@@ -494,6 +494,10 @@
         grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 6px;
       }
+      /* 3-room floors: right-align under the 4-room ground floor */
+      .areas .floorbtns > button:first-child:nth-last-child(3) {
+        grid-column-start: 2;
+      }
       .areas button {
         display: flex;
         flex-direction: column;
@@ -542,7 +546,7 @@
         text-align: center;
         padding: 24px;
         /* same box as .mapframe so both panels are equally tall; grows if content needs more */
-        aspect-ratio: 1000/640;
+        aspect-ratio: 1000/448;
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -603,6 +607,9 @@
         .areas .floorbtns {
           grid-template-columns: repeat(2, minmax(0, 1fr));
         }
+        .areas .floorbtns > button:first-child:nth-last-child(3) {
+          grid-column-start: auto;
+        }
       }
     </style>
   </head>
@@ -621,7 +628,7 @@
       <div class="layout" id="layout">
         <section id="yard" class="panel">
           <div class="mapheader"><span class="eyebrow roomfloor"></span><strong class="roomtitle"></strong></div>
-          <div class="mapframe" id="mapframe"><canvas id="map" width="2000" height="1280" role="img" aria-label="Mặt bằng khu vực"></canvas></div>
+          <div class="mapframe" id="mapframe"><canvas id="map" width="2000" height="896" role="img" aria-label="Mặt bằng khu vực"></canvas></div>
           <div class="mapfooter">
             <div class="legend">
               <span><i class="dot"></i>Vị trí hiện tại</span><span><i class="dash"></i>Đường ghi nhớ</span><span><kbd>←</kbd> <kbd>→</kbd> chuyển vị trí</span>
@@ -668,7 +675,8 @@
         c = $("map"),
         g = c.getContext("2d");
       // every room shares one frame height (the drying yard's) so the page doesn't jump between rooms
-      const ROOM_H = 640;
+      const ROOM_H = 448,
+        FIT = 0.7;
       let shownRoom = -1,
         selected = 0,
         mode = "learn",
@@ -715,7 +723,9 @@
         g.setTransform(c.width / 1000, 0, 0, c.height / ROOM_H, 0, 0);
         g.fillStyle = "#e3e8dc";
         g.fillRect(0, 0, 1000, ROOM_H);
-        g.translate(0, (ROOM_H - 520) / 2);
+        g.translate(500, ROOM_H / 2);
+        g.scale(FIT, FIT);
+        g.translate(-500, -260);
         rr(54, 76, 875, 390, 5, "#d2d5c6");
         g.save();
         g.beginPath();
@@ -901,7 +911,9 @@
       function drawLiving() {
         g.setTransform(c.width / 1000, 0, 0, c.height / ROOM_H, 0, 0);
         rr(0, 0, 1000, ROOM_H, 0, "#e4e9df");
-        g.translate(0, (ROOM_H - 520) / 2);
+        g.translate(500, ROOM_H / 2);
+        g.scale(FIT, FIT);
+        g.translate(-500, -260);
         g.save();
         g.beginPath();
         g.rect(87, 43, 861, 423);
@@ -1085,7 +1097,9 @@
       function drawBath() {
         g.setTransform(c.width / 1000, 0, 0, c.height / ROOM_H, 0, 0);
         rr(0, 0, 1000, ROOM_H, 0, "#e6ede8");
-        g.translate(0, (ROOM_H - 520) / 2);
+        g.translate(500, ROOM_H / 2);
+        g.scale(FIT, FIT);
+        g.translate(-500, -260);
         g.save();
         g.beginPath();
         g.rect(48, 110, 884, 323);
@@ -1204,7 +1218,7 @@
         { x: 535, y: 195, hint: "Đi sang trái đến bếp từ đặt trên kệ bếp." },
         { x: 322, y: 195, hint: "Tiếp tục sang trái, bồn rửa bát ở phía trái kệ bếp." },
       ];
-      const kitchenZoom = 1.2,
+      const kitchenZoom = 1.2 * FIT,
         kitchenHeight = ROOM_H;
       function drawKitchen() {
         g.setTransform(c.width / 1000, 0, 0, c.height / kitchenHeight, 0, 0);
@@ -1353,7 +1367,7 @@
         { x: 610, y: 100, label: "up", hint: "Đi tiếp lên trên, giường kê đầu sát tường trên, ngay bên trái tủ quần áo." },
       ];
       // Above ~1.17 the walls run off the canvas
-      const bedroomZoom = 1.15;
+      const bedroomZoom = 1.15 * FIT;
       function drawBedroom() {
         g.setTransform(c.width / 1000, 0, 0, c.height / ROOM_H, 0, 0);
         rr(0, 0, 1000, ROOM_H, 0, "#e4e9df");
@@ -1481,7 +1495,7 @@
         { x: 390, y: 262, hint: "Đi xuống, đèn sưởi treo trên tường trái, đối diện vòi hoa sen." },
       ];
       // Tall room: give it a taller frame (1000 × bath2Height) and scale it up; zoom 1.5 still leaves room for the outer walls
-      const bath2Zoom = 1.3,
+      const bath2Zoom = 1.3 * FIT,
         bath2Height = ROOM_H;
       function drawBath2() {
         g.setTransform(c.width / 1000, 0, 0, c.height / bath2Height, 0, 0);
@@ -1646,7 +1660,7 @@
         { x: 340, y: 322, hint: "Đi xuống dọc tường trái, ổ cắm ngay trên lối vào, cạnh hốc để điều khiển điều hòa." },
       ];
       // Nearly square room, so it gets a taller frame too; the walls reach the frame edges at ~1.46
-      const bedroom2Zoom = 1.3,
+      const bedroom2Zoom = 1.3 * FIT,
         bedroom2Height = ROOM_H;
       function drawBedroom2() {
         g.setTransform(c.width / 1000, 0, 0, c.height / bedroom2Height, 0, 0);
@@ -1769,7 +1783,7 @@
         { x: 610, y: 120, label: "up", hint: "Đi lên, kệ sách đứng sát tường bên phải, phía trên." },
       ];
       // Same proportions as the second floor bedroom, so the same frame fits
-      const studyZoom = 1.3,
+      const studyZoom = 1.3 * FIT,
         studyHeight = ROOM_H;
       function drawStudy() {
         g.setTransform(c.width / 1000, 0, 0, c.height / studyHeight, 0, 0);
@@ -1903,7 +1917,7 @@
         { x: 400, y: 305, hint: "Đi xuống dọc bên phải giường đến chân giường, hướng về phía piano." },
       ];
       // Square room, same frame as the second floor bedroom
-      const bedroom3Zoom = 1.3,
+      const bedroom3Zoom = 1.3 * FIT,
         bedroom3Height = ROOM_H;
       function drawBedroom3() {
         g.setTransform(c.width / 1000, 0, 0, c.height / bedroom3Height, 0, 0);
@@ -2014,7 +2028,7 @@
         { x: 362, y: 165, hint: "Sang trái, máy giặt cửa ngang kê sát tường trên, cửa tròn quay ra sân." },
       ];
       // Wide room: frame 1000 × dryingHeight; above ~1.4 the outside pins run off the sides
-      const dryingZoom = 1.4,
+      const dryingZoom = 1.4 * FIT,
         dryingHeight = ROOM_H;
       function drawDrying() {
         g.setTransform(c.width / 1000, 0, 0, c.height / dryingHeight, 0, 0);
@@ -2138,9 +2152,9 @@
         }
       }
       const plans = [
-        [points, draw],
-        [living, drawLiving],
-        [bath, drawBath],
+        [points, draw, FIT],
+        [living, drawLiving, FIT],
+        [bath, drawBath, FIT],
         [kitchen, drawKitchen, kitchenZoom],
         [bedroom, drawBedroom, bedroomZoom],
         [bath2, drawBath2, bath2Zoom],
@@ -2153,8 +2167,8 @@
         let b = document.createElement("button");
         b.className = "pin";
         b.dataset.point = i + 1;
-        b.style.left = p.x / 10 + "%";
-        b.style.top = ((p.y + (ROOM_H - 520) / 2) / ROOM_H) * 100 + "%";
+        b.style.left = (500 + (p.x - 500) * FIT) / 10 + "%";
+        b.style.top = ((ROOM_H / 2 + (p.y - 260) * FIT) / ROOM_H) * 100 + "%";
         b.addEventListener("click", () => select(5 * Math.floor(selected / 5) + i));
         $("mapframe").append(b);
         return b;

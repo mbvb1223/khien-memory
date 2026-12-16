@@ -85,11 +85,6 @@
             padding: 28px 32px 32px; border-radius: 18px;
             box-shadow: 0 20px 50px rgba(99,102,241,.15), 0 2px 6px rgba(15,23,42,.05);
         }
-        .head {
-            font-family: "JetBrains Mono", Consolas, monospace; font-size: 36px;
-            margin: 0 0 20px 58px; font-weight: 600;
-        }
-        .head span { color: var(--accent2); }
 
         table { border-collapse: separate; border-spacing: 6px; }
         td.d {
@@ -142,7 +137,6 @@
         @media (max-width: 600px) {
             h1 { font-size: 26px; margin-bottom: 20px; }
             .wrap { max-width: 100%; overflow-x: auto; padding: 18px 10px 20px; }
-            .head { font-size: 26px; margin: 0 0 14px 34px; }
             table { border-spacing: 4px; }
             td.d { font-size: clamp(16px, 5vw, 22px); letter-spacing: 1px; padding: 6px 8px; border-radius: 8px; }
             td.idx { font-size: 12px; padding-right: 4px; }
@@ -176,7 +170,6 @@
 <h1>π — 500 chữ số thập phân</h1>
 <nav class="focus" id="focus" aria-label="Chọn nhóm để học"></nav>
 <div class="wrap">
-    <div class="head">π = <span>3.</span></div>
     <table id="pi"></table>
 </div>
 <div class="hint">Bấm vào một ô để che / hiện số (bàn phím: Tab vào bảng, mũi tên di chuyển, Enter để che) · Chọn một hoặc nhiều nhóm phía trên để chỉ hiện nhóm đang học</div>
