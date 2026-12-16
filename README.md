@@ -28,7 +28,7 @@ Giữ nguyên thứ tự ngay cả khi các phòng có đồ vật trùng tên. 
 | 2 | 06 · Nhà vệ sinh tầng 2 | 26–30 | Cửa → Bệ rửa mặt → Gương → Vòi hoa sen → Bồn cầu |
 | 2 | 07 · Phòng ngủ tầng 2 | 31–35 | Cửa chính → Cửa sổ → Điều hòa → Giường → Tủ quần áo |
 | 3 | 08 · Phòng làm việc | 36–40 | Cửa → Bàn làm việc 1 → Bàn làm việc 2 → Kệ sách → Điều hòa |
-| 3 | 09 · Phòng ngủ tầng 3 | 41–45 | Piano → Tủ sấy → Cửa sổ → Tủ quần áo → Giường |
+| 3 | 09 · Phòng ngủ tầng 3 | 41–45 | Piano → Cửa vào → Cửa sổ → Tủ quần áo → Giường |
 | 3 | 10 · Sân phơi | 46–50 | Cây phơi → Giá phơi → Giá treo → Vòi nước → Máy giặt |
 
 ## Quy ước vẽ
