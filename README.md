@@ -2,9 +2,9 @@
 
 ## Yêu cầu dành cho Claude
 
-Hãy đọc `cung-dien-ky-uc.html` rồi tiếp tục chỉnh trực tiếp file đó. Giữ giao diện tiếng Việt và cách sử dụng hiện tại. Tôi muốn một công cụ đơn giản, mở offline bằng Chrome trên Mac, chỉ cần một file HTML chứa toàn bộ CSS và JavaScript. Không thêm framework, CDN, máy chủ hay bước build.
+Hãy đọc `cungdienkyuc.html` rồi tiếp tục chỉnh trực tiếp file đó. Giữ giao diện tiếng Việt và cách sử dụng hiện tại. Tôi muốn một công cụ đơn giản, mở offline bằng Chrome trên Mac, chỉ cần một file HTML chứa toàn bộ CSS và JavaScript. Không thêm framework, CDN, máy chủ hay bước build.
 
-**Việc tiếp theo là vẽ khu vực 04 – Nhà bếp, các điểm 16–20.** Nếu tôi đã gửi ảnh phác thảo, hãy dùng ảnh đó để vẽ. Nếu chưa có, hãy hỏi tôi gửi sơ đồ nhà bếp trước khi quyết định vị trí đồ vật. Chỉ làm khu vực tôi đang yêu cầu. Trả lại file HTML hoàn chỉnh sau khi sửa, kèm tóm tắt ngắn về thay đổi và phần chưa kiểm thử.
+**Đã vẽ đủ 10 khu vực (điểm 01–50).** Khi tôi yêu cầu chỉnh một khu vực, chỉ sửa khu vực đó. Nếu cần vị trí đồ vật mới mà chưa có ảnh phác thảo, hãy hỏi tôi trước. Còn để ngỏ: điểm 44 (Đầu giường) và 45 (Chân giường) ở khu 09 dễ dính nhau, có thể sẽ đổi. Trả lại file HTML hoàn chỉnh sau khi sửa, kèm tóm tắt ngắn về thay đổi và phần chưa kiểm thử.
 
 ## Mục đích và tiến độ
 
@@ -38,18 +38,19 @@ Giữ nguyên thứ tự ngay cả khi các phòng có đồ vật trùng tên. 
 - Đồ vật ở cùng vị trí nhưng khác độ cao cần thể hiện rõ quan hệ trên dưới. Hướng nhìn có thể khác nhau giữa các phòng.
 - Giữ các chi tiết đã chỉnh ở sân. Cổng lớn bên trái, ô tô trắng, giá dép inox sát góc trên bên phải, camera ngay phía trên giá dép, vòi nước phía trên bên trái.
 - Phòng khách có cửa inox bạc, quạt trần ở giữa phòng, tivi phía dưới, bàn đen đặt dọc sát tường bên phải, phía dưới bên phải để trống làm lối ra cầu thang, bộ ghế gỗ nâu (một dài, một ngắn) kê sát tường trên, từ mép trái kéo đến gần bàn nước.
+- Chọn điểm nhớ: vật cố định (không lấy đồ hay dời chỗ), tránh trùng món giữa các phòng, hai vật nhỏ sát nhau thì gộp làm một điểm. Trong mỗi phòng đi ngược chiều kim đồng hồ. Vật đã bị thay khỏi danh sách (cửa, cửa sổ…) thì xóa khỏi hình, chỗ cửa để trống làm lối vào.
 - WC tầng 1 có lối vào để trống ở tường dưới, hở từ ngang bệ rửa mặt sang tận góc phải, đèn tuýp dài khoảng 50 cm ở tường phải, gương ngay trên bệ, bồn cầu giữa phòng hướng về bệ rửa mặt, hộp đựng cuộn giấy gắn ở tường dưới, ngang với bồn cầu.
 
 ## Cách thêm sơ đồ vào mã hiện tại
 
-1. Xem các cặp dữ liệu và hàm vẽ `points / draw`, `living / drawLiving`, `bath / drawBath`. Tên đồ vật lấy từ `rooms`. Tạo `kitchen` gồm 5 phần tử `{x, y, hint}` theo thứ tự và hàm `drawKitchen()`. Tọa độ x, y là tâm nút số, khác với vị trí vật thể.
-2. Canvas có kích thước 2000 × 1040, hệ tọa độ vẽ là 1000 × 520. Dùng `g.setTransform(c.width/1000,0,0,c.height/520,0,0)` rồi vẽ phủ toàn bộ nền. Tận dụng `rr`, `line`, `ellipse`, `shadow`. Các nút số là phần tử HTML dùng lại qua `pins`.
-3. Trong `select(i)`, `selected` chạy từ 0 đến 49, `r = Math.floor(selected/5)`, `j = selected % 5`. Với bếp, r = 3. Cập nhật cả hai điều kiện `practice||r>2`, nhánh `if(r<3)` và hai mảng chọn dữ liệu, hàm vẽ. Có thể dùng một mảng khai báo các phòng đã vẽ để tránh sửa nhiều ngưỡng về sau. Phòng chưa vẽ vẫn phải hiện danh sách.
-4. Giữ nguyên `piDigits` dưới dạng chuỗi và lấy 10 ký tự từ `selected*10`. Giữ khóa localStorage `pi-house-yard-notes` và chỉ số ghi chú hiện tại. Ghi chú nằm trong trình duyệt, không nằm trong file HTML. Đổi đường dẫn file có thể làm trình duyệt không tìm thấy ghi chú cũ.
+1. Mỗi khu vực là một phần tử trong mảng `plans`: `[loc, draw, zoom?, height?]`, ví dụ `[drying, drawDrying, dryingZoom, dryingHeight]`. `loc` gồm 5 phần tử `{x, y, hint, label?}` theo thứ tự; `label` là `"up"`, `"left"` hoặc `"right"` để đặt nhãn trên/trái/phải nút (mặc định ở dưới). Tên đồ vật lấy từ `rooms`. Tọa độ x, y là tâm nút số, khác với vị trí vật thể.
+2. Hệ tọa độ vẽ mặc định 1000 × 520 (canvas 2000 × 1040). Phòng cao hơn khai báo `xxxHeight` (vd. 640, 710) và `xxxZoom`; `select()` tự đặt `c.height = height*2` và `aspect-ratio` của khung. Trong hàm vẽ dùng `g.setTransform(c.width/1000,0,0,c.height/height,0,0)`, phủ nền, rồi `g.scale(zoom, zoom)` quanh tâm. Tận dụng `rr`, `line`, `ellipse`, `shadow`. Các nút số là phần tử HTML dùng lại qua `pins`.
+3. Trong `select(i)`, `selected` chạy từ 0 đến 49, `r = Math.floor(selected/5)`, `j = selected % 5`. Không có ngưỡng cứng: khu vực có sơ đồ khi `plans[r]` tồn tại. Tầng hiển thị tính theo `r < 4 ? 1 : r < 7 ? 2 : 3`.
+4. Giữ nguyên `piDigits` dưới dạng chuỗi và lấy 10 ký tự từ `selected*10`. Giữ khóa localStorage `pi-house-yard-notes` và chỉ số ghi chú hiện tại. Ghi chú nằm trong trình duyệt, không nằm trong file HTML. Đổi đường dẫn file có thể làm trình duyệt không tìm thấy ghi chú cũ. Điểm đang chọn lưu ở `pi-house-selected`. Ghi chú gắn theo số điểm, không theo tên đồ vật: đổi đồ vật của một điểm thì ghi chú cũ vẫn nằm ở số đó.
 
 ## Kiểm tra trước khi bàn giao
 
 - Mở file offline, kiểm tra cả màn hình rộng và hẹp. Trên màn hình hẹp chỉ hiện tên của điểm đang chọn trên bản đồ.
-- Thử chọn khu vực, bấm số và tên, dùng Trước/Tiếp theo và phím mũi tên. Kiểm tra chuyển 15 → 16 và 20 → 21, không để sơ đồ cũ xuất hiện ở phòng chưa vẽ.
+- Thử bấm nút khu vực 01–10, bấm số trên bản đồ, dùng Trước/Tiếp theo và phím mũi tên. Kiểm tra chuyển 15 → 16, 20 → 21, 35 → 36 (đổi tầng) và khung bản đồ đổi tỷ lệ đúng khi qua các khu có `height` khác nhau.
 - Thử đổi tab ở điểm 16. Phải thấy “Ghế để đồ”, khoảng 151–160. Chỉ hiện đáp án sau khi bấm. Kiểm tra điểm 50 ứng với 491–500.
-- Đối chiếu hình với phác thảo và bảo đảm ba phòng đã hoàn thành vẫn giữ nguyên. Nêu rõ nếu chỉ kiểm tra bằng mã, chưa chạy trên trình duyệt.
+- Đối chiếu hình với phác thảo và bảo đảm các phòng không được yêu cầu vẫn giữ nguyên. Nêu rõ nếu chỉ kiểm tra bằng mã, chưa chạy trên trình duyệt.

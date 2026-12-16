@@ -2173,7 +2173,8 @@
         $("notes").classList.toggle("hide", !revealed);
       }
       function select(i) {
-        selected = Math.max(0, Math.min(49, i));
+        // A stray non-integer from localStorage would leave j fractional and loc[j] undefined
+        selected = Math.max(0, Math.min(49, Math.trunc(i) || 0));
         try {
           localStorage.setItem("pi-house-selected", selected);
         } catch {}
@@ -2242,7 +2243,7 @@
       $("prev").onclick = () => select(selected - 1);
       $("next").onclick = () => select(selected + 1);
       document.addEventListener("keydown", (e) => {
-        if (["TEXTAREA", "SELECT", "INPUT"].includes(e.target.tagName)) return;
+        if (e.altKey || e.metaKey || e.ctrlKey || ["TEXTAREA", "INPUT"].includes(e.target.tagName)) return;
         if (e.key === "ArrowRight") select(selected + 1);
         if (e.key === "ArrowLeft") select(selected - 1);
       });
