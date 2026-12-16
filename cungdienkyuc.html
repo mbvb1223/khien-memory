@@ -1438,13 +1438,13 @@
         }
       }
       const bath2 = [
-        { x: 432, y: 430, label: "up", hint: "Bước vào cửa trắng bạc ở tường dưới, thẳng hướng bồn cầu." },
-        { x: 565, y: 375, label: "up", hint: "Đi chéo sang phải, bệ rửa mặt sát tường bên phải." },
-        { x: 785, y: 410, hint: "Ngước lên gương treo trên tường ngay phía trên bệ rửa mặt." },
-        { x: 640, y: 180, label: "up", hint: "Ngay phía trên bệ rửa mặt, vòi hoa sen gắn trên tường bên phải." },
-        { x: 432, y: 195, hint: "Quay sang trái, bồn cầu kê sát tường trên, đối diện cửa." },
+        { x: 560, y: 220, label: "up", hint: "Bước vào, vòi hoa sen gắn trên tường bên phải." },
+        { x: 520, y: 380, hint: "Ngay dưới vòi hoa sen, bồn cầu kê sát tường phải, quay về phía tường trái." },
+        { x: 640, y: 460, hint: "Cạnh bồn cầu, vòi xịt treo trên tường bên phải." },
+        { x: 410, y: 380, hint: "Quay sang trái, quạt treo trên tường trái, đối diện bồn cầu." },
+        { x: 410, y: 220, label: "up", hint: "Đi lên, đèn sưởi treo trên tường trái, đối diện vòi hoa sen." },
       ];
-      // Tall room: give it a taller frame (1000 × bath2Height) and scale it up; ~1.5 is the most before the mirror pin runs off the right edge
+      // Tall room: give it a taller frame (1000 × bath2Height) and scale it up; zoom 1.5 still leaves room for the outer walls
       const bath2Zoom = 1.5,
         bath2Height = 740;
       function drawBath2() {
@@ -1470,14 +1470,7 @@
           line(...a, "#718989", 13);
           line(...a, "#f6faf6", 8);
         }
-        // Door in the bottom wall, straight across from the toilet
-        const silver = g.createLinearGradient(387, 468, 477, 500);
-        ["#b7c2ca", "#ffffff", "#d9e1e6", "#ffffff", "#c0cad1"].forEach((v, i) => silver.addColorStop(i / 4, v));
-        shadow(387, 468, 90, 32, 4);
-        rr(387, 468, 90, 32, 4, silver, "#6b7a85");
-        for (const x of [392, 434]) rr(x, 473, 38, 22, 2, "#f9fbfd", "#99a8b2");
-        ellipse(467, 484, 4, 4, "#586672");
-        // Shower on the right wall just above the basin: wet zone, mixer, head on an arm
+        // Shower on the right wall: wet zone, mixer, head on an arm
         rr(588, 150, 95, 135, 0, "#c3d8dd");
         rr(670, 250, 13, 18, 3, "#d7e0e4", "#7f939b");
         // Seen from above: water splashing on the floor below, and the plain back of the head (nozzles face down)
@@ -1492,35 +1485,10 @@
         ellipse(648, 230, 14, 14, "#8fa3ab");
         ellipse(646, 228, 10, 10, "#c9d6dc");
         ellipse(643, 225, 4, 4, "#f4f8fa");
-        // Washbasin against the right wall
+        // Toilet below the shower, tank against the right wall, bowl facing the left wall
         g.save();
-        g.translate(652, 346);
+        g.translate(623, 380);
         g.rotate(Math.PI / 2);
-        g.scale(0.6, 0.6);
-        shadow(-89, -50, 178, 103, 14);
-        rr(-90, -52, 180, 104, 13, "#fafdfb", "#83a1a5");
-        rr(-78, -30, 156, 71, 28, "#c3dadf", "#94adb3");
-        rr(-73, -23, 146, 60, 24, "#e6f1f3");
-        ellipse(0, 11, 7, 7, "#758990");
-        ellipse(0, 11, 4, 4, "#384f57");
-        for (const x of [-31, 31]) {
-          ellipse(x, -40, 8, 8, "#a6b8bc");
-          ellipse(x, -40, 4, 4, x < 0 ? "#cb7861" : "#5f99c8");
-        }
-        line(0, -40, 0, -13, "#607881", 15);
-        line(-2, -41, -2, -15, "#cedde1", 8);
-        g.restore();
-        // Mirror hangs on the right wall above the basin, so it is unfolded outside the wall
-        shadow(697, 300, 60, 92, 8);
-        rr(697, 300, 60, 92, 8, "#86a1aa", "#465f68");
-        const glass = g.createLinearGradient(703, 306, 751, 386);
-        ["#81b2c6", "#def8ff", "#97c3d6"].forEach((v, i) => glass.addColorStop(i / 2, v));
-        rr(703, 306, 48, 80, 5, glass, "#f9feff");
-        line(712, 360, 740, 320, "#f5ffff", 5);
-        line(718, 372, 744, 336, "#f3ffff", 2);
-        // Toilet against the top wall, bowl facing the room
-        g.save();
-        g.translate(432, 97);
         g.scale(0.6, 0.6);
         g.translate(-309, -232);
         shadow(234, 134, 148, 195, 45);
@@ -1539,27 +1507,63 @@
         ellipse(309, 158, 8, 8, "#e5eff1");
         line(309, 151, 309, 165, "#8a9fa6", 2);
         g.restore();
+        // Bidet spray hanging on the right wall next to the toilet
+        g.save();
+        g.strokeStyle = "#8fa3ab";
+        g.lineWidth = 3;
+        g.beginPath();
+        g.moveTo(677, 452);
+        g.quadraticCurveTo(650, 470, 668, 438);
+        g.stroke();
+        g.restore();
+        rr(672, 436, 11, 20, 3, "#d7e0e4", "#7f939b");
+        rr(663, 432, 14, 8, 3, "#f4f8fa", "#7f939b");
+        // Fan hung on the left wall, facing the toilet
+        line(316, 380, 336, 380, "#7f939b", 5);
+        ellipse(350, 380, 24, 24, "#eef3f5");
+        g.save();
+        g.strokeStyle = "#7f939b";
+        g.lineWidth = 2;
+        g.beginPath();
+        g.arc(350, 380, 24, 0, Math.PI * 2);
+        g.stroke();
+        g.restore();
+        for (let k = 0; k < 3; k++) {
+          const a = (k * 2 * Math.PI) / 3;
+          g.save();
+          g.translate(350, 380);
+          g.rotate(a);
+          rr(-5, -20, 10, 17, 5, "#8ec3dc");
+          g.restore();
+        }
+        ellipse(350, 380, 5, 5, "#5d6a73");
+        // Heat lamp hung on the left wall, across from the shower
+        rr(312, 190, 22, 64, 5, "#f4f6f7", "#7f939b");
+        g.save();
+        g.shadowColor = "#ffb347";
+        g.shadowBlur = 24;
+        for (const y of [207, 237]) ellipse(334, y, 11, 11, "#ffcf70");
+        g.restore();
+        for (const y of [207, 237]) ellipse(334, y, 6, 6, "#fff3c4");
         const ends = [
-          [432, 466],
-          [619, 375],
-          [757, 393],
-          [645, 214],
-          [432, 159],
+          [633, 228],
+          [563, 380],
+          [668, 446],
+          [374, 380],
+          [347, 222],
         ];
         bath2.forEach(({ x, y }, i) => line(x, y, ...ends[i], "#456356", 2));
-        // Step out under the basin to the mirror pin, come back in above the shower head
-        const path = [bath2[0], bath2[1], { x: 600, y: 440 }, bath2[2], { x: 810, y: 200 }, bath2[3], bath2[4]];
         g.save();
         g.setLineDash([8, 9]);
         g.beginPath();
-        path.forEach(({ x, y }, i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+        bath2.forEach(({ x, y }, i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
         g.strokeStyle = "#46775a";
         g.lineWidth = 3;
         g.stroke();
         g.restore();
-        for (let i of [0, 2, 4, 5]) {
-          const a = path[i],
-            b = path[i + 1];
+        for (let i = 0; i < 4; i++) {
+          const a = bath2[i],
+            b = bath2[i + 1];
           g.save();
           g.translate((a.x + b.x) / 2, (a.y + b.y) / 2);
           g.rotate(Math.atan2(b.y - a.y, b.x - a.x));
@@ -2105,7 +2109,7 @@
         ["Nhà vệ sinh tầng 1", ["Hộp giấy", "Đèn tuýp", "Gương", "Bệ rửa mặt", "Bồn cầu"]],
         ["Nhà bếp", ["Ghế để đồ", "Tủ lạnh", "Lò vi sóng", "Bếp", "Bồn rửa bát"]],
         ["Phòng ngủ chính", ["Cục wifi", "Bàn học của con", "Tủ thấp", "Tủ quần áo", "Giường"]],
-        ["Nhà vệ sinh tầng 2", ["Cửa", "Bệ rửa mặt", "Gương", "Vòi hoa sen", "Bồn cầu"]],
+        ["Nhà vệ sinh tầng 2", ["Vòi hoa sen", "Bồn cầu", "Vòi xịt", "Quạt treo", "Đèn sưởi"]],
         ["Phòng ngủ tầng 2", ["Cửa chính", "Cửa sổ", "Điều hòa", "Giường", "Tủ quần áo"]],
         ["Phòng làm việc", ["Cửa", "Bàn làm việc 1", "Bàn làm việc 2", "Kệ sách", "Điều hòa"]],
         ["Phòng ngủ tầng 3", ["Piano", "Cửa vào", "Cửa sổ", "Tủ quần áo", "Giường"]],
