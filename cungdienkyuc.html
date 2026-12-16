@@ -501,11 +501,6 @@
         top: auto;
         bottom: calc(100% + 4px);
       }
-      .pin.right .pinlabel {
-        top: 50%;
-        left: calc(100% + 4px);
-        transform: translateY(-50%);
-      }
       @media (max-width: 600px) {
         .pin {
           width: 28px;
@@ -1496,16 +1491,17 @@
       const bath2 = [
         { x: 432, y: 430, label: "up", hint: "Bước vào cửa trắng bạc ở tường dưới, thẳng hướng bồn cầu." },
         { x: 565, y: 375, label: "up", hint: "Đi chéo sang phải, bệ rửa mặt sát tường bên phải." },
-        { x: 785, y: 410, label: "right", hint: "Ngước lên gương treo trên tường ngay phía trên bệ rửa mặt." },
+        { x: 785, y: 410, hint: "Ngước lên gương treo trên tường ngay phía trên bệ rửa mặt." },
         { x: 640, y: 180, label: "up", hint: "Ngay phía trên bệ rửa mặt, vòi hoa sen gắn trên tường bên phải." },
         { x: 432, y: 195, hint: "Quay sang trái, bồn cầu kê sát tường trên, đối diện cửa." },
       ];
-      // The room already fills the frame height; above ~1.09 the walls get cut off
-      const bath2Zoom = 1.08;
+      // Tall room: give it a taller frame (1000 × bath2Height) and scale it up; ~1.5 is the most before the mirror pin runs off the right edge
+      const bath2Zoom = 1.5,
+        bath2Height = 740;
       function drawBath2() {
-        g.setTransform(c.width / 1000, 0, 0, c.height / 520, 0, 0);
-        rr(0, 0, 1000, 520, 0, "#e6ede8");
-        g.translate(500, 260);
+        g.setTransform(c.width / 1000, 0, 0, c.height / bath2Height, 0, 0);
+        rr(0, 0, 1000, bath2Height, 0, "#e6ede8");
+        g.translate(500, bath2Height / 2);
         g.scale(bath2Zoom, bath2Zoom);
         g.translate(-500, -260);
         g.save();
@@ -1634,7 +1630,7 @@
         [bath, drawBath],
         [kitchen, drawKitchen],
         [bedroom, drawBedroom, bedroomZoom],
-        [bath2, drawBath2, bath2Zoom],
+        [bath2, drawBath2, bath2Zoom, bath2Height],
       ];
       const pins = points.map((p, i) => {
         let b = document.createElement("button");
@@ -1716,13 +1712,16 @@
           $("items").append(b);
         });
         if (plans[r]) {
-          const [loc, paint, zoom = 1] = plans[r];
+          const [loc, paint, zoom = 1, height = 520] = plans[r];
+          c.height = height * 2;
+          // Clearing the inline value hands the aspect ratio back to the stylesheet's responsive rules
+          $("mapframe").style.aspectRatio = height === 520 ? "" : "1000 / " + height;
           $("name").textContent = names[j];
           $("hint").textContent = loc[j].hint;
           pins.forEach((b, k) => {
             b.dataset.point = r * 5 + k + 1;
             b.style.left = (500 + (loc[k].x - 500) * zoom) / 10 + "%";
-            b.style.top = (260 + (loc[k].y - 260) * zoom) / 5.2 + "%";
+            b.style.top = ((height / 2 + (loc[k].y - 260) * zoom) / height) * 100 + "%";
             b.className = "pin" + (k === j ? " selected" : "") + (loc[k].label ? " " + loc[k].label : "");
             b.innerHTML = pad(r * 5 + k + 1) + '<span class="pinlabel">' + names[k] + "</span>";
             b.setAttribute("aria-label", names[k]);
