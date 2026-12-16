@@ -1438,11 +1438,11 @@
         }
       }
       const bath2 = [
-        { x: 560, y: 220, label: "up", hint: "Bước vào, vòi hoa sen gắn trên tường bên phải." },
-        { x: 520, y: 380, hint: "Ngay dưới vòi hoa sen, bồn cầu kê sát tường phải, quay về phía tường trái." },
-        { x: 640, y: 460, hint: "Cạnh bồn cầu, vòi xịt treo trên tường bên phải." },
-        { x: 410, y: 380, hint: "Quay sang trái, quạt treo trên tường trái, đối diện bồn cầu." },
-        { x: 410, y: 220, label: "up", hint: "Đi lên, đèn sưởi treo trên tường trái, đối diện vòi hoa sen." },
+        { x: 545, y: 265, hint: "Bước vào, đi lên, vòi hoa sen gắn giữa tường bên phải." },
+        { x: 515, y: 135, label: "left", hint: "Đi lên, bồn cầu ngay phía trên vòi hoa sen, kê sát tường phải, quay về phía tường trái." },
+        { x: 595, y: 62, label: "up", hint: "Ngay phía trên bồn cầu, vòi xịt gác trên giá treo ở tường trên, cách góc phải một chút." },
+        { x: 400, y: 135, label: "up", hint: "Quay sang trái, quạt treo trên tường trái, đối diện bồn cầu." },
+        { x: 390, y: 262, hint: "Đi xuống, đèn sưởi treo trên tường trái, đối diện vòi hoa sen." },
       ];
       // Tall room: give it a taller frame (1000 × bath2Height) and scale it up; zoom 1.5 still leaves room for the outer walls
       const bath2Zoom = 1.5,
@@ -1470,24 +1470,25 @@
           line(...a, "#718989", 13);
           line(...a, "#f6faf6", 8);
         }
+        // Counterclockwise from the door: shower in the middle of the right wall, then toilet and bidet spray above it, fan and heat lamp back down the left
         // Shower on the right wall: wet zone, mixer, head on an arm
-        rr(588, 150, 95, 135, 0, "#c3d8dd");
-        rr(670, 250, 13, 18, 3, "#d7e0e4", "#7f939b");
+        rr(588, 195, 95, 135, 0, "#c3d8dd");
+        rr(670, 282, 13, 18, 3, "#d7e0e4", "#7f939b");
         // Seen from above: water splashing on the floor below, and the plain back of the head (nozzles face down)
-        ellipse(648, 230, 28, 28, "#7cc4e855");
+        ellipse(648, 262, 28, 28, "#7cc4e855");
         for (let k = 0; k < 10; k++) {
           const a = (k * Math.PI) / 5,
             r = 18 + (k % 3) * 4;
-          ellipse(648 + Math.cos(a) * r, 230 + Math.sin(a) * r, 1.6, 1.6, "#5aaedb");
+          ellipse(648 + Math.cos(a) * r, 262 + Math.sin(a) * r, 1.6, 1.6, "#5aaedb");
         }
-        line(681, 230, 658, 230, "#8fa3ab", 6);
-        line(681, 229, 658, 229, "#e3ecef", 2);
-        ellipse(648, 230, 14, 14, "#8fa3ab");
-        ellipse(646, 228, 10, 10, "#c9d6dc");
-        ellipse(643, 225, 4, 4, "#f4f8fa");
-        // Toilet below the shower, tank against the right wall, bowl facing the left wall
+        line(681, 262, 658, 262, "#8fa3ab", 6);
+        line(681, 261, 658, 261, "#e3ecef", 2);
+        ellipse(648, 262, 14, 14, "#8fa3ab");
+        ellipse(646, 260, 10, 10, "#c9d6dc");
+        ellipse(643, 257, 4, 4, "#f4f8fa");
+        // Toilet above the shower, tank against the right wall, bowl facing the left wall
         g.save();
-        g.translate(623, 380);
+        g.translate(623, 135);
         g.rotate(Math.PI / 2);
         g.scale(0.6, 0.6);
         g.translate(-309, -232);
@@ -1507,50 +1508,54 @@
         ellipse(309, 158, 8, 8, "#e5eff1");
         line(309, 151, 309, 165, "#8a9fa6", 2);
         g.restore();
-        // Bidet spray hanging on the right wall next to the toilet
+        // Bidet spray in its holder on the top wall, a little in from the right corner; hose runs to the valve by the tank
+        ellipse(676, 84, 5, 5, "#8fa3ab");
         g.save();
-        g.strokeStyle = "#8fa3ab";
+        g.strokeStyle = "#7f939b";
         g.lineWidth = 3;
+        g.lineCap = "round";
         g.beginPath();
-        g.moveTo(677, 452);
-        g.quadraticCurveTo(650, 470, 668, 438);
+        g.moveTo(646, 66);
+        g.bezierCurveTo(652, 96, 670, 96, 676, 84);
         g.stroke();
         g.restore();
-        rr(672, 436, 11, 20, 3, "#d7e0e4", "#7f939b");
-        rr(663, 432, 14, 8, 3, "#f4f8fa", "#7f939b");
+        rr(630, 31, 20, 10, 3, "#d7e0e4", "#7f939b");
+        shadow(633, 38, 14, 32, 7);
+        rr(633, 38, 14, 32, 7, "#ffffff", "#7f939b");
+        rr(633, 58, 14, 6, 2, "#c9d6dc");
+        ellipse(640, 46, 3, 3, "#5aaedb");
         // Fan hung on the left wall, facing the toilet
-        line(316, 380, 336, 380, "#7f939b", 5);
-        ellipse(350, 380, 24, 24, "#eef3f5");
+        line(316, 135, 336, 135, "#7f939b", 5);
+        ellipse(350, 135, 24, 24, "#eef3f5");
         g.save();
         g.strokeStyle = "#7f939b";
         g.lineWidth = 2;
         g.beginPath();
-        g.arc(350, 380, 24, 0, Math.PI * 2);
+        g.arc(350, 135, 24, 0, Math.PI * 2);
         g.stroke();
         g.restore();
         for (let k = 0; k < 3; k++) {
-          const a = (k * 2 * Math.PI) / 3;
           g.save();
-          g.translate(350, 380);
-          g.rotate(a);
+          g.translate(350, 135);
+          g.rotate((k * 2 * Math.PI) / 3);
           rr(-5, -20, 10, 17, 5, "#8ec3dc");
           g.restore();
         }
-        ellipse(350, 380, 5, 5, "#5d6a73");
+        ellipse(350, 135, 5, 5, "#5d6a73");
         // Heat lamp hung on the left wall, across from the shower
-        rr(312, 190, 22, 64, 5, "#f4f6f7", "#7f939b");
+        rr(312, 230, 22, 64, 5, "#f4f6f7", "#7f939b");
         g.save();
         g.shadowColor = "#ffb347";
         g.shadowBlur = 24;
-        for (const y of [207, 237]) ellipse(334, y, 11, 11, "#ffcf70");
+        for (const y of [247, 277]) ellipse(334, y, 11, 11, "#ffcf70");
         g.restore();
-        for (const y of [207, 237]) ellipse(334, y, 6, 6, "#fff3c4");
+        for (const y of [247, 277]) ellipse(334, y, 6, 6, "#fff3c4");
         const ends = [
-          [633, 228],
-          [563, 380],
-          [668, 446],
-          [374, 380],
-          [347, 222],
+          [633, 260],
+          [560, 135],
+          [631, 55],
+          [374, 135],
+          [347, 262],
         ];
         bath2.forEach(({ x, y }, i) => line(x, y, ...ends[i], "#456356", 2));
         g.save();
