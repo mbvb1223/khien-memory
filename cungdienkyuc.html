@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cung điện ký ức</title>
+    <style>
+        *{box-sizing:border-box}body{margin:0;background:#f4f3ee;color:#233931;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,textarea{font:inherit}button{cursor:pointer;color:inherit}button:focus-visible,textarea:focus-visible{outline:3px solid #dd9a45;outline-offset:3px}header{background:#203b32;color:#f8f7ee;padding:22px max(24px,calc((100vw - 1240px)/2));display:flex;align-items:center;justify-content:space-between;gap:20px}header h1{font-size:19px;margin:0;letter-spacing:-.3px}header p{font-size:12px;color:#b7c8bc;margin:4px 0 0}.brand{display:flex;align-items:center;gap:13px}.logo{display:grid;place-items:center;width:48px;height:48px;border:1px solid #ffffff40;border-radius:15px;font-family:Georgia,serif;font-size:31px;color:#f2c88a}.header-right{font-size:13px;text-align:right;color:#c4d6c9}main{max-width:1240px;margin:auto;padding:34px 24px 25px}.eyebrow{font-size:12px;font-weight:800;letter-spacing:1.8px;color:#648271;text-transform:uppercase}h2{font-family:Georgia,serif;font-weight:normal;font-size:42px;letter-spacing:-1.7px;margin:6px 0 8px}.sub{margin:0;color:#68756d;font-size:14px;line-height:1.5}.intro{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:25px}.tabs{display:flex;padding:4px;background:#e6e9e1;border-radius:12px;gap:3px;flex-shrink:0}.tabs button{border:0;background:none;border-radius:9px;padding:10px 15px;font-size:13px;font-weight:700}.tabs button.active{background:white;box-shadow:0 1px 5px #00000012;color:#285f48}.layout{display:grid;grid-template-columns:minmax(0,1fr) 315px;gap:20px;align-items:start}.panel{background:#fff;border:1px solid #e3e6df;border-radius:19px;overflow:hidden;box-shadow:0 8px 32px #24423708}.mapheader{padding:17px 20px;display:flex;justify-content:space-between;align-items:center;gap:10px}.mapheader strong{font-size:15px}.mapheader small{color:#718076}.mapframe{position:relative;overflow:hidden;background:#e7ede4;aspect-ratio:1000/520;border-block:1px solid #e0e6db}.mapframe canvas{width:100%;height:100%;display:block}.pin{position:absolute;transform:translate(-50%,-50%);width:37px;height:37px;display:grid;place-items:center;border:2px solid white;background:#345d48;color:white;border-radius:50%;font-weight:800;font-size:13px;box-shadow:0 3px 12px #17332645;transition:all .2s;z-index:2}.pin.selected{background:#d98a39;color:white;scale:1.18;box-shadow:0 0 0 6px #f4b86555,0 3px 14px #17332650}.pin .pinlabel{position:absolute;top:41px;white-space:nowrap;background:#fffef9eb;color:#31483b;padding:5px 9px;border-radius:6px;font-size:11px;box-shadow:0 2px 7px #00000012;pointer-events:none}.pin.quiz{background:white;color:#345d48}.pin.quiz .pinlabel{display:none}.pin.correct{background:#309463;color:white}.pin.wrong{background:#b95343;color:white;animation:shake .3s}@keyframes shake{25%{margin-left:-5px}75%{margin-left:5px}}.mapfooter{padding:17px 20px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.legend{font-size:12px;color:#65756a;display:flex;gap:14px;align-items:center}.dot{width:10px;height:10px;display:inline-block;border-radius:50%;background:#d98a39;margin-right:5px}.dash{width:29px;border-top:2px dashed #638d70;display:inline-block;vertical-align:middle;margin-right:5px}.btn{border:1px solid #dce3da;background:#fff;border-radius:9px;padding:9px 12px;font-weight:700;font-size:13px}.btn:hover{background:#eef4ec}.btn.primary{background:#285d45;color:white;border-color:#285d45}.side{padding:20px}.stephead{display:flex;align-items:center;justify-content:space-between;color:#738277;font-size:12px}.progress{height:5px;background:#e6ebe3;border-radius:20px;margin:11px 0 18px;overflow:hidden}.progress i{display:block;background:#759a78;height:100%;transition:width .25s}.items{display:grid;gap:6px}.item{display:flex;align-items:center;border:1px solid transparent;border-radius:10px;background:transparent;text-align:left;padding:9px 10px;gap:10px;width:100%}.item:hover{background:#f4f6f1}.item.active{background:#f4f1e6;border-color:#e9dabb}.num{font-family:ui-monospace,monospace;font-size:12px;color:#748576;background:#e9eee7;border-radius:7px;min-width:31px;height:31px;display:grid;place-items:center}.item.active .num{background:#d98a39;color:white}.iname{font-size:13px;font-weight:700;flex:1}.range{font-size:10px;color:#849087}.detail{margin-top:17px;border-top:1px solid #edf0eb;padding-top:17px}.detail h3{margin:0;font-size:20px;letter-spacing:-.5px}.detail p{font-size:12px;line-height:1.7;color:#697a70;margin:7px 0 12px}.digitbox{background:#eef3ea;border-radius:10px;padding:12px;margin-top:10px}.digitbox small{font-size:11px;color:#6a7e6b}.digits{font-family:ui-monospace,monospace;font-size:20px;letter-spacing:1px;font-weight:700;margin-top:5px;white-space:nowrap}.note{font-size:12px;font-weight:600;display:block;margin:15px 0 6px}textarea{width:100%;border:1px solid #dce3da;background:#fafbf8;border-radius:8px;resize:vertical;padding:10px;min-height:65px;font-size:12px;line-height:1.5;color:#233931}.nav{display:flex;gap:7px;margin-top:12px}.nav button{flex:1}.nav button:disabled{opacity:.4;cursor:default}.quizbox{padding:16px;background:#edf3eb;border-radius:12px;margin-top:12px}.quizbox h3{margin:0 0 7px}.quizbox p{font-size:13px;line-height:1.6}.footer{margin-top:20px;font-size:12px;color:#788078;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}.hide{display:none!important}@media(max-width:850px){.layout{grid-template-columns:1fr}.intro{align-items:flex-start;flex-direction:column}.side{display:block}.mapframe{aspect-ratio:1000/550}.pin{width:32px;height:32px}.pin .pinlabel{top:34px;font-size:10px}.items{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){header{padding:16px}main{padding:23px 12px}.header-right{display:none}h2{font-size:34px}.mapheader,.mapfooter{padding:12px}.mapframe{aspect-ratio:1000/680}.pin .pinlabel{font-size:9px;padding:3px 4px}.legend{gap:7px}.items{grid-template-columns:1fr}.mapheader small{font-size:10px}}
+        .pin.selected{scale:1;transform:translate(-50%,-50%) scale(1.1)}
+        .pin[data-point="4"] .pinlabel,.pin[data-point="5"] .pinlabel{top:auto;bottom:-26px}
+        @media(max-width:600px){.pin{width:28px;height:28px;font-size:11px}.pin .pinlabel{font-size:9px;top:30px}.pin[data-point="4"] .pinlabel{right:0}.pin[data-point="5"] .pinlabel{left:0}}
+        .mapframe{container-type:inline-size}
+        .pin,.pin.selected{font-variant-numeric:tabular-nums}
+        @container (max-width:690px){.pin .pinlabel{display:none}.pin{width:clamp(24px,8cqw,34px);height:clamp(24px,8cqw,34px);font-size:clamp(10px,3cqw,13px)}}
+        @container (max-width:330px){.pin.selected{transform:translate(-50%,-50%);box-shadow:0 0 0 2px #f4b86555}}
+        header .tabs{color:#274638;background:#e1e9df}select{background:white;border:1px solid #cfdad1;border-radius:10px;padding:12px;font:inherit;color:inherit;max-width:100%}
+        .layout.single{display:block;max-width:650px;margin:auto}.recall{text-align:center;padding:40px 15px}.recall h2{margin:18px 0}.digits{font-size:clamp(20px,5vw,36px);margin:30px 0;color:#29573e}.recall .btn{padding:12px 26px}#notes{text-align:left;max-width:420px;margin:20px auto 0}.nav{max-width:350px;margin:18px auto}.nav button{padding:13px}.items{grid-template-columns:1fr}.single .item{padding:13px}.intro{align-items:center}.single .detail{display:none}
+        @media(max-width:750px){header{flex-direction:column;gap:14px;padding:14px}.tabs button{padding:10px 8px;font-size:12px}.intro{gap:10px;align-items:start}select{width:100%}}
+    </style></head><body>
+<header><div class="brand"><div class="logo">⌂</div><h1>Cung điện ký ức</h1></div>
+    <nav class="tabs" aria-label="Chế độ"><button id="learn" class="active" aria-pressed="true">Cung điện ký ức</button><button id="quiz" aria-pressed="false">Luyện nhớ chữ số π</button></nav></header>
+<main><section class="intro"><div><div class="eyebrow" id="floor"></div><h2 id="room"></h2></div><select id="area" aria-label="Chọn khu vực"></select></section>
+    <div class="layout" id="layout"><section id="yard" class="panel"><div class="mapheader"><strong>Mặt bằng tương tác</strong><small>Nhìn từ trên xuống</small></div><div class="mapframe" id="mapframe"><canvas id="map" width="2000" height="1040"></canvas></div><div class="mapfooter"><div class="legend"><span><i class="dot"></i>Vị trí hiện tại</span><span><i class="dash"></i>Đường ghi nhớ</span></div></div></section>
+        <aside class="panel side" id="study"><div class="stephead"><strong>Hành trình</strong><span id="step"></span></div><div class="progress"><i id="bar"></i></div><div class="items" id="items"></div><div class="detail"><h3 id="name"></h3><p id="hint"></p></div></aside>
+        <section class="panel recall hide" id="practice"><div class="eyebrow" id="position"></div><h2 id="cue"></h2><p class="sub" id="range"></p><div class="digits" aria-live="polite" id="digits"></div><button class="btn primary" id="reveal">Xem đáp án</button><div id="notes" class="hide"><label class="note" for="note">Cảnh tượng của tôi</label><textarea id="note" placeholder="Ghi lại hình ảnh gợi nhớ…"></textarea></div></section>
+    </div><div class="nav" id="steps"><button class="btn" id="prev">← Trước</button><button class="btn primary" id="next">Tiếp theo →</button></div></main>
+<script>
+  const points=[
+    {name:'Cổng',x:163,y:277,hint:'Bắt đầu từ cổng ở bên trái sân. Hãy cho cảnh tượng tương tác trực tiếp với song cổng.'},
+    {name:'Ô tô đậu sân',x:588,y:335,hint:'Từ cổng đi vào sân, hướng về chiếc ô tô đang đậu.'},
+    {name:'Giá để dép',x:822,y:274,hint:'Đi đến giá dép inox kê sát góc trên bên phải sân.'},
+    {name:'Camera sân',x:625,y:85,hint:'Ngước lên camera lắp ngay phía trên giá dép.'},
+    {name:'Vòi nước',x:365,y:114,hint:'Quay trở lại vòi nước ở phía trái bức tường phía trên.'}];
+  const $=id=>document.getElementById(id),c=$('map'),g=c.getContext('2d');let selected=0,mode='learn',revealed=false,notes={};try{notes=JSON.parse(localStorage.getItem('pi-house-yard-notes')||'{}')}catch{}
+  function rr(x,y,w,h,r,col,stroke){g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=col;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=2;g.stroke()}}
+  function line(x,y,X,Y,col,w=2){g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.strokeStyle=col;g.lineWidth=w;g.lineCap='round';g.stroke()}
+  function ellipse(x,y,rx,ry,col){g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fillStyle=col;g.fill()}
+  function shadow(x,y,w,h,r){g.save();g.shadowColor='#31493935';g.shadowBlur=15;g.shadowOffsetY=9;rr(x,y,w,h,r,'#374b3333');g.restore()}
+  function draw(){
+    g.setTransform(c.width/1000,0,0,c.height/520,0,0);g.clearRect(0,0,1000,520);g.fillStyle='#e3e8dc';g.fillRect(0,0,1000,520);
+    rr(54,76,875,390,5,'#d2d5c6');
+    g.save();g.beginPath();g.rect(62,83,858,375);g.clip();g.fillStyle='#cfd2c4';g.fillRect(62,83,858,375);for(let y=83;y<466;y+=41){for(let x=62;x<929;x+=53){g.fillStyle=((Math.floor(y/41)+Math.floor(x/53))%2)?'#d4d6c9':'#d9dbce';g.fillRect(x+1,y+1,51,39)}}g.restore();
+// perimeter walls and openings copied from sketch
+    function wall(x,y,X,Y){line(x+4,y+6,X+4,Y+6,'#87978477',15);line(x,y,X,Y,'#728473',12);line(x,y-2,X,Y-2,'#f2f2e7',8)}
+    wall(63,83,162,83);wall(300,83,925,83);wall(925,83,925,464);wall(925,464,63,464);wall(63,464,63,372);wall(63,83,63,149);
+// Cổng hai cánh, trụ và tay cầm
+    shadow(28,148,75,224,6);
+    for(const y of [156,262]){
+      rr(30,y,69,104,3,'#273c42','#172c30');
+      for(let k=0;k<7;k++){
+        const yy=y+5+k*14;
+        rr(35,yy,59,10,1,'#536b70');line(36,yy+1,92,yy+1,'#8ba0a1',1.5);
+      }
+      for(const x of [32,91]){rr(x,y,6,103,1,'#364d55');line(x+1,y+1,x+1,y+101,'#819699',1.5)}
+      for(const v of [y+3,y+98])line(32,v,96,v,'#182c31',4);
+    }
+    for(const y of [131,364]){
+      rr(25,y,79,26,4,'#687871','#4f615b');rr(28,y+1,72,19,3,'#e0dfcc');rr(32,y+4,64,12,2,'#f8f5e6');
+    }
+    for(const y of [245,270]){rr(50,y,28,8,3,'#bc883a','#513e25');line(53,y+2,74,y+2,'#ffe2a6',2)}
+// car, overhead view
+    g.save();g.translate(358,366);g.scale(1.34,1.34);g.rotate(-.04);shadow(-103,-53,206,106,35);
+    for(const xx of [-76,65])for(const yy of [-53,45])rr(xx,yy,26,12,4,'#26342e');
+    let paint=g.createLinearGradient(0,-55,0,55);paint.addColorStop(0,'#fdfdfa');paint.addColorStop(.5,'#e8ebe6');paint.addColorStop(1,'#a7b3ac');rr(-105,-51,210,102,33,paint,'#98a49e');rr(-49,-39,95,78,20,'#b9c4c0');rr(-58,-35,24,70,8,'#506c70');rr(40,-34,27,68,8,'#567275');rr(-30,-35,65,70,11,'#e8eeeb');line(-27,-31,30,-31,'#fff',2);line(-27,31,30,31,'#a9b8af',2);rr(-101,-37,12,26,4,'#d5e9cf');rr(-101,11,12,26,4,'#d5e9cf');rr(88,-37,12,24,5,'#bb6358');rr(88,13,12,24,5,'#bb6358');rr(-35,-56,17,9,4,'#e4e8e2');rr(-35,47,17,9,4,'#c9d1cc');g.restore();
+// Stainless steel rack against the two walls
+    function chrome(x,y,X,Y,w){
+      line(x,y,X,Y,'#445460',w+2);
+      line(x,y,X,Y,'#99aab6',w);
+      const dx=x===X?-w*.2:0,dy=y===Y?-w*.2:0;
+      line(x+dx,y+dy,X+dx,Y+dy,'#f7fcff',w*.32);
+    }
+    shadow(734,94,181,95,6);
+    rr(736,96,177,88,4,'#788a9677');
+    for(let y=102;y<184;y+=12)chrome(737,y,910,y,5);
+    for(let i=0;i<5;i++){
+      const color=['#23594f','#aa5939','#e4b875','#385d86','#433b39'][i];
+      for(let j=0;j<2;j++){
+        let x=745+i*33+j*15,y=111+(i%2)*7;
+        rr(x,y,13,44,6,'#27363b');rr(x,y-2,13,42,6,color);
+        rr(x+1,y+8,11,9,3,'#efe5d3');line(x+3,y+10,x+10,y+10,'#fff',1);
+      }
+    }
+    for(let x of [733,913])chrome(x,95,x,189,9);
+    for(let y of [95,186])chrome(733,y,913,y,8);
+    for(let x of [733,913])for(let y of [95,186]){ellipse(x,y,6,6,'#495967');ellipse(x,y-1,4,4,'#dae7ed')}
+// Wall camera
+    chrome(891,81,891,39,10);chrome(891,39,836,39,9);
+    g.save();g.translate(819,43);g.rotate(-.19);
+    shadow(-49,-21,98,43,10);rr(-49,-21,98,43,10,'#f8fbfb','#586b72');
+    rr(-50,-18,26,37,8,'#263c47');ellipse(-39,0,10,14,'#101f2c');ellipse(-39,0,7,10,'#427391');ellipse(-41,-4,3,4,'#a5e8f4');
+    rr(-20,9,62,9,4,'#c0cdd2');ellipse(31,-4,3,3,'#219963');g.restore();
+// Large wall faucet
+    rr(147,77,45,37,6,'#7f929c','#475e69');chrome(169,94,169,142,21);
+    chrome(169,142,221,142,22);chrome(221,142,221,163,18);
+    chrome(194,138,194,114,9);line(169,112,218,112,'#1d535c',10);line(170,110,216,110,'#509da0',3);
+    rr(208,158,26,11,3,'#becfd6','#526773');
+    rr(161,202,101,29,5,'#9aabae','#70828a');
+    for(let k=0;k<10;k++)line(169+k*9,208,169+k*9,224,'#566a71',3);
+    g.beginPath();g.moveTo(221,174);g.bezierCurveTo(217,181,206,196,221,197);g.bezierCurveTo(236,196,225,181,221,174);g.fillStyle='#359cd4';g.fill();ellipse(218,190,2,3,'#b3efff');
+// Keep the route in the empty part of the yard.
+    if(mode==='learn'){
+      const anchors=[[104,261],[504,350],[822,192],[765,43],[236,141]];
+      points.forEach(({x,y},i)=>{const [u,v]=anchors[i];line(x,y,u,v,'#48695d',2);ellipse(u,v,3,3,'#48695d')});
+      const path=[points[0],{x:465,y:245},points[1],points[2],{x:675,y:197},points[3],points[4]];
+      g.save();g.setLineDash([8,9]);g.strokeStyle='#48785b';g.lineWidth=3;g.beginPath();
+      path.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.stroke();g.restore();
+      for(const i of [0,2,3,5]){
+        const a=path[i],b=path[i+1];g.save();g.translate((a.x+b.x)/2,(a.y+b.y)/2);g.rotate(Math.atan2(b.y-a.y,b.x-a.x));g.fillStyle='#376d52';g.beginPath();g.moveTo(9,0);g.lineTo(-7,-7);g.lineTo(-7,7);g.closePath();g.fill();g.restore()}
+    }
+  }
+  const living=[
+    {x:84,y:104,hint:'Cửa sắt inox màu bạc phía ngoài, bên trái phòng khách.'},
+    {x:228,y:272,hint:'Qua cửa sắt là lớp cửa kính phía trong.'},
+    {x:487,y:280,hint:'Tivi đặt sát bức tường phía dưới sơ đồ.'},
+    {x:836,y:307,hint:'Bàn nước màu đen đặt dọc ở góc trên bên phải.'},
+    {x:410,y:210,hint:'Bộ ghế gỗ nâu có hai gối vàng, kê sát tường, đối diện tivi.'}];
+  function drawLiving(){
+    g.setTransform(c.width/1000,0,0,c.height/520,0,0);
+    rr(0,0,1000,520,0,'#e4e9df');
+    g.save();g.beginPath();g.rect(87,43,861,423);g.clip();
+    for(let j=0;j<15;j++)for(let i=0;i<7;i++)rr(87+i*172-j%3*53,43+j*30,171,29,1,['#ebdcc5','#f1e3ce','#eddfc9','#efdfc5'][(i+j*3)%4]);
+    g.restore();
+    for(let a of [[87,43,948,43],[87,43,87,183],[87,338,87,466],[87,466,948,466],[948,466,948,286],[948,43,948,59]]){
+      line(...a,'#788573',14);line(...a,'#f9f8ee',8)}
+    // Two door layers
+    shadow(28,179,117,165,4);
+    const steel=g.createLinearGradient(26,0,75,0);
+    ['#828e96','#e2e8eb','#ffffff','#adb9c1','#eef3f6','#929da5'].forEach((v,i)=>steel.addColorStop(i/5,v));
+    rr(26,178,49,166,3,steel,'#596873');
+    for(let y=185;y<340;y+=13){rr(31,y,39,9,1,steel,'#76828b');line(32,y+1,69,y+1,'#ffffff',1.5)}
+    line(28,260,72,260,'#535e67',5);rr(41,251,19,5,2,'#e2b561');
+    rr(100,178,49,166,3,'#b7e5ef','#436172');
+    for(let y of [184,264]){rr(105,y,39,72,2,'#a1d4e3','#f8ffff');line(111,y+42,137,y+13,'#ddfaff',5);line(114,y+54,138,y+27,'#edfaff',2)}
+    rr(135,234,6,49,2,'#48616a');
+    // Wooden bench
+    shadow(248,62,316,101,5);
+    function timber(x,y,w,h){
+      const grain=g.createLinearGradient(x,y,x+(h>w?w:0),y+(w>=h?h:0));
+      ['#d79b60','#ae662f','#965023','#713711'].forEach((c,i)=>grain.addColorStop(i/3,c));
+      rr(x,y,w,h,3,grain,'#603316');
+      if(w>h)for(let t of [.35,.68]){
+        g.beginPath();g.moveTo(x+4,y+h*t);g.bezierCurveTo(x+w*.37,y+h*t-4,x+w*.65,y+h*t+4,x+w-4,y+h*t);g.strokeStyle='#74330e80';g.lineWidth=1;g.stroke()}
+    }
+    for(let x of [254,352,451,548])timber(x,58,10,50);
+    for(let i=0;i<3;i++)for(let j=0;j<5;j++)timber(271+i*98+j*16,65,8,32);
+    timber(248,54,315,13);timber(254,90,304,9);
+    for(let i=0;i<4;i++)timber(261,99+i*13,289,12);
+    timber(248,151,315,12);
+    for(let x of [246,539]){
+      timber(x,61,24,98);line(x+6,69,x+6,144,'#e8ab6a',1.5);
+      for(let y of [64,150]){ellipse(x+12,y,12,11,'#653514');ellipse(x+12,y-2,9,8,'#b77438');ellipse(x+12,y-2,5,5,'#86441e')}
+    }
+    for(let x of [302,509]){g.save();g.translate(x,116);g.rotate(x===302?.23:-.23);shadow(-19,-16,40,36,7);rr(-20,-18,40,36,7,'#edba70','#b88950');line(-13,0,13,0,'#ffda99',3);g.restore()}
+    // Table with tea set
+    g.save();g.translate(836,155);g.rotate(Math.PI/2);g.translate(-827,-123);
+    const black=g.createLinearGradient(740,75,910,170);
+    black.addColorStop(0,'#0b0d0f');black.addColorStop(.4,'#323436');black.addColorStop(.65,'#131416');black.addColorStop(1,'#050608');
+    shadow(745,78,175,103,18);rr(739,71,176,104,17,'#060708');rr(743,73,168,95,15,black,'#505154');
+
+    rr(781,88,90,63,9,'#665342');ellipse(810,120,21,21,'#eee5cd');ellipse(810,120,13,13,'#a7b7a1');ellipse(810,120,5,5,'#466653');
+    for(let y of [105,134]){ellipse(851,y,11,11,'#fff4dc');ellipse(851,y,7,7,'#9e572a')}
+    g.restore();
+    // Television
+    shadow(327,381,268,70,8);rr(326,380,270,72,6,'#946742');rr(335,386,252,59,5,'#c09872');rr(421,429,82,14,5,'#26323b');
+    rr(354,361,213,73,5,'#1d2b33');let screen=g.createLinearGradient(360,365,560,432);screen.addColorStop(0,'#47778c');screen.addColorStop(1,'#152433');rr(360,367,201,60,2,screen);line(384,415,427,377,'#6a91a1',5);line(404,414,443,379,'#688998',2);ellipse(549,431,2,2,'#a5e094');
+    const links=[[53,175],[153,265],[486,357],[836,249],[410,166]];
+    living.forEach(({x,y},i)=>line(x,y,...links[i],'#456356',2));
+    const path=[living[0],{x:221,y:115},...living.slice(1)];
+    g.save();g.setLineDash([8,9]);g.beginPath();path.forEach(({x,y},i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#46775a';g.lineWidth=3;g.stroke();g.restore();
+    for(let i=1;i<5;i++){const a=path[i],b=path[i+1];g.save();g.translate((a.x+b.x)/2,(a.y+b.y)/2);g.rotate(Math.atan2(b.y-a.y,b.x-a.x));g.fillStyle='#376d52';g.beginPath();g.moveTo(9,0);g.lineTo(-7,-7);g.lineTo(-7,7);g.closePath();g.fill();g.restore()}
+  }
+  const bath=[
+    {x:668,y:345,hint:'Qua cửa trắng bạc, nhìn thẳng đến bệ rửa mặt.'},
+    {x:851,y:337,hint:'Ngước nhìn đèn tuýp dài khoảng 50 cm trên tường bên phải.'},
+    {x:812,y:65,hint:'Nhìn sang gương treo phía trên bệ rửa mặt.'},
+    {x:812,y:197,hint:'Từ gương, nhìn xuống bệ rửa mặt ngay bên dưới.'},
+    {x:490,y:383,hint:'Nhìn sang trái, bồn cầu ở giữa phòng quay về phía bệ rửa mặt.'}];
+  function drawBath(){
+    g.setTransform(c.width/1000,0,0,c.height/520,0,0);
+    rr(0,0,1000,520,0,'#e6ede8');
+    g.save();g.beginPath();g.rect(48,110,884,323);g.clip();
+    for(let i=0;i<12;i++)for(let j=0;j<5;j++)rr(48+81*i,110+81*j,80,80,1,(i+j)%2?'#cddedc':'#d4e4e0');
+    g.restore();
+    for(const a of [[48,110,932,110],[48,110,48,433],[48,433,580,433],[757,433,932,433],[932,110,932,433]]){
+      line(...a,'#718989',13);line(...a,'#f6faf6',8)}
+    // Entry
+    g.save();g.translate(59,0);
+    const silver=g.createLinearGradient(520,410,698,460);
+    ['#b7c2ca','#ffffff','#d9e1e6','#ffffff','#c0cad1'].forEach((v,i)=>silver.addColorStop(i/4,v));
+    shadow(521,410,177,50,4);rr(520,410,178,50,4,silver,'#6b7a85');
+    for(let i=0;i<2;i++){rr(530+77*i,416,72,37,2,'#f9fbfd','#99a8b2');rr(536+77*i,420,60,28,2,silver,'#b6c3cc')}
+    ellipse(679,435,7,7,'#586672');line(679,435,657,435,'#8597a4',5);
+    g.restore();
+    // Tube light
+    g.save();g.shadowColor='#ffef95';g.shadowBlur=42;
+    rr(910,153,44,170,7,'#fffbd8','#687879');g.restore();
+    rr(918,160,28,156,8,'#fff8bb','#c9bc7a');rr(924,163,16,148,6,'#fff');
+    for(let y of [155,305]){rr(914,y,36,16,3,'#849193');line(918,y+4,946,y+4,'#d3dfe1',3)}
+    for(let y of [195,236,277])line(899,y,886,y+(y-236)*.28,'#e3b454',4);
+    // Mirror
+    shadow(597,14,142,113,12);rr(597,13,142,112,12,'#86a1aa','#465f68');
+    const glass=g.createLinearGradient(604,18,724,118);
+    ['#81b2c6','#def8ff','#97c3d6'].forEach((v,i)=>glass.addColorStop(i/2,v));
+    rr(604,20,128,98,7,glass,'#f9feff');
+    line(616,80,663,32,'#f5ffff',6);line(624,94,663,55,'#f3ffff',3);
+    // Washbasin
+    shadow(579,145,178,103,14);rr(578,143,180,104,13,'#fafdfb','#83a1a5');
+    rr(590,165,156,71,28,'#c3dadf','#94adb3');rr(595,172,146,60,24,'#e6f1f3');
+    ellipse(668,206,7,7,'#758990');ellipse(668,206,4,4,'#384f57');
+    for(let x of [637,699]){ellipse(x,155,8,8,'#a6b8bc');ellipse(x,155,4,4,x<668?'#cb7861':'#5f99c8')}
+    line(668,155,668,182,'#607881',15);line(666,154,666,180,'#cedde1',8);
+    // Toilet
+    g.save();g.translate(490,271.5);g.scale(.81,.81);g.rotate(-Math.PI/2);g.translate(-309,-232);
+    shadow(234,134,148,195,45);rr(263,160,92,142,38,'#c6d7d9');
+    for(const [rx,ry,col] of [[67,85,'#8ca5ac'],[64,82,'#fff'],[49,64,'#b8cdd1'],[44,59,'#e1ebec'],[31,39,'#a5d6e1']])ellipse(309,248,rx,ry,col);
+    rr(233,132,152,55,11,'#fbfdfd','#8da9ad');line(241,142,376,142,'#deebee',4);
+    ellipse(309,158,11,11,'#8a9fa6');ellipse(309,158,8,8,'#e5eff1');line(309,151,309,165,'#8a9fa6',2);
+    g.restore();
+    const ends=[[668,407],[905,277],[742,65],[761,197],[490,334]];
+    bath.forEach(({x,y},i)=>line(x,y,...ends[i],'#456356',2));
+    const path=[bath[0],bath[1],{x:884,y:65},bath[2],bath[3],{x:767,y:283},{x:603,y:283},{x:574,y:361},bath[4]];
+    g.save();g.setLineDash([8,9]);g.beginPath();path.forEach(({x,y},i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#46775a';g.lineWidth=3;g.stroke();g.restore();
+    for(let i of [0,1,3,5]){const a=path[i],b=path[i+1];g.save();g.translate((a.x+b.x)/2,(a.y+b.y)/2);g.rotate(Math.atan2(b.y-a.y,b.x-a.x));g.fillStyle='#376d52';g.beginPath();g.moveTo(9,0);g.lineTo(-7,-7);g.lineTo(-7,7);g.closePath();g.fill();g.restore()}
+  }
+  const pins=points.map((p,i)=>{let b=document.createElement('button');b.className='pin';b.dataset.point=i+1;b.style.left=p.x/10+'%';b.style.top=p.y/5.2+'%';b.addEventListener('click',()=>select(5*Math.floor(selected/5)+i));$('mapframe').append(b);return b});
+  const rooms=[
+    ['Sân nhà',points.map(p=>p.name)],
+    ['Phòng khách',['Cửa sắt','Cửa kính','Tivi','Bàn nước','Bộ ghế gỗ']],
+    ['Nhà vệ sinh tầng 1',['Cửa','Đèn tuýp','Gương','Bệ rửa mặt','Bồn cầu']],
+    ['Nhà bếp',['Ghế để đồ','Tủ lạnh','Lò vi sóng','Bếp','Bồn rửa bát']],
+    ['Phòng ngủ chính',['Cửa','Bàn học','Tủ quần áo','Giường','Thanh chắn giường']],
+    ['Nhà vệ sinh tầng 2',['Cửa','Bệ rửa mặt','Vòi hoa sen','Bồn cầu','Đèn sưởi ấm']],
+    ['Phòng ngủ tầng 2',['Cửa chính','Cửa sổ','Điều hòa','Giường','Tủ quần áo']],
+    ['Phòng làm việc',['Cửa','Bàn làm việc 1','Bàn làm việc 2','Kệ sách','Điều hòa']],
+    ['Phòng ngủ tầng 3',['Piano','Tủ sấy','Cửa sổ','Tủ quần áo','Giường']],
+    ['Sân phơi',['Cây phơi','Giá phơi','Giá treo','Vòi nước','Máy giặt']]];
+  const piDigits="14159265358979323846264338327950288419716939937510582097494459230781640628620899862803482534211706798214808651328230664709384460955058223172535940812848111745028410270193852110555964462294895493038196442881097566593344612847564823378678316527120190914564856692346034861045432664821339360726024914127372458700660631558817488152092096282925409171536436789259036001133053054882046652138414695194151160943305727036575959195309218611738193261179310511854807446237996274956735188575272489122793818301194912";
+  const pad=n=>String(n).padStart(2,'0');
+  rooms.forEach(([name],i)=>{let opt=document.createElement('option');opt.value=i;opt.textContent=pad(i+1)+' · '+name;$('area').append(opt)});
+  function solution(){
+    $('digits').textContent=revealed?piDigits.slice(selected*10,selected*10+10).match(/../g).join(' '):'•• •• •• •• ••';
+    $('reveal').textContent=revealed?'Ẩn đáp án':'Xem đáp án';
+    $('notes').classList.toggle('hide',!revealed);
+  }
+  function select(i){
+    selected=Math.max(0,Math.min(49,i));revealed=false;
+    let r=Math.floor(selected/5),j=selected%5,[title,names]=rooms[r],practice=mode==='quiz';
+    $('area').value=r;$('room').textContent=title;$('floor').textContent='Tầng '+(r<4?1:r<7?2:3)+' / Khu vực '+pad(r+1);
+    $('layout').classList.toggle('single',practice||r>2);
+    $('yard').classList.toggle('hide',practice||r>2);$('study').classList.toggle('hide',practice);$('practice').classList.toggle('hide',!practice);
+    $('prev').disabled=selected===0;$('next').disabled=selected===49;
+    if(practice){
+      $('position').textContent='Vị trí '+pad(selected+1)+' / 50';$('cue').textContent=names[j];
+      $('range').textContent='Nhớ lại các chữ số thập phân thứ '+(selected*10+1)+'–'+(selected*10+10)+' của π.';
+      $('note').value=notes[selected]||'';solution();return}
+    $('step').textContent=(j+1)+' / 5';$('bar').style.width=(j+1)*20+'%';$('items').innerHTML='';
+    names.forEach((name,k)=>{const b=document.createElement('button');b.className='item'+(k===j?' active':'');b.innerHTML='<span class="num">'+pad(r*5+k+1)+'</span><span class="iname">'+name+'</span>';b.onclick=()=>select(r*5+k);$('items').append(b)});
+    if(r<3){
+      const loc=[points,living,bath][r];
+      $('name').textContent=names[j];$('hint').textContent=loc[j].hint;
+      pins.forEach((b,k)=>{b.dataset.point=r*5+k+1;b.style.left=loc[k].x/10+'%';b.style.top=loc[k].y/5.2+'%';b.className='pin'+(k===j?' selected':'');b.innerHTML=pad(r*5+k+1)+'<span class="pinlabel">'+names[k]+'</span>';b.setAttribute('aria-label',names[k])});[draw,drawLiving,drawBath][r]()}
+  }
+  function setMode(m){mode=m;for(let id of ['learn','quiz']){$(id).classList.toggle('active',id===m);$(id).setAttribute('aria-pressed',String(id===m))}select(selected)}
+  $('learn').onclick=()=>setMode('learn');$('quiz').onclick=()=>setMode('quiz');$('area').onchange=()=>select(Number($('area').value)*5);
+  $('reveal').onclick=()=>{revealed=!revealed;solution()};
+  $('note').oninput=()=>{notes[selected]=$('note').value;try{localStorage.setItem('pi-house-yard-notes',JSON.stringify(notes))}catch{}};
+  $('prev').onclick=()=>select(selected-1);$('next').onclick=()=>select(selected+1);
+  document.addEventListener('keydown',e=>{if(['TEXTAREA','SELECT','INPUT'].includes(e.target.tagName))return;if(e.key==='ArrowRight')select(selected+1);if(e.key==='ArrowLeft')select(selected-1)});select(0);
+</script></body></html>
