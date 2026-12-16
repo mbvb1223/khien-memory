@@ -635,7 +635,7 @@
       </section>
       <div class="layout" id="layout">
         <section id="yard" class="panel">
-          <div class="mapheader"><strong>Mặt bằng tương tác</strong><small>Nhìn từ trên xuống</small></div>
+          <div class="mapheader"><strong>Mặt bằng tương tác</strong></div>
           <div class="mapframe" id="mapframe"><canvas id="map" width="2000" height="1040"></canvas></div>
           <div class="mapfooter">
             <div class="legend">
@@ -1234,7 +1234,7 @@
           [48, 100, 48, 428],
           [48, 428, 932, 428],
           [932, 428, 932, 300],
-          [932, 100, 932, 205],
+          [932, 100, 932, 222],
         ]) {
           line(...a, "#788573", 14);
           line(...a, "#f9f8ee", 8);
@@ -1267,13 +1267,14 @@
         for (const x of [636, 648, 660]) ellipse(x, 152, 1.8, 1.8, "#cfd3d6");
         ellipse(671, 152, 2, 2, "#e8553a");
         // Microwave on a cabinet against the right wall, facing the same way as the fridge
-        shadow(862, 107, 63, 93, 3);
-        rr(862, 107, 63, 93, 3, "#e9c79c", "#a07446");
-        line(865, 109, 865, 198, "#c99b68", 3);
         g.save();
-        g.translate(898, 154);
+        g.translate(893.5, 177);
+        shadow(-31.5, -40, 63, 80, 3);
+        rr(-31.5, -40, 63, 80, 3, "#e9c79c", "#a07446");
+        line(-28.5, -38, -28.5, 38, "#c99b68", 3);
+        g.translate(6.5, 0);
         g.rotate(Math.PI / 2);
-        g.scale(0.8, 0.8);
+        g.scale(0.7, 0.7);
         shadow(-52, -29, 104, 58, 5);
         rr(-52, -29, 104, 40, 5, "#eceff0", "#7f8b90");
         for (let k = 0; k < 6; k++) line(-40 + k * 7, -21, -40 + k * 7, -7, "#bcc5c9", 2);
@@ -1319,7 +1320,7 @@
         const ends = [
           [414, 378],
           [829, 365],
-          [873, 193],
+          [878, 211],
           [652, 160],
           [240, 161],
         ];
@@ -1399,6 +1400,9 @@
       }
       function select(i) {
         selected = Math.max(0, Math.min(49, i));
+        try {
+          localStorage.setItem("pi-house-selected", selected);
+        } catch {}
         revealed = false;
         let r = Math.floor(selected / 5),
           j = selected % 5,
@@ -1475,7 +1479,11 @@
         if (e.key === "ArrowRight") select(selected + 1);
         if (e.key === "ArrowLeft") select(selected - 1);
       });
-      select(0);
+      let saved = 0;
+      try {
+        saved = Number(localStorage.getItem("pi-house-selected")) || 0;
+      } catch {}
+      select(saved);
     </script>
   </body>
 </html>
