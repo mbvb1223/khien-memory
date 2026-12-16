@@ -2014,6 +2014,131 @@
           g.restore();
         }
       }
+      const drying = [
+        { x: 255, y: 355, hint: "Bước vào qua cửa sắt chính ở tường bên trái, phía dưới." },
+        { x: 640, y: 257, hint: "Ngước lên, giàn phơi treo từ trần dọc theo tường phải, hạ xuống bằng dây kéo." },
+        { x: 596, y: 120, label: "right", hint: "Đi lên, vòi nước gắn ở tường trên." },
+        { x: 362, y: 165, hint: "Sang trái, máy giặt cửa ngang kê sát tường trên, cửa tròn quay ra sân." },
+        { x: 255, y: 183, hint: "Quay xuống bên trái, cửa sổ kính khung inox ở tường bên trái." },
+      ];
+      // Wide room: frame 1000 × dryingHeight; above ~1.4 the outside pins run off the sides
+      const dryingZoom = 1.4,
+        dryingHeight = 640;
+      function drawDrying() {
+        g.setTransform(c.width / 1000, 0, 0, c.height / dryingHeight, 0, 0);
+        rr(0, 0, 1000, dryingHeight, 0, "#e6ede8");
+        g.translate(500, dryingHeight / 2);
+        g.scale(dryingZoom, dryingZoom);
+        g.translate(-500, -260);
+        g.save();
+        g.beginPath();
+        g.rect(200, 50, 600, 415);
+        g.clip();
+        for (let i = 0; i < 14; i++)
+          for (let j = 0; j < 10; j++) rr(200 + 46 * i, 50 + 46 * j, 45, 45, 1, (i + j) % 2 ? "#d6d9d2" : "#dde0d9");
+        g.restore();
+        for (const a of [
+          [200, 50, 800, 50],
+          [800, 50, 800, 465],
+          [200, 465, 800, 465],
+          [200, 50, 200, 143],
+          [200, 224, 200, 320],
+          [200, 390, 200, 465],
+        ]) {
+          line(...a, "#788573", 14);
+          line(...a, "#f9f8ee", 8);
+        }
+        // Solid iron main door in the left wall
+        const iron = g.createLinearGradient(178, 0, 222, 0);
+        ["#3d4349", "#69727a", "#454b52"].forEach((v, i) => iron.addColorStop(i / 2, v));
+        shadow(178, 320, 44, 70, 4);
+        rr(178, 320, 44, 70, 4, iron, "#1f2327");
+        rr(183, 325, 34, 28, 2, "#565e66", "#2c3136");
+        rr(183, 357, 34, 28, 2, "#565e66", "#2c3136");
+        rr(210, 346, 5, 18, 2, "#c9d1d6", "#6f7c85");
+        // Glass window with a stainless steel frame in the left wall
+        const steel = g.createLinearGradient(185, 0, 215, 0);
+        ["#8f9aa2", "#e4e9ec", "#939ea6"].forEach((v, i) => steel.addColorStop(i / 2, v));
+        const glass = g.createLinearGradient(189, 147, 211, 220);
+        ["#9cc9dc", "#e3f7ff", "#a8d2e3"].forEach((v, i) => glass.addColorStop(i / 2, v));
+        rr(185, 143, 30, 81, 3, steel, "#5d6a73");
+        rr(189, 147, 22, 36, 1, glass);
+        rr(189, 186, 22, 34, 1, glass);
+        line(192, 176, 205, 153, "#ffffff", 2);
+        line(192, 213, 205, 192, "#ffffff", 2);
+        // Front-loading washing machine against the top wall, round door facing the yard
+        shadow(318, 57, 88, 80, 8);
+        rr(318, 57, 88, 80, 8, "#f4f6f7", "#8d99a0");
+        rr(322, 60, 80, 15, 3, "#d5dde2");
+        for (const x of [334, 350]) ellipse(x, 67, 3, 3, "#5f99c8");
+        rr(380, 63, 16, 8, 2, "#26323b");
+        line(326, 92, 398, 92, "#dfe5e8", 2);
+        g.beginPath();
+        g.ellipse(362, 137, 26, 9, 0, 0, Math.PI);
+        g.fillStyle = "#9fb3bf";
+        g.fill();
+        g.strokeStyle = "#5d6a73";
+        g.lineWidth = 2;
+        g.stroke();
+        line(337, 137, 387, 137, "#5d6a73", 3);
+        // Tap on the top wall
+        rr(586, 52, 20, 12, 3, "#c9d1d6", "#6f7c85");
+        line(596, 62, 596, 78, "#8f9aa2", 5);
+        line(595, 62, 595, 76, "#e3ecef", 2);
+        ellipse(596, 57, 5, 5, "#5f99c8");
+        // Drying rack hung from the ceiling along the right side, lowered by a cord wound on a crank in the right wall
+        g.save();
+        g.setLineDash([4, 4]);
+        line(760, 402, 790, 432, "#6f7c85", 2);
+        g.restore();
+        rr(788, 420, 12, 24, 3, "#c9d1d6", "#6f7c85");
+        const shirts = ["#d98f7a", "#7fa7c9", "#e2b65a", "#93b88f", "#c9c2d6"];
+        for (const [x, off] of [
+          [700, 0],
+          [760, 2],
+        ])
+          for (let k = 0; k < 7; k++) rr(x - 10, 124 + k * 38, 20, 28, 3, shirts[(k + off) % 5], "#00000030");
+        for (const x of [700, 760]) line(x, 112, x, 402, "#9aa6ae", 4);
+        for (const y of [112, 402]) line(700, y, 760, y, "#9aa6ae", 4);
+        for (const [x, y] of [
+          [700, 112],
+          [760, 112],
+          [700, 402],
+          [760, 402],
+        ])
+          ellipse(x, y, 4, 4, "#5d6a73");
+        const ends = [
+          [222, 355],
+          [698, 257],
+          [596, 80],
+          [362, 147],
+          [217, 183],
+        ];
+        drying.forEach(({ x, y }, i) => line(x, y, ...ends[i], "#456356", 2));
+        g.save();
+        g.setLineDash([8, 9]);
+        g.beginPath();
+        drying.forEach(({ x, y }, i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+        g.strokeStyle = "#46775a";
+        g.lineWidth = 3;
+        g.stroke();
+        g.restore();
+        for (let i = 0; i < 4; i++) {
+          const a = drying[i],
+            b = drying[i + 1];
+          g.save();
+          g.translate((a.x + b.x) / 2, (a.y + b.y) / 2);
+          g.rotate(Math.atan2(b.y - a.y, b.x - a.x));
+          g.fillStyle = "#376d52";
+          g.beginPath();
+          g.moveTo(9, 0);
+          g.lineTo(-7, -7);
+          g.lineTo(-7, 7);
+          g.closePath();
+          g.fill();
+          g.restore();
+        }
+      }
       const plans = [
         [points, draw],
         [living, drawLiving],
@@ -2024,6 +2149,7 @@
         [bedroom2, drawBedroom2, bedroom2Zoom, bedroom2Height],
         [study, drawStudy, studyZoom, studyHeight],
         [bedroom3, drawBedroom3, bedroom3Zoom, bedroom3Height],
+        [drying, drawDrying, dryingZoom, dryingHeight],
       ];
       const pins = points.map((p, i) => {
         let b = document.createElement("button");
@@ -2045,7 +2171,7 @@
         ["Phòng ngủ tầng 2", ["Cửa chính", "Cửa sổ", "Điều hòa", "Giường", "Tủ quần áo"]],
         ["Phòng làm việc", ["Cửa", "Bàn làm việc 1", "Bàn làm việc 2", "Kệ sách", "Điều hòa"]],
         ["Phòng ngủ tầng 3", ["Piano", "Cửa vào", "Cửa sổ", "Tủ quần áo", "Giường"]],
-        ["Sân phơi", ["Cây phơi", "Giá phơi", "Giá treo", "Vòi nước", "Máy giặt"]],
+        ["Sân phơi", ["Cửa sắt", "Dây phơi", "Vòi nước", "Máy giặt", "Cửa sổ"]],
       ];
       const piDigits =
         "14159265358979323846264338327950288419716939937510582097494459230781640628620899862803482534211706798214808651328230664709384460955058223172535940812848111745028410270193852110555964462294895493038196442881097566593344612847564823378678316527120190914564856692346034861045432664821339360726024914127372458700660631558817488152092096282925409171536436789259036001133053054882046652138414695194151160943305727036575959195309218611738193261179310511854807446237996274956735188575272489122793818301194912";
