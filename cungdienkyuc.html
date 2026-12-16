@@ -1603,11 +1603,11 @@
         }
       }
       const bedroom2 = [
-        { x: 345, y: 392, hint: "Bước vào cửa chính ở tường bên trái, phía dưới." },
-        { x: 760, y: 282, hint: "Đi chéo sang phải, cửa sổ ở tường bên phải." },
-        { x: 760, y: 140, label: "up", hint: "Ngước lên phía trên cửa sổ, điều hòa gắn cao trên tường bên phải." },
+        { x: 760, y: 282, hint: "Bước vào, đi chéo sang phải, cửa sổ ở tường bên phải." },
+        { x: 760, y: 140, label: "right", hint: "Ngước lên phía trên cửa sổ, điều hòa gắn cao trên tường bên phải." },
         { x: 500, y: 290, hint: "Quay vào giữa phòng, giường kê đầu sát tường trên." },
-        { x: 322, y: 255, hint: "Vòng qua chân giường, tủ quần áo dọc tường bên trái, phía trên." },
+        { x: 380, y: 95, label: "left", hint: "Sang trái rồi đi lên bên trái giường, aptomat điều hòa gắn cao trên tường trên." },
+        { x: 340, y: 322, hint: "Đi xuống dọc tường trái, ổ cắm ngay trên lối vào, cạnh hốc để điều khiển điều hòa." },
       ];
       // Nearly square room, so it gets a taller frame too; the walls reach the frame edges at ~1.46
       const bedroom2Zoom = 1.45,
@@ -1644,14 +1644,13 @@
           line(...a, "#788573", 14);
           line(...a, "#f9f8ee", 8);
         }
-        // Main door in the left wall
-        const doorWood = g.createLinearGradient(265, 0, 309, 0);
-        ["#a8693a", "#c98b55", "#9a5a2e"].forEach((v, i) => doorWood.addColorStop(i / 2, v));
-        shadow(265, 357, 44, 71, 4);
-        rr(265, 357, 44, 71, 4, doorWood, "#5e3519");
-        rr(270, 362, 34, 28, 2, "#b5763f", "#7a4522");
-        rr(270, 395, 34, 28, 2, "#b5763f", "#7a4522");
-        ellipse(299, 392, 4, 4, "#e2b561");
+        // Remote control niche and wall socket side by side in the left wall, just above the entrance
+        rr(287, 298, 16, 24, 3, "#6f7c85");
+        rr(290, 301, 11, 18, 2, "#4d585f");
+        rr(292, 303, 7, 14, 2, "#f4f6f7", "#9aa6ae");
+        for (const y of [306, 310]) ellipse(295.5, y, 1.2, 1.2, "#5f99c8");
+        rr(289, 328, 16, 18, 3, "#ffffff", "#9aa6ae");
+        for (const y of [334, 340]) ellipse(297, y, 1.6, 1.6, "#4d585f");
         // Window in the right wall, curtains on both sides
         const glass = g.createLinearGradient(699, 245, 723, 320);
         ["#9cc9dc", "#e3f7ff", "#a8d2e3"].forEach((v, i) => glass.addColorStop(i / 2, v));
@@ -1677,21 +1676,12 @@
         rr(680, 101, 7, 78, 3, "#d3dce0");
         for (let k = 0; k < 6; k++) line(681, 106 + k * 13, 686, 106 + k * 13, "#aab7bd", 1.5);
         ellipse(698, 176, 2.2, 2.2, "#4fc3f7");
-        // Wardrobe along the top of the left wall, doors facing the room
-        g.save();
-        g.translate(322, 123.5);
-        g.rotate(-Math.PI / 2);
-        const robe = g.createLinearGradient(-91.5, -28, 91.5, 14);
-        ["#c08a5a", "#d9a676", "#b27a4b"].forEach((v, i) => robe.addColorStop(i / 2, v));
-        shadow(-91.5, -28, 183, 56, 4);
-        rr(-91.5, -28, 183, 42, 4, robe, "#6b3d1c");
-        for (const y of [-16, -3]) line(-86, y, 86, y, "#8d5a3080", 1);
-        rr(-91.5, 12, 183, 16, 3, "#c99566", "#6b3d1c");
-        for (const x of [-30.5, 30.5]) {
-          line(x, 13, x, 27, "#6b3d1c", 2);
-          for (const dx of [-6, 6]) rr(x + dx - 1.5, 15, 3, 10, 1.5, "#f0d9a8");
-        }
-        g.restore();
+        // AC circuit breaker high on the top wall, left of the bed
+        shadow(362, 32, 26, 30, 3);
+        rr(362, 32, 26, 30, 3, "#f4f6f7", "#6f7c85");
+        rr(366, 36, 18, 6, 1, "#d3dce0");
+        rr(371, 44, 8, 14, 2, "#2f3b44");
+        rr(372, 45, 6, 6, 1, "#e85d4a");
         // Bed in the middle, headboard against the top wall
         shadow(413, 32, 174, 213, 8);
         rr(411, 32, 178, 14, 4, "#7a4a2a", "#4f2e18");
@@ -1701,15 +1691,16 @@
         rr(415, 105, 170, 18, 6, "#b8d3b4", "#6e9a6a");
         for (const x of [457, 500, 543]) line(x, 127, x, 237, "#7fa87b", 2);
         const ends = [
-          [311, 392],
           [729, 282],
           [708, 140],
           [500, 245],
-          [322, 217],
+          [375, 64],
+          [305, 322],
         ];
         bedroom2.forEach(({ x, y }, i) => line(x, y, ...ends[i], "#456356", 2));
-        // Out through the window to the pins beyond the right wall, back in between the AC and the window
-        const path = [bedroom2[0], bedroom2[1], bedroom2[2], { x: 725, y: 200 }, bedroom2[3], bedroom2[4]];
+        // Counterclockwise from the entrance: out to the window and AC pins beyond the right wall, back in between them,
+        // under the foot of the bed, up its left side to the breaker, then down the left wall to the niche by the entrance
+        const path = [bedroom2[0], bedroom2[1], { x: 725, y: 200 }, bedroom2[2], { x: 395, y: 260 }, bedroom2[3], bedroom2[4]];
         g.save();
         g.setLineDash([8, 9]);
         g.beginPath();
@@ -1718,7 +1709,7 @@
         g.lineWidth = 3;
         g.stroke();
         g.restore();
-        for (let i of [0, 1, 3, 4]) {
+        for (let i of [0, 2, 4, 5]) {
           const a = path[i],
             b = path[i + 1];
           g.save();
@@ -2135,7 +2126,7 @@
         ["Nhà bếp", ["Ghế để đồ", "Tủ lạnh", "Lò vi sóng", "Bếp", "Bồn rửa bát"]],
         ["Phòng ngủ chính", ["Cục wifi", "Bàn học của con", "Tủ thấp", "Tủ quần áo", "Giường"]],
         ["Nhà vệ sinh tầng 2", ["Vòi hoa sen", "Bồn cầu", "Vòi xịt", "Quạt treo", "Đèn sưởi"]],
-        ["Phòng ngủ tầng 2", ["Cửa chính", "Cửa sổ", "Điều hòa", "Giường", "Tủ quần áo"]],
+        ["Phòng ngủ tầng 2", ["Cửa sổ", "Điều hòa", "Giường", "Aptomat", "Ổ cắm"]],
         ["Phòng làm việc", ["Cửa", "Bàn làm việc 1", "Bàn làm việc 2", "Kệ sách", "Điều hòa"]],
         ["Phòng ngủ tầng 3", ["Piano", "Cửa vào", "Cửa sổ", "Tủ quần áo", "Giường"]],
         ["Sân phơi", ["Cửa sắt", "Dây phơi", "Vòi nước", "Máy giặt", "Cửa sổ"]],
