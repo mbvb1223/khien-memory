@@ -36,7 +36,7 @@
       header {
         background: #203b32;
         color: #f8f7ee;
-        padding: 22px max(24px, calc((100vw - 1240px) / 2));
+        padding: 14px max(24px, calc((100vw - 1240px) / 2));
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -70,7 +70,7 @@
       main {
         max-width: 1240px;
         margin: auto;
-        padding: 34px 24px 25px;
+        padding: 20px 24px 25px;
       }
       .eyebrow {
         font-size: 12px;
@@ -82,9 +82,9 @@
       h2 {
         font-family: Georgia, serif;
         font-weight: normal;
-        font-size: 42px;
-        letter-spacing: -1.7px;
-        margin: 6px 0 8px;
+        font-size: 34px;
+        letter-spacing: -1.2px;
+        margin: 2px 0 0;
       }
       .sub {
         margin: 0;
@@ -97,7 +97,16 @@
         justify-content: space-between;
         align-items: center;
         gap: 20px;
-        margin-bottom: 25px;
+        margin-bottom: 14px;
+      }
+      .intro > div {
+        flex: 1;
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        flex-wrap: wrap;
+        column-gap: 14px;
       }
       .tabs {
         display: flex;
@@ -133,16 +142,14 @@
         box-shadow: 0 8px 32px #24423708;
       }
       .mapheader {
-        padding: 17px 20px;
+        padding: 12px 20px;
         display: flex;
-        flex-direction: column;
-        gap: 4px;
+        align-items: baseline;
+        flex-wrap: wrap;
+        column-gap: 14px;
       }
       .mapheader strong {
         font-size: 15px;
-      }
-      .mapheader small {
-        color: #5d6e62;
       }
       .mapframe {
         position: relative;
@@ -331,7 +338,7 @@
           padding: 23px 12px;
         }
         h2 {
-          font-size: 34px;
+          font-size: 28px;
         }
         .mapheader,
         .mapfooter {
@@ -344,9 +351,6 @@
         .legend {
           gap: 7px;
           flex-wrap: wrap;
-        }
-        .mapheader small {
-          font-size: 12px;
         }
       }
       .pin[data-point="4"] .pinlabel,
@@ -518,7 +522,7 @@
       </nav>
     </header>
     <main>
-      <section class="intro">
+      <section class="intro" id="intro">
         <div>
           <div class="eyebrow" id="floor"></div>
           <h2 id="room"></h2>
@@ -526,7 +530,7 @@
       </section>
       <div class="layout" id="layout">
         <section id="yard" class="panel">
-          <div class="mapheader"><strong>Mặt bằng tương tác</strong><small id="hint" aria-live="polite"></small></div>
+          <div class="mapheader"><span class="eyebrow" id="mapfloor"></span><strong id="maptitle"></strong></div>
           <div class="mapframe" id="mapframe"><canvas id="map" width="2000" height="1280" role="img" aria-label="Mặt bằng khu vực"></canvas></div>
           <div class="mapfooter">
             <div class="legend">
@@ -2127,6 +2131,8 @@
         $("layout").classList.toggle("single", practice || !plans[r]);
         $("yard").classList.toggle("hide", practice || !plans[r]);
         $("practice").classList.toggle("hide", !practice);
+        // the map header already names the room
+        $("intro").classList.toggle("hide", !practice && !!plans[r]);
         $("prev").disabled = selected === 0;
         $("next").disabled = selected === 49;
         if (practice) {
@@ -2150,7 +2156,8 @@
             b.setAttribute("aria-label", pad(r * 5 + k + 1) + " – " + names[k]);
             b.toggleAttribute("aria-current", k === j);
           });
-          $("hint").textContent = loc[j].hint || "";
+          $("maptitle").textContent = title;
+          $("mapfloor").textContent = $("floor").textContent;
           c.setAttribute("aria-label", "Mặt bằng " + title + " và đường ghi nhớ");
           paint();
         }
