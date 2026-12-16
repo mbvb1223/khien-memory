@@ -1488,10 +1488,10 @@
         }
       }
       const bath2 = [
-        { x: 545, y: 265, hint: "Bước vào, đi lên, vòi hoa sen gắn giữa tường bên phải." },
-        { x: 515, y: 135, label: "left", hint: "Đi lên, bồn cầu ngay phía trên vòi hoa sen, kê sát tường phải, quay về phía tường trái." },
-        { x: 590, y: 55, label: "up", hint: "Ngay phía trên bồn cầu, vòi xịt gác trên giá treo ở tường trên, cách góc phải một chút." },
-        { x: 400, y: 135, label: "up", hint: "Quay sang trái, quạt treo trên tường trái, đối diện bồn cầu." },
+        { x: 545, y: 420, label: "left", hint: "Bước vào, rẽ phải, giá để đồ gắn trên tường dưới, sát góc phải." },
+        { x: 545, y: 265, hint: "Đi lên, vòi hoa sen gắn giữa tường bên phải." },
+        { x: 590, y: 55, label: "up", hint: "Đi tiếp lên góc trên bên phải, vòi xịt gác trên giá treo ở tường trên, cách góc phải một chút." },
+        { x: 400, y: 135, label: "up", hint: "Quay sang trái, quạt treo trên tường trái." },
         { x: 390, y: 262, hint: "Đi xuống, đèn sưởi treo trên tường trái, đối diện vòi hoa sen." },
       ];
       // Tall room: give it a taller frame (1000 × bath2Height) and scale it up; zoom 1.5 still leaves room for the outer walls
@@ -1520,7 +1520,7 @@
           line(...a, "#718989", 13);
           line(...a, "#f6faf6", 8);
         }
-        // Counterclockwise from the door: shower in the middle of the right wall, then toilet and bidet spray above it, fan and heat lamp back down the left
+        // Counterclockwise from the door: wall shelf in the bottom-right corner, shower in the middle of the right wall, bidet spray at the top right, fan and heat lamp back down the left
         // Shower on the right wall: wet zone, mixer, head on an arm
         rr(588, 195, 95, 135, 0, "#c3d8dd");
         rr(670, 282, 13, 18, 3, "#d7e0e4", "#7f939b");
@@ -1536,28 +1536,18 @@
         ellipse(648, 262, 14, 14, "#8fa3ab");
         ellipse(646, 260, 10, 10, "#c9d6dc");
         ellipse(643, 257, 4, 4, "#f4f8fa");
-        // Toilet above the shower, tank against the right wall, bowl facing the left wall
-        g.save();
-        g.translate(623, 135);
-        g.rotate(Math.PI / 2);
-        g.scale(0.6, 0.6);
-        g.translate(-309, -232);
-        shadow(234, 134, 148, 195, 45);
-        rr(263, 160, 92, 142, 38, "#c6d7d9");
-        for (const [rx, ry, col] of [
-          [67, 85, "#8ca5ac"],
-          [64, 82, "#fff"],
-          [49, 64, "#b8cdd1"],
-          [44, 59, "#e1ebec"],
-          [31, 39, "#a5d6e1"],
+        // Wall shelf on the bottom wall near the right corner, seen from above: a shallow board on two brackets, toiletries and a folded towel
+        shadow(600, 460, 83, 23, 2);
+        for (const x of [610, 672]) rr(x - 3, 476, 6, 8, 1, "#8b6b47");
+        rr(600, 460, 83, 18, 2, "#c9a77c", "#8b6b47");
+        for (const [x, col] of [
+          [613, "#6fa8c9"],
+          [626, "#e59a8c"],
+          [639, "#9cc79a"],
         ])
-          ellipse(309, 248, rx, ry, col);
-        rr(233, 132, 152, 55, 11, "#fbfdfd", "#8da9ad");
-        line(241, 142, 376, 142, "#deebee", 4);
-        ellipse(309, 158, 11, 11, "#8a9fa6");
-        ellipse(309, 158, 8, 8, "#e5eff1");
-        line(309, 151, 309, 165, "#8a9fa6", 2);
-        g.restore();
+          ellipse(x, 469, 5, 5, col);
+        rr(651, 463, 24, 12, 2, "#f1f4f6", "#9aa8ae");
+        line(651, 469, 675, 469, "#c5d0d5", 2);
         // Bidet spray hung on the top wall, a little in from the right corner. Drawn side-on (like the mirrors) so the
         // chrome handset reads as an upside-down L: wall bracket, upright handle with lever, head bent over, hose to the valve
         ellipse(676, 84, 5, 5, "#8fa3ab");
@@ -1594,7 +1584,7 @@
         rr(626, 74, 20, 14, 5, bracket, "#5d6a73");
         ellipse(636, 81, 4, 4, "#4d585f");
         g.restore();
-        // Fan hung on the left wall, facing the toilet
+        // Fan hung on the left wall
         line(316, 135, 336, 135, "#7f939b", 5);
         ellipse(350, 135, 24, 24, "#eef3f5");
         g.save();
@@ -1621,8 +1611,8 @@
         g.restore();
         for (const y of [247, 277]) ellipse(334, y, 6, 6, "#fff3c4");
         const ends = [
+          [598, 466],
           [633, 260],
-          [560, 135],
           [612, 43],
           [374, 135],
           [347, 262],
@@ -2179,7 +2169,7 @@
         ["Nhà vệ sinh tầng 1", ["Đèn tuýp", "Gương", "Bệ rửa mặt", "Bồn cầu", "Hộp giấy"]],
         ["Nhà bếp", ["Ghế để đồ", "Tủ lạnh", "Lò vi sóng", "Bếp", "Bồn rửa bát"]],
         ["Phòng ngủ chính", ["Cục wifi", "Bàn học của con", "Tủ thấp", "Tủ quần áo", "Giường"]],
-        ["Nhà vệ sinh tầng 2", ["Vòi hoa sen", "Bồn cầu", "Vòi xịt", "Quạt treo", "Đèn sưởi"]],
+        ["Nhà vệ sinh tầng 2", ["Giá để đồ", "Vòi hoa sen", "Vòi xịt", "Quạt treo", "Đèn sưởi"]],
         ["Phòng ngủ tầng 2", ["Cửa sổ", "Điều hòa", "Giường", "Aptomat", "Ổ cắm"]],
         ["Phòng làm việc", ["Cây cảnh", "Màn hình", "Ghế làm việc", "Rèm chắn", "Kệ sách"]],
         ["Phòng ngủ tầng 3", ["Piano", "Cửa vào", "Tủ vải", "Đầu giường", "Chân giường"]],
