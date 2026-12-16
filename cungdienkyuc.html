@@ -550,14 +550,37 @@
         color: #274638;
         background: #e1e9df;
       }
-      select {
+      .areas {
+        display: grid;
+        grid-template-columns: repeat(10, minmax(0, 1fr));
+        gap: 6px;
+        margin: -10px 0 20px;
+      }
+      .areas button {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
         background: white;
         border: 1px solid #cfdad1;
         border-radius: 10px;
-        padding: 12px;
-        font: inherit;
-        color: inherit;
-        max-width: 100%;
+        padding: 8px;
+        text-align: left;
+        font-size: 12px;
+        line-height: 1.25;
+        color: #4c5c52;
+      }
+      .areas button b {
+        font-family: ui-monospace, monospace;
+        color: #748576;
+      }
+      .areas button:hover {
+        background: #f4f6f1;
+      }
+      .areas button.active {
+        background: #f4f1e6;
+        border-color: #e2c98f;
+        color: #274638;
+        font-weight: 700;
       }
       .layout.single {
         display: block;
@@ -617,8 +640,8 @@
           gap: 10px;
           align-items: start;
         }
-        select {
-          width: 100%;
+        .areas {
+          grid-template-columns: repeat(5, minmax(0, 1fr));
         }
       }
     </style>
@@ -640,8 +663,8 @@
           <div class="eyebrow" id="floor"></div>
           <h2 id="room"></h2>
         </div>
-        <select id="area" aria-label="Chọn khu vực"></select>
       </section>
+      <nav class="areas" id="area" aria-label="Chọn khu vực"></nav>
       <div class="layout" id="layout">
         <section id="yard" class="panel">
           <div class="mapheader"><strong>Mặt bằng tương tác</strong></div>
@@ -2172,10 +2195,10 @@
         "14159265358979323846264338327950288419716939937510582097494459230781640628620899862803482534211706798214808651328230664709384460955058223172535940812848111745028410270193852110555964462294895493038196442881097566593344612847564823378678316527120190914564856692346034861045432664821339360726024914127372458700660631558817488152092096282925409171536436789259036001133053054882046652138414695194151160943305727036575959195309218611738193261179310511854807446237996274956735188575272489122793818301194912";
       const pad = (n) => String(n).padStart(2, "0");
       rooms.forEach(([name], i) => {
-        let opt = document.createElement("option");
-        opt.value = i;
-        opt.textContent = pad(i + 1) + " · " + name;
-        $("area").append(opt);
+        const b = document.createElement("button");
+        b.innerHTML = "<b>" + pad(i + 1) + "</b>" + name;
+        b.onclick = () => select(i * 5);
+        $("area").append(b);
       });
       function solution() {
         $("digits").textContent = revealed
@@ -2197,7 +2220,10 @@
           j = selected % 5,
           [title, names] = rooms[r],
           practice = mode === "quiz";
-        $("area").value = r;
+        [...$("area").children].forEach((b, k) => {
+          b.classList.toggle("active", k === r);
+          b.setAttribute("aria-pressed", String(k === r));
+        });
         $("room").textContent = title;
         $("floor").textContent = "Tầng " + (r < 4 ? 1 : r < 7 ? 2 : 3) + " / Khu vực " + pad(r + 1);
         $("layout").classList.toggle("single", practice || !plans[r]);
@@ -2253,7 +2279,6 @@
       }
       $("learn").onclick = () => setMode("learn");
       $("quiz").onclick = () => setMode("quiz");
-      $("area").onchange = () => select(Number($("area").value) * 5);
       $("reveal").onclick = () => {
         revealed = !revealed;
         solution();
