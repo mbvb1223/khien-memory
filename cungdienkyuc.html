@@ -1311,10 +1311,10 @@
       }
       const bedroom = [
         { x: 305, y: 400, label: "left", hint: "Bước vào lối bên trái, cục wifi treo trên tường dưới, ngay cạnh trái bàn học." },
-        { x: 530, y: 390, hint: "Đi sang phải, bàn học của hai con kê sát tường dưới." },
-        { x: 708, y: 375, hint: "Đi tiếp sang phải đến cuối tủ quần áo dài dọc tường bên phải." },
-        { x: 322, y: 270, hint: "Quay lại bên trái qua chân giường, giường kê đầu sát tường trên." },
-        { x: 322, y: 110, label: "up", hint: "Đi thẳng lên, cửa sổ ở tường bên trái, phía trên." },
+        { x: 560, y: 390, hint: "Đi sang phải, bàn học của hai con kê sát tường dưới." },
+        { x: 645, y: 380, hint: "Đi tiếp sang phải, tủ thấp bằng gỗ kê ngay dưới đầu tủ quần áo." },
+        { x: 640, y: 250, label: "left", hint: "Đi lên, tủ quần áo dài dọc tường bên phải." },
+        { x: 610, y: 100, label: "up", hint: "Đi tiếp lên trên, giường kê đầu sát tường trên, ngay bên trái tủ quần áo." },
       ];
       // Above ~1.17 the walls run off the canvas
       const bedroomZoom = 1.15;
@@ -1341,24 +1341,14 @@
         g.restore();
         for (const a of [
           [260, 45, 760, 45],
-          [760, 45, 760, 345],
+          [760, 45, 760, 385],
           [260, 475, 760, 475],
-          [260, 45, 260, 80],
-          [260, 140, 260, 315],
+          [260, 45, 260, 315],
           [260, 385, 260, 475],
         ]) {
           line(...a, "#788573", 14);
           line(...a, "#f9f8ee", 8);
         }
-        // Window in the left wall, curtains on both sides
-        const glass = g.createLinearGradient(248, 80, 272, 140);
-        ["#9cc9dc", "#e3f7ff", "#a8d2e3"].forEach((v, i) => glass.addColorStop(i / 2, v));
-        rr(246, 78, 30, 64, 3, "#f4f6f6", "#7b8c92");
-        rr(250, 82, 22, 26, 1, glass);
-        rr(250, 112, 22, 26, 1, glass);
-        line(253, 102, 266, 86, "#ffffff", 2);
-        line(253, 132, 266, 116, "#ffffff", 2);
-        for (const y of [62, 142]) rr(272, y, 10, 20, 4, "#d98f7a", "#b0695a");
         // Wardrobe along the top two thirds of the right wall, doors facing the room
         g.save();
         g.translate(722, 190.5);
@@ -1383,6 +1373,8 @@
         rr(370, 125, 180, 18, 6, "#a9c6df", "#5b85aa");
         for (const x of [415, 460, 505]) line(x, 147, x, 259, "#6d96ba", 2);
         // Study desk against the bottom wall, chair tucked in front
+        g.save();
+        g.translate(30, 0);
         rr(383, 385, 44, 34, 8, "#3f5566", "#2b3a46");
         line(386, 388, 424, 388, "#2b3a46", 6);
         const deskTop = g.createLinearGradient(330, 405, 480, 468);
@@ -1398,6 +1390,13 @@
         ellipse(346, 453, 9, 9, "#2f3b44");
         line(346, 453, 356, 427, "#2f3b44", 3);
         ellipse(358, 423, 11, 8, "#f2c766");
+        g.restore();
+        // Small wooden cabinet just below the lower end of the wardrobe, drawer facing the room
+        shadow(703, 333, 50, 40, 4);
+        rr(703, 333, 50, 40, 4, "#b07a4a", "#6b3d1c");
+        rr(708, 338, 40, 30, 3, "#c99566");
+        line(705, 345, 705, 361, "#6b3d1c", 2);
+        ellipse(709, 353, 2.5, 2.5, "#f0d9a8");
         // Wifi router hung on the bottom wall, just left of the desk
         line(290, 454, 285, 436, "#3a444c", 3);
         line(316, 454, 321, 436, "#3a444c", 3);
@@ -1406,10 +1405,10 @@
         for (const x of [292, 300, 308]) ellipse(x, 460, 2, 2, "#4fc3f7");
         const ends = [
           [303, 434],
-          [482, 407],
-          [708, 331],
-          [368, 262],
-          [278, 110],
+          [512, 407],
+          [701, 353],
+          [689, 250],
+          [552, 100],
         ];
         bedroom.forEach(({ x, y }, i) => line(x, y, ...ends[i], "#456356", 2));
         // Go over the chair on the way to the desk
@@ -1422,7 +1421,7 @@
         g.lineWidth = 3;
         g.stroke();
         g.restore();
-        for (let i = 1; i < 5; i++) {
+        for (let i of [1, 2, 3, 4]) {
           const a = path[i],
             b = path[i + 1];
           g.save();
@@ -2105,7 +2104,7 @@
         ["Phòng khách", ["Cửa sắt", "Tivi", "Bàn nước", "Bộ ghế gỗ", "Quạt trần"]],
         ["Nhà vệ sinh tầng 1", ["Hộp giấy", "Đèn tuýp", "Gương", "Bệ rửa mặt", "Bồn cầu"]],
         ["Nhà bếp", ["Ghế để đồ", "Tủ lạnh", "Lò vi sóng", "Bếp", "Bồn rửa bát"]],
-        ["Phòng ngủ chính", ["Cục wifi", "Bàn học của con", "Tủ quần áo", "Giường", "Cửa sổ"]],
+        ["Phòng ngủ chính", ["Cục wifi", "Bàn học của con", "Tủ thấp", "Tủ quần áo", "Giường"]],
         ["Nhà vệ sinh tầng 2", ["Cửa", "Bệ rửa mặt", "Gương", "Vòi hoa sen", "Bồn cầu"]],
         ["Phòng ngủ tầng 2", ["Cửa chính", "Cửa sổ", "Điều hòa", "Giường", "Tủ quần áo"]],
         ["Phòng làm việc", ["Cửa", "Bàn làm việc 1", "Bàn làm việc 2", "Kệ sách", "Điều hòa"]],
