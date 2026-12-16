@@ -2016,7 +2016,7 @@
       }
       const drying = [
         { x: 255, y: 355, hint: "Bước vào qua cửa sắt chính ở tường bên trái, phía dưới." },
-        { x: 640, y: 257, hint: "Ngước lên, giàn phơi treo từ trần dọc theo tường phải, hạ xuống bằng dây kéo." },
+        { x: 640, y: 215, hint: "Ngước lên, giàn phơi treo từ trần dọc theo tường phải, lệch lên trên." },
         { x: 596, y: 120, label: "right", hint: "Đi lên, vòi nước gắn ở tường trên." },
         { x: 362, y: 165, hint: "Sang trái, máy giặt cửa ngang kê sát tường trên, cửa tròn quay ra sân." },
         { x: 255, y: 183, hint: "Quay xuống bên trái, cửa sổ kính khung inox ở tường bên trái." },
@@ -2086,30 +2086,25 @@
         line(596, 62, 596, 78, "#8f9aa2", 5);
         line(595, 62, 595, 76, "#e3ecef", 2);
         ellipse(596, 57, 5, 5, "#5f99c8");
-        // Drying rack hung from the ceiling along the right side, lowered by a cord wound on a crank in the right wall
-        g.save();
-        g.setLineDash([4, 4]);
-        line(760, 402, 790, 432, "#6f7c85", 2);
-        g.restore();
-        rr(788, 420, 12, 24, 3, "#c9d1d6", "#6f7c85");
+        // Drying rack hung from the ceiling along the right side
         const shirts = ["#d98f7a", "#7fa7c9", "#e2b65a", "#93b88f", "#c9c2d6"];
         for (const [x, off] of [
           [700, 0],
           [760, 2],
         ])
-          for (let k = 0; k < 7; k++) rr(x - 10, 124 + k * 38, 20, 28, 3, shirts[(k + off) % 5], "#00000030");
-        for (const x of [700, 760]) line(x, 112, x, 402, "#9aa6ae", 4);
-        for (const y of [112, 402]) line(700, y, 760, y, "#9aa6ae", 4);
+          for (let k = 0; k < 7; k++) rr(x - 10, 82 + k * 38, 20, 28, 3, shirts[(k + off) % 5], "#00000030");
+        for (const x of [700, 760]) line(x, 70, x, 360, "#9aa6ae", 4);
+        for (const y of [70, 360]) line(700, y, 760, y, "#9aa6ae", 4);
         for (const [x, y] of [
-          [700, 112],
-          [760, 112],
-          [700, 402],
-          [760, 402],
+          [700, 70],
+          [760, 70],
+          [700, 360],
+          [760, 360],
         ])
           ellipse(x, y, 4, 4, "#5d6a73");
         const ends = [
           [222, 355],
-          [698, 257],
+          [698, 215],
           [596, 80],
           [362, 147],
           [217, 183],
