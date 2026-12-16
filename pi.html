@@ -2,6 +2,7 @@
 <html lang="vi"><head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
     <title>500 chữ số thập phân của π</title>
     <style>
         :root {
@@ -178,7 +179,7 @@
     <div class="head">π = <span>3.</span></div>
     <table id="pi"></table>
 </div>
-<div class="hint">Bấm vào một ô để che / hiện số · Chọn một hoặc nhiều nhóm phía trên để chỉ hiện nhóm đang học</div>
+<div class="hint">Bấm vào một ô để che / hiện số (bàn phím: Tab vào bảng, mũi tên di chuyển, Enter để che) · Chọn một hoặc nhiều nhóm phía trên để chỉ hiện nhóm đang học</div>
 
 <script>
   const DIGITS =
@@ -223,7 +224,7 @@
       td.className = "d";
       td.textContent = DIGITS.slice(start, start + 2);
       td.style.animationDelay = (r * 0.04 + k * 0.03) + "s";
-      td.tabIndex = 0;
+      td.tabIndex = -1;
       td.setAttribute("role", "button");
       td.setAttribute("aria-pressed", "false");
       td.addEventListener("click", () => { td.classList.toggle("hidden"); syncToggle(); });
@@ -253,13 +254,28 @@
     groups.forEach((body, i) => body.hidden = focus.size > 0 && !focus.has(i));
     chips.forEach((b, i) => b.setAttribute("aria-pressed", i === 0 ? focus.size === 0 : focus.has(i - 1)));
     syncToggle();
+    if (!current || current.closest("tbody").hidden) rove(activeCells()[0]);
     window.scrollTo({ top: 0 });
   }
 
+  // roving tabindex: one Tab stop for the whole table, arrows move between cells
+  let current = null;
+  function rove(td) {
+    if (current) current.tabIndex = -1;
+    current = td;
+    td.tabIndex = 0;
+  }
+  table.addEventListener("focusin", (e) => { if (e.target.matches("td.d")) rove(e.target); });
+  const STEP = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -5, ArrowDown: 5 };
   table.addEventListener("keydown", (e) => {
-    if ((e.key === "Enter" || e.key === " ") && e.target.matches("td.d")) {
+    if (!e.target.matches("td.d")) return;
+    if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       e.target.click();
+    } else if (e.key in STEP) {
+      e.preventDefault();
+      const list = activeCells();
+      list[list.indexOf(e.target) + STEP[e.key]]?.focus();
     }
   });
 

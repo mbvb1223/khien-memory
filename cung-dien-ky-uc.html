@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light" />
     <title>Cung điện ký ức</title>
     <style>
       * {
@@ -223,6 +224,13 @@
         gap: 14px;
         align-items: center;
       }
+      .legend kbd {
+        font: inherit;
+        border: 1px solid #cfdad1;
+        border-radius: 4px;
+        padding: 0 4px;
+        background: #fafbf8;
+      }
       .dot {
         width: 10px;
         height: 10px;
@@ -312,7 +320,7 @@
         }
         .pin .pinlabel {
           top: 34px;
-          font-size: 10px;
+          font-size: 11px;
         }
       }
       @media (max-width: 480px) {
@@ -330,11 +338,12 @@
           padding: 12px;
         }
         .pin .pinlabel {
-          font-size: 9px;
-          padding: 3px 4px;
+          font-size: 11px;
+          padding: 3px 5px;
         }
         .legend {
           gap: 7px;
+          flex-wrap: wrap;
         }
         .mapheader small {
           font-size: 12px;
@@ -366,7 +375,7 @@
           font-size: 11px;
         }
         .pin .pinlabel {
-          font-size: 9px;
+          font-size: 11px;
           top: 30px;
         }
         .pin[data-point="4"] .pinlabel {
@@ -504,7 +513,7 @@
         <h1>Cung điện ký ức</h1>
       </div>
       <nav class="tabs" aria-label="Chế độ">
-        <button id="learn" class="active" aria-pressed="true">Cung điện ký ức</button
+        <button id="learn" class="active" aria-pressed="true">Hành trình</button
         ><button id="quiz" aria-pressed="false">Luyện nhớ chữ số π</button>
       </nav>
     </header>
@@ -521,7 +530,7 @@
           <div class="mapframe" id="mapframe"><canvas id="map" width="2000" height="1040" role="img" aria-label="Mặt bằng khu vực"></canvas></div>
           <div class="mapfooter">
             <div class="legend">
-              <span><i class="dot"></i>Vị trí hiện tại</span><span><i class="dash"></i>Đường ghi nhớ</span>
+              <span><i class="dot"></i>Vị trí hiện tại</span><span><i class="dash"></i>Đường ghi nhớ</span><span><kbd>←</kbd> <kbd>→</kbd> chuyển vị trí</span>
             </div>
           </div>
         </section>
