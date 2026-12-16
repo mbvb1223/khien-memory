@@ -10,7 +10,7 @@
         }
         * { box-sizing: border-box; }
         body {
-            margin: 0; min-height: 100vh; padding: 40px 16px 60px;
+            margin: 0; min-height: 100vh; padding: 0 16px 60px;
             color: var(--text);
             font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
             background: #f8fafc radial-gradient(1000px 520px at 15% -10%, #e0e7ff 0%, transparent 60%) radial-gradient(900px 500px at 110% 25%, #cffafe 0%, transparent 55%) radial-gradient(800px 500px at 50% 120%, #fce7f3 0%, transparent 60%) fixed;
@@ -34,6 +34,24 @@
             animation: shine 8s linear infinite;
         }
         @keyframes shine { to { background-position: 300% 0; } }
+
+        /* Same dark header as cung-dien-ky-uc.html */
+        header {
+            position: relative; z-index: 1; align-self: stretch;
+            margin: 0 -16px 36px;
+            background: #203b32; color: #f8f7ee;
+            padding: 22px max(24px, calc((100vw - 1240px) / 2));
+            display: flex; align-items: center; gap: 20px;
+        }
+        .brand { display: flex; align-items: center; gap: 13px; }
+        .logo {
+            display: grid; place-items: center; width: 48px; height: 48px;
+            border: 1px solid #ffffff40; border-radius: 15px;
+            font: 31px Georgia, serif; color: #f2c88a; text-decoration: none;
+        }
+        .logo:hover { background: #ffffff1a; }
+        .title { font-size: 19px; font-weight: 700; letter-spacing: -0.3px; }
+        @media (max-width: 480px) { header { padding: 16px; } }
 
         .wrap {
             position: relative; z-index: 1;
@@ -102,7 +120,7 @@
         }
         @media print {
             body { background: #fff; padding: 0; }
-            body::before, .hint { display: none; }
+            body::before, .hint, header { display: none; }
             h1 { color: #111; background: none; -webkit-text-fill-color: #111; animation: none; }
             .wrap { background: none; border: none; box-shadow: none; backdrop-filter: none; }
             td.d { opacity: 1; animation: none; color: #111 !important; box-shadow: none; border-color: #bbb; text-shadow: none; }
@@ -112,6 +130,12 @@
     </style>
 </head>
 <body>
+<header>
+    <div class="brand">
+        <a class="logo" href="index.html" title="Trang chủ" aria-label="Về trang chủ">⌂</a>
+        <div class="title">500 chữ số thập phân của π</div>
+    </div>
+</header>
 <h1>π — 500 chữ số thập phân</h1>
 <div class="wrap">
     <div class="head">π = <span>3.</span></div>

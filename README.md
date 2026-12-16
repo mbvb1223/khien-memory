@@ -2,7 +2,7 @@
 
 ## Yêu cầu dành cho Claude
 
-Hãy đọc `cungdienkyuc.html` rồi tiếp tục chỉnh trực tiếp file đó. Giữ giao diện tiếng Việt và cách sử dụng hiện tại. Tôi muốn một công cụ đơn giản, mở offline bằng Chrome trên Mac, chỉ cần một file HTML chứa toàn bộ CSS và JavaScript. Không thêm framework, CDN, máy chủ hay bước build.
+Hãy đọc `cung-dien-ky-uc.html` rồi tiếp tục chỉnh trực tiếp file đó. Giữ giao diện tiếng Việt và cách sử dụng hiện tại. Tôi muốn một công cụ đơn giản, mở offline bằng Chrome trên Mac, chỉ cần một file HTML chứa toàn bộ CSS và JavaScript. Không thêm framework, CDN, máy chủ hay bước build.
 
 **Đã vẽ đủ 10 khu vực (điểm 01–50).** Khi tôi yêu cầu chỉnh một khu vực, chỉ sửa khu vực đó. Nếu cần vị trí đồ vật mới mà chưa có ảnh phác thảo, hãy hỏi tôi trước. Còn để ngỏ: điểm 44 (Đầu giường) và 45 (Chân giường) ở khu 09 dễ dính nhau, có thể sẽ đổi. Trả lại file HTML hoàn chỉnh sau khi sửa, kèm tóm tắt ngắn về thay đổi và phần chưa kiểm thử.
 
