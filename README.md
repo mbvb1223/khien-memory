@@ -24,7 +24,7 @@ Giữ nguyên thứ tự ngay cả khi các phòng có đồ vật trùng tên. 
 | 1 | 02 · Phòng khách | 06–10 | Cửa sắt → Tivi → Bàn nước → Bộ ghế gỗ → Quạt trần |
 | 1 | 03 · Nhà vệ sinh tầng 1 | 11–15 | Hộp giấy → Đèn tuýp → Gương → Bệ rửa mặt → Bồn cầu |
 | 1 | 04 · Nhà bếp | 16–20 | Ghế để đồ → Tủ lạnh → Lò vi sóng → Bếp → Bồn rửa bát |
-| 2 | 05 · Phòng ngủ chính | 21–25 | Cửa → Bàn học → Tủ quần áo → Giường → Cửa sổ |
+| 2 | 05 · Phòng ngủ chính | 21–25 | Cục wifi → Bàn học của con → Tủ quần áo → Giường → Cửa sổ |
 | 2 | 06 · Nhà vệ sinh tầng 2 | 26–30 | Cửa → Bệ rửa mặt → Gương → Vòi hoa sen → Bồn cầu |
 | 2 | 07 · Phòng ngủ tầng 2 | 31–35 | Cửa chính → Cửa sổ → Điều hòa → Giường → Tủ quần áo |
 | 3 | 08 · Phòng làm việc | 36–40 | Cửa → Bàn làm việc 1 → Bàn làm việc 2 → Kệ sách → Điều hòa |
@@ -38,7 +38,7 @@ Giữ nguyên thứ tự ngay cả khi các phòng có đồ vật trùng tên. 
 - Đồ vật ở cùng vị trí nhưng khác độ cao cần thể hiện rõ quan hệ trên dưới. Hướng nhìn có thể khác nhau giữa các phòng.
 - Giữ các chi tiết đã chỉnh ở sân. Cổng lớn bên trái, ô tô trắng, giá dép inox sát góc trên bên phải, camera ngay phía trên giá dép, vòi nước phía trên bên trái.
 - Phòng khách có cửa inox bạc, quạt trần ở giữa phòng, tivi phía dưới, bàn đen đặt dọc sát tường bên phải, phía dưới bên phải để trống làm lối ra cầu thang, bộ ghế gỗ nâu (một dài, một ngắn) kê sát tường trên, từ mép trái kéo đến gần bàn nước.
-- WC tầng 1 có lối vào để trống ở tường dưới, thẳng với bệ rửa mặt, đèn tuýp dài khoảng 50 cm ở tường phải, gương ngay trên bệ, bồn cầu giữa phòng hướng về bệ rửa mặt, hộp đựng cuộn giấy gắn ở tường dưới, ngang với bồn cầu.
+- WC tầng 1 có lối vào để trống ở tường dưới, hở từ ngang bệ rửa mặt sang tận góc phải, đèn tuýp dài khoảng 50 cm ở tường phải, gương ngay trên bệ, bồn cầu giữa phòng hướng về bệ rửa mặt, hộp đựng cuộn giấy gắn ở tường dưới, ngang với bồn cầu.
 
 ## Cách thêm sơ đồ vào mã hiện tại
 
