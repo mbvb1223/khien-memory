@@ -127,9 +127,7 @@
       }
       .layout {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) 315px;
         gap: 20px;
-        align-items: start;
       }
       .panel {
         background: #fff;
@@ -270,90 +268,9 @@
         color: white;
         border-color: #285d45;
       }
-      .side {
-        padding: 20px;
-      }
-      .stephead {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        color: #738277;
-        font-size: 12px;
-      }
-      .progress {
-        height: 5px;
-        background: #e6ebe3;
-        border-radius: 20px;
-        margin: 11px 0 18px;
-        overflow: hidden;
-      }
-      .progress i {
-        display: block;
-        background: #759a78;
-        height: 100%;
-        transition: width 0.25s;
-      }
-      .items {
-        display: grid;
-        gap: 6px;
-      }
-      .item {
-        display: flex;
-        align-items: center;
-        border: 1px solid transparent;
-        border-radius: 10px;
-        background: transparent;
-        text-align: left;
-        padding: 9px 10px;
-        gap: 10px;
-        width: 100%;
-      }
-      .item:hover {
-        background: #f4f6f1;
-      }
-      .item.active {
-        background: #f4f1e6;
-        border-color: #e9dabb;
-      }
-      .num {
-        font-family: ui-monospace, monospace;
-        font-size: 12px;
-        color: #748576;
-        background: #e9eee7;
-        border-radius: 7px;
-        min-width: 31px;
-        height: 31px;
-        display: grid;
-        place-items: center;
-      }
-      .item.active .num {
-        background: #d98a39;
-        color: white;
-      }
-      .iname {
-        font-size: 13px;
-        font-weight: 700;
-        flex: 1;
-      }
       .range {
         font-size: 10px;
         color: #849087;
-      }
-      .detail {
-        margin-top: 17px;
-        border-top: 1px solid #edf0eb;
-        padding-top: 17px;
-      }
-      .detail h3 {
-        margin: 0;
-        font-size: 20px;
-        letter-spacing: -0.5px;
-      }
-      .detail p {
-        font-size: 12px;
-        line-height: 1.7;
-        color: #697a70;
-        margin: 7px 0 12px;
       }
       .digitbox {
         background: #eef3ea;
@@ -436,9 +353,6 @@
           align-items: flex-start;
           flex-direction: column;
         }
-        .side {
-          display: block;
-        }
         .mapframe {
           aspect-ratio: 1000/550;
         }
@@ -449,9 +363,6 @@
         .pin .pinlabel {
           top: 34px;
           font-size: 10px;
-        }
-        .items {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
         }
       }
       @media (max-width: 480px) {
@@ -480,9 +391,6 @@
         }
         .legend {
           gap: 7px;
-        }
-        .items {
-          grid-template-columns: 1fr;
         }
         .mapheader small {
           font-size: 10px;
@@ -552,9 +460,26 @@
       }
       .areas {
         display: grid;
-        grid-template-columns: repeat(10, minmax(0, 1fr));
         gap: 6px;
         margin: -10px 0 20px;
+      }
+      .areas .floorgroup {
+        display: grid;
+        grid-template-columns: 58px minmax(0, 1fr);
+        align-items: center;
+        gap: 8px;
+      }
+      .areas .floorgroup > span {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #748576;
+      }
+      .areas .floorbtns {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
       }
       .areas button {
         display: flex;
@@ -614,12 +539,6 @@
       .nav button {
         padding: 13px;
       }
-      .items {
-        grid-template-columns: 1fr;
-      }
-      .single .item {
-        padding: 13px;
-      }
       .intro {
         align-items: center;
       }
@@ -640,8 +559,9 @@
           gap: 10px;
           align-items: start;
         }
-        .areas {
-          grid-template-columns: repeat(5, minmax(0, 1fr));
+        .areas .floorgroup {
+          grid-template-columns: 1fr;
+          gap: 4px;
         }
       }
     </style>
@@ -675,15 +595,6 @@
             </div>
           </div>
         </section>
-        <aside class="panel side" id="study">
-          <div class="stephead"><strong>Hành trình</strong><span id="step"></span></div>
-          <div class="progress"><i id="bar"></i></div>
-          <div class="items" id="items"></div>
-          <div class="detail">
-            <h3 id="name"></h3>
-            <p id="hint"></p>
-          </div>
-        </aside>
         <section class="panel recall hide" id="practice">
           <div class="eyebrow" id="position"></div>
           <h2 id="cue"></h2>
@@ -2218,12 +2129,28 @@
       const piDigits =
         "14159265358979323846264338327950288419716939937510582097494459230781640628620899862803482534211706798214808651328230664709384460955058223172535940812848111745028410270193852110555964462294895493038196442881097566593344612847564823378678316527120190914564856692346034861045432664821339360726024914127372458700660631558817488152092096282925409171536436789259036001133053054882046652138414695194151160943305727036575959195309218611738193261179310511854807446237996274956735188575272489122793818301194912";
       const pad = (n) => String(n).padStart(2, "0");
-      rooms.forEach(([name], i) => {
-        const b = document.createElement("button");
-        b.innerHTML = "<b>" + pad(i + 1) + "</b>" + name;
-        b.onclick = () => select(i * 5);
-        $("area").append(b);
-      });
+      // [floor, first room, end room]
+      const floors = [
+        [1, 0, 4],
+        [2, 4, 7],
+        [3, 7, 10],
+      ];
+      for (const [floor, from, to] of floors) {
+        const group = document.createElement("div"),
+          btns = document.createElement("div");
+        group.className = "floorgroup";
+        group.innerHTML = "<span>Tầng " + floor + "</span>";
+        btns.className = "floorbtns";
+        rooms.slice(from, to).forEach(([name], k) => {
+          const i = from + k,
+            b = document.createElement("button");
+          b.innerHTML = "<b>" + pad(i + 1) + "</b>" + name;
+          b.onclick = () => select(i * 5);
+          btns.append(b);
+        });
+        group.append(btns);
+        $("area").append(group);
+      }
       function solution() {
         $("digits").textContent = revealed
           ? piDigits
@@ -2244,15 +2171,14 @@
           j = selected % 5,
           [title, names] = rooms[r],
           practice = mode === "quiz";
-        [...$("area").children].forEach((b, k) => {
+        $("area").querySelectorAll("button").forEach((b, k) => {
           b.classList.toggle("active", k === r);
           b.setAttribute("aria-pressed", String(k === r));
         });
         $("room").textContent = title;
-        $("floor").textContent = "Tầng " + (r < 4 ? 1 : r < 7 ? 2 : 3) + " / Khu vực " + pad(r + 1);
+        $("floor").textContent = "Tầng " + floors.find(([, from, to]) => r >= from && r < to)[0] + " / Khu vực " + pad(r + 1);
         $("layout").classList.toggle("single", practice || !plans[r]);
         $("yard").classList.toggle("hide", practice || !plans[r]);
-        $("study").classList.toggle("hide", practice);
         $("practice").classList.toggle("hide", !practice);
         $("prev").disabled = selected === 0;
         $("next").disabled = selected === 49;
@@ -2265,23 +2191,11 @@
           solution();
           return;
         }
-        $("step").textContent = j + 1 + " / 5";
-        $("bar").style.width = (j + 1) * 20 + "%";
-        $("items").innerHTML = "";
-        names.forEach((name, k) => {
-          const b = document.createElement("button");
-          b.className = "item" + (k === j ? " active" : "");
-          b.innerHTML = '<span class="num">' + pad(r * 5 + k + 1) + '</span><span class="iname">' + name + "</span>";
-          b.onclick = () => select(r * 5 + k);
-          $("items").append(b);
-        });
         if (plans[r]) {
           const [loc, paint, zoom = 1, height = 520] = plans[r];
           c.height = height * 2;
           // Clearing the inline value hands the aspect ratio back to the stylesheet's responsive rules
           $("mapframe").style.aspectRatio = height === 520 ? "" : "1000 / " + height;
-          $("name").textContent = names[j];
-          $("hint").textContent = loc[j].hint;
           pins.forEach((b, k) => {
             b.dataset.point = r * 5 + k + 1;
             b.style.left = (500 + (loc[k].x - 500) * zoom) / 10 + "%";
