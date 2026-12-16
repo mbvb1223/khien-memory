@@ -1029,11 +1029,11 @@
         }
       }
       const bath = [
-        { x: 668, y: 345, hint: "Qua cửa trắng bạc, nhìn thẳng đến bệ rửa mặt." },
+        { x: 430, y: 417, hint: "Bước vào, nhìn hộp đựng cuộn giấy gắn ở tường dưới, ngang với bồn cầu." },
         { x: 851, y: 337, hint: "Ngước nhìn đèn tuýp dài khoảng 50 cm trên tường bên phải." },
         { x: 812, y: 65, hint: "Nhìn sang gương treo phía trên bệ rửa mặt." },
         { x: 812, y: 197, hint: "Từ gương, nhìn xuống bệ rửa mặt ngay bên dưới." },
-        { x: 360, y: 383, hint: "Nhìn sang trái, bồn cầu sát tường trái quay về phía bệ rửa mặt." },
+        { x: 490, y: 271, hint: "Nhìn sang trái, bồn cầu sát tường trái quay về phía bệ rửa mặt." },
       ];
       function drawBath() {
         g.setTransform(c.width / 1000, 0, 0, c.height / 520, 0, 0);
@@ -1055,20 +1055,6 @@
           line(...a, "#718989", 13);
           line(...a, "#f6faf6", 8);
         }
-        // Entry
-        g.save();
-        g.translate(59, 0);
-        const silver = g.createLinearGradient(520, 410, 698, 460);
-        ["#b7c2ca", "#ffffff", "#d9e1e6", "#ffffff", "#c0cad1"].forEach((v, i) => silver.addColorStop(i / 4, v));
-        shadow(521, 410, 177, 50, 4);
-        rr(520, 410, 178, 50, 4, silver, "#6b7a85");
-        for (let i = 0; i < 2; i++) {
-          rr(530 + 77 * i, 416, 72, 37, 2, "#f9fbfd", "#99a8b2");
-          rr(536 + 77 * i, 420, 60, 28, 2, silver, "#b6c3cc");
-        }
-        ellipse(679, 435, 7, 7, "#586672");
-        line(679, 435, 657, 435, "#8597a4", 5);
-        g.restore();
         // Tube light
         g.save();
         g.shadowColor = "#ffef95";
@@ -1125,12 +1111,17 @@
         ellipse(309, 158, 8, 8, "#e5eff1");
         line(309, 151, 309, 165, "#8a9fa6", 2);
         g.restore();
+        // Toilet roll box on the bottom wall, level with the toilet, paper tail hanging into the room
+        shadow(338, 404, 44, 26, 4);
+        rr(338, 404, 44, 26, 4, "#f4f6f7", "#7f939b");
+        rr(343, 408, 34, 8, 2, "#dfe6ea");
+        rr(351, 396, 18, 12, 2, "#ffffff", "#c9d6dc");
         const ends = [
-          [668, 407],
+          [384, 417],
           [905, 277],
           [742, 65],
           [761, 197],
-          [360, 334],
+          [441, 271],
         ];
         bath.forEach(({ x, y }, i) => line(x, y, ...ends[i], "#456356", 2));
         const path = [
@@ -1140,8 +1131,6 @@
           bath[2],
           bath[3],
           { x: 767, y: 283 },
-          { x: 603, y: 283 },
-          { x: 574, y: 361 },
           bath[4],
         ];
         g.save();
@@ -2114,7 +2103,7 @@
       const rooms = [
         ["Sân nhà", points.map((p) => p.name)],
         ["Phòng khách", ["Cửa sắt", "Tivi", "Bàn nước", "Bộ ghế gỗ", "Quạt trần"]],
-        ["Nhà vệ sinh tầng 1", ["Cửa", "Đèn tuýp", "Gương", "Bệ rửa mặt", "Bồn cầu"]],
+        ["Nhà vệ sinh tầng 1", ["Hộp giấy", "Đèn tuýp", "Gương", "Bệ rửa mặt", "Bồn cầu"]],
         ["Nhà bếp", ["Ghế để đồ", "Tủ lạnh", "Lò vi sóng", "Bếp", "Bồn rửa bát"]],
         ["Phòng ngủ chính", ["Cửa", "Bàn học", "Tủ quần áo", "Giường", "Cửa sổ"]],
         ["Nhà vệ sinh tầng 2", ["Cửa", "Bệ rửa mặt", "Gương", "Vòi hoa sen", "Bồn cầu"]],
