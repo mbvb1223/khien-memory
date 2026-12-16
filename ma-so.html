@@ -28,9 +28,47 @@
         }
         .logo:hover { background: #ffffff1a; }
         .title { font-size: 19px; font-weight: 700; letter-spacing: -0.3px; }
-        main { width: 100%; max-width: 1240px; display: grid; gap: 14px; }
+        body::before {
+            content: "00–99"; position: fixed; right: -2vw; bottom: -6vh;
+            font: 800 26vw/1 "JetBrains Mono", Consolas, monospace; color: rgba(14,165,233,.05);
+            pointer-events: none; z-index: 0;
+        }
+        h1 {
+            position: relative; z-index: 1;
+            font-size: 34px; margin: 0 0 8px; font-weight: 700; letter-spacing: .5px;
+            background: linear-gradient(90deg, #0ea5e9, #14b8a6, #8b5cf6, #0ea5e9);
+            background-size: 300% 100%;
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+            animation: shine 8s linear infinite;
+        }
+        .sub { position: relative; z-index: 1; margin: 0 0 28px; color: #64748b; font-size: 15px; }
+        main { position: relative; z-index: 1; width: 100%; max-width: 1240px; display: grid; gap: 14px; }
         .row { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 10px; }
-        h2 { margin: 0; font: 700 14px "JetBrains Mono", Consolas, monospace; color: #0369a1; }
+        h2 {
+            margin: 0; display: grid; place-items: center; height: 44px; border-radius: 12px;
+            font: 700 15px "JetBrains Mono", Consolas, monospace;
+            color: hsl(var(--h) 70% 38%); background: hsl(var(--h) 85% 94%);
+        }
+        .row:nth-child(1) { --r: 0; --h: 0; }
+        .row:nth-child(2) { --r: 1; --h: 25; }
+        .row:nth-child(3) { --r: 2; --h: 45; }
+        .row:nth-child(4) { --r: 3; --h: 90; }
+        .row:nth-child(5) { --r: 4; --h: 145; }
+        .row:nth-child(6) { --r: 5; --h: 175; }
+        .row:nth-child(7) { --r: 6; --h: 200; }
+        .row:nth-child(8) { --r: 7; --h: 230; }
+        .row:nth-child(9) { --r: 8; --h: 265; }
+        .row:nth-child(10) { --r: 9; --h: 320; }
+        li:nth-child(1) { --k: 0; }
+        li:nth-child(2) { --k: 1; }
+        li:nth-child(3) { --k: 2; }
+        li:nth-child(4) { --k: 3; }
+        li:nth-child(5) { --k: 4; }
+        li:nth-child(6) { --k: 5; }
+        li:nth-child(7) { --k: 6; }
+        li:nth-child(8) { --k: 7; }
+        li:nth-child(9) { --k: 8; }
+        li:nth-child(10) { --k: 9; }
         ol {
             list-style: none; margin: 0; padding: 0;
             display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px;
@@ -38,10 +76,34 @@
         li {
             display: flex; flex-direction: column; gap: 4px; min-height: 72px;
             padding: 10px; border-radius: 12px;
-            background: #fff; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(15,23,42,.05);
+            position: relative; overflow: hidden;
+            background: hsl(var(--h) 90% 97%); border: 1px solid hsl(var(--h) 60% 88%); box-shadow: 0 1px 3px rgba(15,23,42,.05);
             font-size: 14px; line-height: 1.3;
+            animation: pop .45s cubic-bezier(.2,.8,.2,1) both;
+            animation-delay: calc(var(--r) * 60ms + var(--k) * 25ms);
+            transition: transform .2s cubic-bezier(.2,.8,.2,1), box-shadow .2s, border-color .2s;
         }
-        li b { font: 700 20px "JetBrains Mono", Consolas, monospace; color: #0ea5e9; }
+        li::before {
+            content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity .2s;
+            background: radial-gradient(160px 90px at 100% 0%, hsl(var(--h) 90% 92%), transparent 70%);
+        }
+        li:hover {
+            transform: translateY(-4px) scale(1.04); z-index: 2;
+            border-color: hsl(var(--h) 75% 60%);
+            box-shadow: 0 12px 26px -8px hsl(var(--h) 75% 50% / .45);
+        }
+        li:hover::before { opacity: 1; }
+        li > * { position: relative; }
+        li b {
+            font: 700 20px "JetBrains Mono", Consolas, monospace;
+            background: linear-gradient(135deg, hsl(var(--h) 85% 45%), hsl(calc(var(--h) + 40) 80% 55%));
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+        @keyframes pop { from { opacity: 0; transform: translateY(12px) scale(.96); } }
+        @keyframes shine { to { background-position: 300% 0; } }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before { animation: none !important; transition: none !important; }
+        }
         @media (max-width: 1000px) {
             ol { grid-template-columns: repeat(5, minmax(0, 1fr)); }
         }
@@ -57,155 +119,157 @@
     <a class="logo" href="index.html" title="Trang chủ" aria-label="Về trang chủ">⌂</a>
     <div class="title">Bảng mã 00–99</div>
 </header>
+<h1>Bảng mã 00–99</h1>
+<p class="sub">Mỗi cặp 2 chữ số ứng với một hình ảnh</p>
 <main>
     <section class="row">
         <h2>0x</h2>
         <ol>
-            <li><b>00</b>King Kong</li>
-            <li><b>01</b>Kem</li>
-            <li><b>02</b>Kèn hơi</li>
-            <li><b>03</b>Kim bắp</li>
-            <li><b>04</b>Kính đen</li>
-            <li><b>05</b>Khăn</li>
-            <li><b>06</b>Kiếm sắt</li>
-            <li><b>07</b>Khúc gỗ</li>
-            <li><b>08</b>Kim tiêm</li>
-            <li><b>09</b>Kim chi</li>
+            <li><b>00</b><span>King Kong</span></li>
+            <li><b>01</b><span>Kem</span></li>
+            <li><b>02</b><span>Kèn hơi</span></li>
+            <li><b>03</b><span>Kim bắp</span></li>
+            <li><b>04</b><span>Kính đen</span></li>
+            <li><b>05</b><span>Khăn</span></li>
+            <li><b>06</b><span>Kiếm sắt</span></li>
+            <li><b>07</b><span>Khúc gỗ</span></li>
+            <li><b>08</b><span>Kim tiêm</span></li>
+            <li><b>09</b><span>Kim chi</span></li>
         </ol>
     </section>
     <section class="row">
         <h2>1x</h2>
         <ol>
-            <li><b>10</b>Mickey</li>
-            <li><b>11</b>Meo meo</li>
-            <li><b>12</b>Muối hạt</li>
-            <li><b>13</b>Máy bay</li>
-            <li><b>14</b>Mứt dừa</li>
-            <li><b>15</b>Mận</li>
-            <li><b>16</b>Máy sấy</li>
-            <li><b>17</b>Móng</li>
-            <li><b>18</b>Mít</li>
-            <li><b>19</b>Míc</li>
+            <li><b>10</b><span>Mickey</span></li>
+            <li><b>11</b><span>Meo meo</span></li>
+            <li><b>12</b><span>Muối hạt</span></li>
+            <li><b>13</b><span>Máy bay</span></li>
+            <li><b>14</b><span>Mứt dừa</span></li>
+            <li><b>15</b><span>Mận</span></li>
+            <li><b>16</b><span>Máy sấy</span></li>
+            <li><b>17</b><span>Móng</span></li>
+            <li><b>18</b><span>Mít</span></li>
+            <li><b>19</b><span>Míc</span></li>
         </ol>
     </section>
     <section class="row">
         <h2>2x</h2>
         <ol>
-            <li><b>20</b>Hộp kẹo</li>
-            <li><b>21</b>Hương muỗi</li>
-            <li><b>22</b>Hoa hậu</li>
-            <li><b>23</b>Hộp bút</li>
-            <li><b>24</b>Hướng dương</li>
-            <li><b>25</b>Hến</li>
-            <li><b>26</b>Hoa sen</li>
-            <li><b>27</b>Hộp gỗ</li>
-            <li><b>28</b>Hộp thuốc</li>
-            <li><b>29</b>Hộ chiếu</li>
+            <li><b>20</b><span>Hộp kẹo</span></li>
+            <li><b>21</b><span>Hương muỗi</span></li>
+            <li><b>22</b><span>Hoa hậu</span></li>
+            <li><b>23</b><span>Hộp bút</span></li>
+            <li><b>24</b><span>Hướng dương</span></li>
+            <li><b>25</b><span>Hến</span></li>
+            <li><b>26</b><span>Hoa sen</span></li>
+            <li><b>27</b><span>Hộp gỗ</span></li>
+            <li><b>28</b><span>Hộp thuốc</span></li>
+            <li><b>29</b><span>Hộ chiếu</span></li>
         </ol>
     </section>
     <section class="row">
         <h2>3x</h2>
         <ol>
-            <li><b>30</b>Bình khí</li>
-            <li><b>31</b>Bánh mì</li>
-            <li><b>32</b>Bác hồ</li>
-            <li><b>33</b>Bóng bay</li>
-            <li><b>34</b>Bộ đội</li>
-            <li><b>35</b>Bún</li>
-            <li><b>36</b>Bình sữa</li>
-            <li><b>37</b>Bếp ga</li>
-            <li><b>38</b>Bát</li>
-            <li><b>39</b>Bồn cầu</li>
+            <li><b>30</b><span>Bình khí</span></li>
+            <li><b>31</b><span>Bánh mì</span></li>
+            <li><b>32</b><span>Bác hồ</span></li>
+            <li><b>33</b><span>Bóng bay</span></li>
+            <li><b>34</b><span>Bộ đội</span></li>
+            <li><b>35</b><span>Bún</span></li>
+            <li><b>36</b><span>Bình sữa</span></li>
+            <li><b>37</b><span>Bếp ga</span></li>
+            <li><b>38</b><span>Bát</span></li>
+            <li><b>39</b><span>Bồn cầu</span></li>
         </ol>
     </section>
     <section class="row">
         <h2>4x</h2>
         <ol>
-            <li><b>40</b>Đàn kiến</li>
-            <li><b>41</b>Diêm</li>
-            <li><b>42</b>Đồng hồ</li>
-            <li><b>43</b>Đại bàng</li>
-            <li><b>44</b>Đu đủ</li>
-            <li><b>45</b>Đậu nành</li>
-            <li><b>46</b>Đinh sắt</li>
-            <li><b>47</b>Dầu gội</li>
-            <li><b>48</b>Điện thoại</li>
-            <li><b>49</b>Dây chuyền</li>
+            <li><b>40</b><span>Đàn kiến</span></li>
+            <li><b>41</b><span>Diêm</span></li>
+            <li><b>42</b><span>Đồng hồ</span></li>
+            <li><b>43</b><span>Đại bàng</span></li>
+            <li><b>44</b><span>Đu đủ</span></li>
+            <li><b>45</b><span>Đậu nành</span></li>
+            <li><b>46</b><span>Đinh sắt</span></li>
+            <li><b>47</b><span>Dầu gội</span></li>
+            <li><b>48</b><span>Điện thoại</span></li>
+            <li><b>49</b><span>Dây chuyền</span></li>
         </ol>
     </section>
     <section class="row">
         <h2>5x</h2>
         <ol>
-            <li><b>50</b>Nik kun</li>
-            <li><b>51</b>Nấm</li>
-            <li><b>52</b>Nho</li>
-            <li><b>53</b>Nỏ bắn</li>
-            <li><b>54</b>Nồi đồng</li>
-            <li><b>55</b>Ngọc ngà</li>
-            <li><b>56</b>Ngôi sao</li>
-            <li><b>57</b>Ngựa</li>
-            <li><b>58</b>Nịt</li>
-            <li><b>59</b>Nước</li>
+            <li><b>50</b><span>Nik kun</span></li>
+            <li><b>51</b><span>Nấm</span></li>
+            <li><b>52</b><span>Nho</span></li>
+            <li><b>53</b><span>Nỏ bắn</span></li>
+            <li><b>54</b><span>Nồi đồng</span></li>
+            <li><b>55</b><span>Ngọc ngà</span></li>
+            <li><b>56</b><span>Ngôi sao</span></li>
+            <li><b>57</b><span>Ngựa</span></li>
+            <li><b>58</b><span>Nịt</span></li>
+            <li><b>59</b><span>Nước</span></li>
         </ol>
     </section>
     <section class="row">
         <h2>6x</h2>
         <ol>
-            <li><b>60</b>Sương khói</li>
-            <li><b>61</b>Sâm</li>
-            <li><b>62</b>SH</li>
-            <li><b>63</b>Sừng bò</li>
-            <li><b>64</b>Sinh đôi</li>
-            <li><b>65</b>Son</li>
-            <li><b>66</b>Song sắt</li>
-            <li><b>67</b>Súng</li>
-            <li><b>68</b>Sư tử</li>
-            <li><b>69</b>Sấm chớp</li>
+            <li><b>60</b><span>Sương khói</span></li>
+            <li><b>61</b><span>Sâm</span></li>
+            <li><b>62</b><span>SH</span></li>
+            <li><b>63</b><span>Sừng bò</span></li>
+            <li><b>64</b><span>Sinh đôi</span></li>
+            <li><b>65</b><span>Son</span></li>
+            <li><b>66</b><span>Song sắt</span></li>
+            <li><b>67</b><span>Súng</span></li>
+            <li><b>68</b><span>Sư tử</span></li>
+            <li><b>69</b><span>Sấm chớp</span></li>
         </ol>
     </section>
     <section class="row">
         <h2>7x</h2>
         <ol>
-            <li><b>70</b>Giếng khoan</li>
-            <li><b>71</b>Gym</li>
-            <li><b>72</b>Ghẹ</li>
-            <li><b>73</b>Gấu bông</li>
-            <li><b>74</b>Giầy dép</li>
-            <li><b>75</b>Gián</li>
-            <li><b>76</b>Gốm sứ</li>
-            <li><b>77</b>Gương</li>
-            <li><b>78</b>Ghi-ta</li>
-            <li><b>79</b>Gừng củ</li>
+            <li><b>70</b><span>Giếng khoan</span></li>
+            <li><b>71</b><span>Gym</span></li>
+            <li><b>72</b><span>Ghẹ</span></li>
+            <li><b>73</b><span>Gấu bông</span></li>
+            <li><b>74</b><span>Giầy dép</span></li>
+            <li><b>75</b><span>Gián</span></li>
+            <li><b>76</b><span>Gốm sứ</span></li>
+            <li><b>77</b><span>Gương</span></li>
+            <li><b>78</b><span>Ghi-ta</span></li>
+            <li><b>79</b><span>Gừng củ</span></li>
         </ol>
     </section>
     <section class="row">
         <h2>8x</h2>
         <ol>
-            <li><b>80</b>Táo khô</li>
-            <li><b>81</b>Tôm</li>
-            <li><b>82</b>Thỏ</li>
-            <li><b>83</b>Thịt băm</li>
-            <li><b>84</b>Từ điển</li>
-            <li><b>85</b>Than</li>
-            <li><b>86</b>Thùng sơn</li>
-            <li><b>87</b>Tiền giấy</li>
-            <li><b>88</b>Trấn thành</li>
-            <li><b>89</b>Tóc</li>
+            <li><b>80</b><span>Táo khô</span></li>
+            <li><b>81</b><span>Tôm</span></li>
+            <li><b>82</b><span>Thỏ</span></li>
+            <li><b>83</b><span>Thịt băm</span></li>
+            <li><b>84</b><span>Từ điển</span></li>
+            <li><b>85</b><span>Than</span></li>
+            <li><b>86</b><span>Thùng sơn</span></li>
+            <li><b>87</b><span>Tiền giấy</span></li>
+            <li><b>88</b><span>Trấn thành</span></li>
+            <li><b>89</b><span>Tóc</span></li>
         </ol>
     </section>
     <section class="row">
         <h2>9x</h2>
         <ol>
-            <li><b>90</b>Cá khô</li>
-            <li><b>91</b>Cơm</li>
-            <li><b>92</b>Chó</li>
-            <li><b>93</b>Con bướm</li>
-            <li><b>94</b>Con dao</li>
-            <li><b>95</b>Chăn</li>
-            <li><b>96</b>Cá sấu</li>
-            <li><b>97</b>Cuộn giấy</li>
-            <li><b>98</b>Cát</li>
-            <li><b>99</b>Con cóc</li>
+            <li><b>90</b><span>Cá khô</span></li>
+            <li><b>91</b><span>Cơm</span></li>
+            <li><b>92</b><span>Chó</span></li>
+            <li><b>93</b><span>Con bướm</span></li>
+            <li><b>94</b><span>Con dao</span></li>
+            <li><b>95</b><span>Chăn</span></li>
+            <li><b>96</b><span>Cá sấu</span></li>
+            <li><b>97</b><span>Cuộn giấy</span></li>
+            <li><b>98</b><span>Cát</span></li>
+            <li><b>99</b><span>Con cóc</span></li>
         </ol>
     </section>
 </main>
