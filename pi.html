@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html lang="vi"><head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -51,7 +52,15 @@
         }
         .logo:hover { background: #ffffff1a; }
         .title { font-size: 19px; font-weight: 700; letter-spacing: -0.3px; }
-        @media (max-width: 480px) { header { padding: 16px; } }
+        .toggle-all {
+            margin-left: auto; padding: 10px 18px; border-radius: 999px; cursor: pointer;
+            border: 1px solid #ffffff40; background: #ffffff14; color: #f8f7ee;
+            font: 600 14px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            transition: background .15s, transform .15s;
+        }
+        .toggle-all:hover { background: #ffffff2a; }
+        .toggle-all:active { transform: scale(.96); }
+        @media (max-width: 480px) { header { padding: 16px; } .title { font-size: 16px; } }
 
         .wrap {
             position: relative; z-index: 1;
@@ -114,6 +123,15 @@
 
         .hint { position: relative; z-index: 1; margin-top: 18px; color: var(--muted); font-size: 13px; }
 
+        @media (max-width: 600px) {
+            h1 { font-size: 26px; margin-bottom: 20px; }
+            .wrap { max-width: 100%; overflow-x: auto; padding: 18px 10px 20px; }
+            .head { font-size: 26px; margin: 0 0 14px 34px; }
+            table { border-spacing: 4px; }
+            td.d { font-size: clamp(16px, 5vw, 22px); letter-spacing: 1px; padding: 6px 8px; border-radius: 8px; }
+            td.idx { font-size: 12px; padding-right: 4px; }
+        }
+
         @media (prefers-reduced-motion: reduce) {
             h1 { animation: none; }
             td.d { animation: none; opacity: 1; }
@@ -135,13 +153,14 @@
         <a class="logo" href="index.html" title="Trang chủ" aria-label="Về trang chủ">⌂</a>
         <div class="title">500 chữ số thập phân của π</div>
     </div>
+    <button class="toggle-all" id="toggleAll" type="button">Ẩn tất cả</button>
 </header>
 <h1>π — 500 chữ số thập phân</h1>
 <div class="wrap">
     <div class="head">π = <span>3.</span></div>
     <table id="pi"></table>
 </div>
-<div class="hint">Bấm vào một ô để che / hiện số</div>
+<div class="hint">Bấm vào một ô để che / hiện số, hoặc dùng nút “Ẩn tất cả”</div>
 
 <script>
   const DIGITS =
@@ -180,9 +199,21 @@
       td.className = "d";
       td.textContent = DIGITS.slice(start, start + 2);
       td.style.animationDelay = (r * 0.04 + k * 0.03) + "s";
-      td.addEventListener("click", () => td.classList.toggle("hidden"));
+      td.addEventListener("click", () => { td.classList.toggle("hidden"); syncToggle(); });
     }
   }
+
+  const cells = table.querySelectorAll("td.d");
+  const toggleAll = document.getElementById("toggleAll");
+  const anyVisible = () => [...cells].some(td => !td.classList.contains("hidden"));
+  function syncToggle() {
+    toggleAll.textContent = anyVisible() ? "Ẩn tất cả" : "Hiện tất cả";
+  }
+  toggleAll.addEventListener("click", () => {
+    const hide = anyVisible();
+    cells.forEach(td => td.classList.toggle("hidden", hide));
+    syncToggle();
+  });
 </script>
 
 </body></html>

@@ -6,26 +6,112 @@
     <style>
         * { box-sizing: border-box; }
         body {
-            margin: 0; min-height: 100vh; padding: 40px 16px;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            background: #f8fafc; color: #1e293b;
+            margin: 0; min-height: 100vh; padding: 48px 18px 40px;
+            display: flex; flex-direction: column; align-items: center;
+            background:
+                radial-gradient(900px 480px at 10% -10%, #ede9fe 0%, transparent 60%),
+                radial-gradient(800px 460px at 110% 10%, #e0f2fe 0%, transparent 55%),
+                radial-gradient(700px 420px at 50% 120%, #fef3c7 0%, transparent 60%),
+                #f8fafc;
+            color: #1e293b;
             font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            overflow-x: hidden;
         }
-        h1 { margin: 0 0 28px; font-size: 30px; }
-        ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; width: 100%; max-width: 420px; }
+        header { text-align: center; margin-bottom: 44px; animation: rise .6s ease-out both; }
+        .logo {
+            width: 76px; height: 76px; margin: 0 auto 18px; border-radius: 22px;
+            display: grid; place-items: center; font-size: 40px;
+            background: linear-gradient(135deg, #8b5cf6, #0ea5e9);
+            box-shadow: 0 12px 32px rgba(139,92,246,.35);
+            animation: float 4s ease-in-out infinite;
+        }
+        h1 {
+            margin: 0; font-size: 40px; letter-spacing: -.8px;
+            background: linear-gradient(90deg, #7c3aed, #0ea5e9, #f59e0b, #7c3aed);
+            background-size: 300% 100%;
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+            animation: shimmer 8s linear infinite;
+        }
+        header p { margin: 10px 0 0; color: #64748b; font-size: 16px; }
+        ul {
+            list-style: none; margin: 0; padding: 0; width: 100%; max-width: 1000px;
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px;
+        }
+        li { animation: rise .6s ease-out both; }
+        li:nth-child(1) { animation-delay: .1s; }
+        li:nth-child(2) { animation-delay: .2s; }
+        li:nth-child(3) { animation-delay: .3s; }
         a {
-            display: block; padding: 18px 20px; border-radius: 14px;
-            background: #fff; border: 1px solid #e2e8f0; color: inherit; text-decoration: none;
-            box-shadow: 0 4px 16px rgba(15,23,42,.05); transition: transform .15s, border-color .15s;
+            position: relative; display: flex; flex-direction: column; height: 100%;
+            padding: 30px 28px 26px; border-radius: 24px; overflow: hidden;
+            background: rgba(255,255,255,.9); border: 1px solid #e2e8f0;
+            color: inherit; text-decoration: none;
+            box-shadow: 0 6px 20px rgba(15,23,42,.06);
+            transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s, border-color .25s;
         }
-        a:hover { transform: translateY(-2px); border-color: #8b5cf6; }
-        a strong { display: block; font-size: 17px; }
-        a span { font-size: 13px; color: #64748b; }
+        a::before {
+            content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity .25s;
+            background: radial-gradient(400px 200px at 100% 0%, var(--bg), transparent 70%);
+        }
+        a:hover, a:focus-visible {
+            transform: translateY(-6px) scale(1.02); border-color: var(--c);
+            box-shadow: 0 18px 40px -8px var(--glow);
+            outline: none;
+        }
+        a:hover::before, a:focus-visible::before { opacity: 1; }
+        a:active { transform: translateY(-2px) scale(.99); }
+        a > * { position: relative; }
+        .violet { --c: #8b5cf6; --bg: #ede9fe; --glow: rgba(139,92,246,.4); }
+        .amber { --c: #f59e0b; --bg: #fef3c7; --glow: rgba(245,158,11,.4); }
+        .sky { --c: #0ea5e9; --bg: #e0f2fe; --glow: rgba(14,165,233,.4); }
+        .icon {
+            width: 72px; height: 72px; border-radius: 20px; margin-bottom: 22px;
+            display: grid; place-items: center; font-size: 38px; font-weight: 700;
+            background: var(--bg); color: var(--c);
+            transition: transform .35s cubic-bezier(.3,1.6,.5,1);
+        }
+        a:hover .icon { transform: rotate(-8deg) scale(1.12); }
+        strong { display: block; font-size: 21px; margin-bottom: 8px; line-height: 1.3; }
+        .desc { font-size: 15px; color: #64748b; line-height: 1.5; flex: 1; }
+        .go {
+            margin-top: 22px; font-size: 14px; font-weight: 600; color: var(--c);
+            display: inline-flex; align-items: center; gap: 6px;
+        }
+        .go i { font-style: normal; transition: transform .25s; }
+        a:hover .go i { transform: translateX(5px); }
+        footer { margin-top: 48px; font-size: 12px; color: #94a3b8; animation: rise .6s .4s ease-out both; }
+        @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+        @keyframes float { 50% { transform: translateY(-6px); } }
+        @keyframes shimmer { to { background-position: 300% 0; } }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before { animation: none !important; transition: none !important; }
+        }
     </style>
 </head><body>
-<h1>Khien Memory</h1>
+<header>
+    <div class="logo">🧠</div>
+    <h1>Khien Memory</h1>
+    <p>Luyện trí nhớ bằng hình ảnh và cung điện ký ức</p>
+</header>
 <ul>
-    <li><a href="pi.html"><strong>500 chữ số thập phân của π</strong><span>Bảng chữ số π để học thuộc</span></a></li>
-    <li><a href="cung-dien-ky-uc.html"><strong>Cung điện ký ức</strong><span>Ghi nhớ π theo hành trình trong nhà</span></a></li>
+    <li><a class="amber" href="cung-dien-ky-uc.html">
+        <div class="icon">🏠</div>
+        <strong>Cung điện ký ức</strong>
+        <span class="desc">50 điểm nhớ theo hành trình trong nhà</span>
+        <span class="go">Mở <i>→</i></span>
+    </a></li>
+    <li><a class="sky" href="https://flashcards.khien.io.vn/decks/tNGeMK9mqi3uPOXdAKjd/study" target="_blank" rel="noopener">
+        <div class="icon">🃏</div>
+        <strong>Flashcard 00–99</strong>
+        <span class="desc">100 số gắn với 100 hình ảnh</span>
+        <span class="go">Mở tab mới <i>↗</i></span>
+    </a></li>
+    <li><a class="violet" href="pi.html">
+        <div class="icon">π</div>
+        <strong>500 chữ số thập phân của π</strong>
+        <span class="desc">Bảng chữ số π để học thuộc</span>
+        <span class="go">Mở <i>→</i></span>
+    </a></li>
 </ul>
+<footer>memory.khien.io.vn</footer>
 </body></html>

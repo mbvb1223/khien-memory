@@ -143,9 +143,8 @@
       .mapheader {
         padding: 17px 20px;
         display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 10px;
+        flex-direction: column;
+        gap: 4px;
       }
       .mapheader strong {
         font-size: 15px;
@@ -357,9 +356,6 @@
           align-items: flex-start;
           flex-direction: column;
         }
-        .mapframe {
-          aspect-ratio: 1000/550;
-        }
         .pin {
           width: 32px;
           height: 32px;
@@ -386,9 +382,6 @@
         .mapfooter {
           padding: 12px;
         }
-        .mapframe {
-          aspect-ratio: 1000/680;
-        }
         .pin .pinlabel {
           font-size: 9px;
           padding: 3px 4px;
@@ -397,7 +390,7 @@
           gap: 7px;
         }
         .mapheader small {
-          font-size: 10px;
+          font-size: 12px;
         }
       }
       .pin.selected {
@@ -592,7 +585,7 @@
       </section>
       <div class="layout" id="layout">
         <section id="yard" class="panel">
-          <div class="mapheader"><strong>Mặt bằng tương tác</strong></div>
+          <div class="mapheader"><strong>Mặt bằng tương tác</strong><small id="hint" aria-live="polite"></small></div>
           <div class="mapframe" id="mapframe"><canvas id="map" width="2000" height="1040"></canvas></div>
           <div class="mapfooter">
             <div class="legend">
@@ -2211,7 +2204,7 @@
         if (plans[r]) {
           const [loc, paint, zoom = 1, height = 520] = plans[r];
           c.height = height * 2;
-          // Clearing the inline value hands the aspect ratio back to the stylesheet's responsive rules
+          // Clearing the inline value falls back to the stylesheet's 1000/520
           $("mapframe").style.aspectRatio = height === 520 ? "" : "1000 / " + height;
           pins.forEach((b, k) => {
             b.dataset.point = r * 5 + k + 1;
@@ -2221,6 +2214,7 @@
             b.innerHTML = pad(r * 5 + k + 1) + '<span class="pinlabel">' + names[k] + "</span>";
             b.setAttribute("aria-label", names[k]);
           });
+          $("hint").textContent = loc[j].hint || "";
           paint();
         }
       }
