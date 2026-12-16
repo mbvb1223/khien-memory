@@ -10,7 +10,7 @@ Hãy đọc `cung-dien-ky-uc.html` rồi tiếp tục chỉnh trực tiếp file
 
 Tôi luyện trí nhớ bằng cách đi qua căn nhà thật trong tưởng tượng. Mỗi khu vực có 5 điểm cố định. Tôi mã hóa 2 chữ số thành 1 hình ảnh, ghép 5 hình ảnh thành một cảnh tại mỗi điểm. Như vậy 50 điểm tương ứng 500 chữ số thập phân của π, bỏ phần nguyên 3. Tôi muốn dùng lại cung điện cho nội dung khác nên cần giữ dữ liệu π riêng với sơ đồ.
 
-- **Cung điện ký ức** hiển thị sơ đồ, đường đi và danh sách vị trí. Đã vẽ 01–03. Khu vực 04–10 có danh sách đúng thứ tự, chưa có sơ đồ.
+- **Cung điện ký ức** hiển thị sơ đồ và đường đi, không có danh sách bên phải. Nút khu vực nằm dưới sơ đồ, xếp chồng như ngôi nhà: tầng 3 (08–10) trên cùng, tầng 2 (05–07), tầng 1 (01–04) dưới cùng. Đã vẽ đủ 10 khu vực.
 - **Luyện nhớ chữ số π** đã đủ 50 điểm. Hiện tên đồ vật và khoảng chữ số, ẩn sơ đồ, đáp án và ghi chú. Bấm “Xem đáp án” để xem 5 cặp số và ghi chú. Đổi điểm thì ẩn lại. Đổi tab giữ điểm đang chọn.
 - Giữ đúng 2 tab. Không thêm lại ảnh phác thảo gốc, bài tập bấm tìm đồ vật, thống kê hay đồng hồ.
 
@@ -49,7 +49,7 @@ Giữ nguyên thứ tự ngay cả khi các phòng có đồ vật trùng tên. 
 
 ## Kiểm tra trước khi bàn giao
 
-- Mở file offline, kiểm tra cả màn hình rộng và hẹp. Trên màn hình hẹp tên có thể ẩn trên bản đồ nhưng vẫn phải đọc được trong danh sách.
+- Mở file offline, kiểm tra cả màn hình rộng và hẹp. Trên màn hình hẹp chỉ hiện tên của điểm đang chọn trên bản đồ.
 - Thử chọn khu vực, bấm số và tên, dùng Trước/Tiếp theo và phím mũi tên. Kiểm tra chuyển 15 → 16 và 20 → 21, không để sơ đồ cũ xuất hiện ở phòng chưa vẽ.
 - Thử đổi tab ở điểm 16. Phải thấy “Ghế để đồ”, khoảng 151–160. Chỉ hiện đáp án sau khi bấm. Kiểm tra điểm 50 ứng với 491–500.
 - Đối chiếu hình với phác thảo và bảo đảm ba phòng đã hoàn thành vẫn giữ nguyên. Nêu rõ nếu chỉ kiểm tra bằng mã, chưa chạy trên trình duyệt.

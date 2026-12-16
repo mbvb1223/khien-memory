@@ -439,7 +439,7 @@
         font-variant-numeric: tabular-nums;
       }
       @container (max-width:690px) {
-        .pin .pinlabel {
+        .pin:not(.selected) .pinlabel {
           display: none;
         }
         .pin {
@@ -461,7 +461,7 @@
       .areas {
         display: grid;
         gap: 6px;
-        margin: -10px 0 20px;
+        margin-top: 10px;
       }
       .areas .floorgroup {
         display: grid;
@@ -542,9 +542,6 @@
       .intro {
         align-items: center;
       }
-      .single .detail {
-        display: none;
-      }
       @media (max-width: 750px) {
         header {
           flex-direction: column;
@@ -584,7 +581,6 @@
           <h2 id="room"></h2>
         </div>
       </section>
-      <nav class="areas" id="area" aria-label="Chọn khu vực"></nav>
       <div class="layout" id="layout">
         <section id="yard" class="panel">
           <div class="mapheader"><strong>Mặt bằng tương tác</strong></div>
@@ -610,6 +606,7 @@
       <div class="nav" id="steps">
         <button class="btn" id="prev">← Trước</button><button class="btn primary" id="next">Tiếp theo →</button>
       </div>
+      <nav class="areas" id="area" aria-label="Chọn khu vực"></nav>
     </main>
     <script>
       const points = [
@@ -2135,7 +2132,8 @@
         [2, 4, 7],
         [3, 7, 10],
       ];
-      for (const [floor, from, to] of floors) {
+      // Top floor first, so the list reads like the house from top to ground
+      for (const [floor, from, to] of [...floors].reverse()) {
         const group = document.createElement("div"),
           btns = document.createElement("div");
         group.className = "floorgroup";
@@ -2145,6 +2143,7 @@
           const i = from + k,
             b = document.createElement("button");
           b.innerHTML = "<b>" + pad(i + 1) + "</b>" + name;
+          b.dataset.room = i;
           b.onclick = () => select(i * 5);
           btns.append(b);
         });
@@ -2171,9 +2170,10 @@
           j = selected % 5,
           [title, names] = rooms[r],
           practice = mode === "quiz";
-        $("area").querySelectorAll("button").forEach((b, k) => {
-          b.classList.toggle("active", k === r);
-          b.setAttribute("aria-pressed", String(k === r));
+        $("area").querySelectorAll("button").forEach((b) => {
+          const on = Number(b.dataset.room) === r;
+          b.classList.toggle("active", on);
+          b.setAttribute("aria-pressed", String(on));
         });
         $("room").textContent = title;
         $("floor").textContent = "Tầng " + floors.find(([, from, to]) => r >= from && r < to)[0] + " / Khu vực " + pad(r + 1);
