@@ -1726,11 +1726,11 @@
         }
       }
       const study = [
-        { x: 345, y: 355, hint: "Bước vào cửa gỗ ở tường bên trái, phía dưới." },
-        { x: 545, y: 415, hint: "Đi sang phải, bàn làm việc 1 kê sát tường dưới." },
-        { x: 555, y: 300, hint: "Đi lên, bàn làm việc 2 kê dọc tường bên phải." },
-        { x: 610, y: 120, label: "up", hint: "Ngay cạnh bàn làm việc 2, kệ sách đứng sát tường bên phải, phía trên." },
-        { x: 400, y: 140, hint: "Quay sang trái rồi ngước lên, điều hòa treo sát trần tường bên trái." },
+        { x: 215, y: 395, label: "up", hint: "Trước khi vào phòng, cây cảnh đặt ngoài lối vào, bên tay phải." },
+        { x: 345, y: 395, label: "up", hint: "Bước vào, màn hình máy tính 32 inch đặt trên bàn làm việc sát tường dưới." },
+        { x: 530, y: 380, hint: "Lùi lại, ghế sắt bốn chân kê trước bàn làm việc." },
+        { x: 650, y: 380, hint: "Đi tiếp sang phải, rèm chắn lối thông sang phòng bên ở góc dưới tường phải." },
+        { x: 610, y: 120, label: "up", hint: "Đi lên, kệ sách đứng sát tường bên phải, phía trên." },
       ];
       // Same proportions as the second floor bedroom, so the same frame fits
       const studyZoom = 1.45,
@@ -1766,71 +1766,75 @@
           line(...a, "#788573", 14);
           line(...a, "#f9f8ee", 8);
         }
-        // Wooden door in the left wall
-        const doorWood = g.createLinearGradient(268, 0, 312, 0);
-        ["#a8693a", "#c98b55", "#9a5a2e"].forEach((v, i) => doorWood.addColorStop(i / 2, v));
-        shadow(268, 330, 44, 70, 4);
-        rr(268, 330, 44, 70, 4, doorWood, "#5e3519");
-        rr(273, 335, 34, 28, 2, "#b5763f", "#7a4522");
-        rr(273, 367, 34, 28, 2, "#b5763f", "#7a4522");
-        ellipse(302, 365, 4, 4, "#e2b561");
-        // Desk 1 against the bottom wall, chair in front
-        rr(418, 390, 44, 34, 8, "#3f5566", "#2b3a46");
-        line(421, 393, 459, 393, "#2b3a46", 6);
-        const desk1 = g.createLinearGradient(370, 425, 510, 488);
-        ["#e7c79d", "#d4ac7a"].forEach((v, i) => desk1.addColorStop(i, v));
-        shadow(370, 425, 140, 63, 4);
-        rr(370, 425, 140, 63, 4, desk1, "#8a5a32");
-        rr(410, 470, 60, 9, 2, "#26323b");
-        rr(418, 442, 44, 14, 2, "#cfd6db", "#8a959c");
-        ellipse(490, 445, 8, 8, "#f1efe9");
-        ellipse(490, 445, 5, 5, "#8b5a3c");
-        // Desk 2 along the right wall, chair on the room side
+        // Work desk against the bottom wall, four-legged chair in front, silver steel frame with a blue seat cushion, backrest away from the desk
+        for (const [x, y] of [
+          [428, 376],
+          [468, 376],
+          [428, 414],
+          [468, 414],
+        ])
+          rr(x, y, 6, 6, 3, "#d5dce1", "#6f7c85");
+        const metal = g.createLinearGradient(430, 378, 472, 418);
+        ["#9aa4ab", "#eef2f4", "#aab3b9"].forEach((v, i) => metal.addColorStop(i / 2, v));
+        shadow(430, 378, 42, 40, 3);
+        rr(430, 378, 42, 40, 3, metal, "#6f7c85");
+        const cushion = g.createLinearGradient(434, 382, 468, 414);
+        ["#4f86bf", "#2f5f94"].forEach((v, i) => cushion.addColorStop(i, v));
+        rr(434, 382, 34, 32, 7, cushion, "#244a73");
+        rr(427, 372, 48, 9, 3, metal, "#6f7c85");
+        const desk = g.createLinearGradient(360, 420, 540, 488);
+        ["#e7c79d", "#d4ac7a"].forEach((v, i) => desk.addColorStop(i, v));
+        shadow(360, 420, 180, 68, 4);
+        rr(360, 420, 180, 68, 4, desk, "#8a5a32");
+        // 32 inch monitor on the desk, drawn face-on so the screen reads
+        rr(430, 472, 40, 7, 2, "#3a444c");
+        rr(443, 462, 14, 12, 2, "#4d585f");
+        const screen = g.createLinearGradient(395, 428, 505, 464);
+        ["#2f6fb0", "#6fb3e8", "#2a5d96"].forEach((v, i) => screen.addColorStop(i / 2, v));
+        shadow(393, 426, 114, 40, 4);
+        rr(393, 426, 114, 40, 4, "#1f262b");
+        rr(397, 430, 106, 32, 2, screen);
+        line(405, 456, 425, 436, "#ffffff55", 3);
+        // Curtain across the opening at the bottom of the right wall, drawn down when the AC is on
+        line(703, 347, 703, 493, "#8a5a32", 3);
         g.save();
-        g.translate(605, 270);
-        g.rotate(-Math.PI / 2);
-        rr(-22, -17, 44, 34, 8, "#3f5566", "#2b3a46");
-        line(-19, -14, 19, -14, "#2b3a46", 6);
+        g.lineJoin = "round";
+        g.beginPath();
+        for (let y = 350, k = 0; y <= 490; y += 8, k++) (k ? g.lineTo : g.moveTo).call(g, k % 2 ? 709 : 697, y);
+        g.strokeStyle = "#2f6b3f";
+        g.lineWidth = 8;
+        g.stroke();
+        g.strokeStyle = "#5c9a6a";
+        g.lineWidth = 2;
+        g.stroke();
         g.restore();
-        const desk2 = g.createLinearGradient(640, 195, 703, 335);
-        ["#e7c79d", "#d4ac7a"].forEach((v, i) => desk2.addColorStop(i, v));
-        shadow(640, 195, 63, 140, 4);
-        rr(640, 195, 63, 140, 4, desk2, "#8a5a32");
-        rr(686, 235, 9, 60, 2, "#26323b");
-        rr(656, 243, 14, 44, 2, "#cfd6db", "#8a959c");
-        rr(650, 302, 24, 18, 2, "#3f6f9a");
-        rr(654, 306, 24, 18, 2, "#e2b65a");
-        // Bookshelf standing next to desk 2, spines facing the room
+        // Bookshelf standing against the right wall, spines facing the room
         shadow(660, 45, 46, 140, 3);
         rr(660, 45, 46, 140, 3, "#8a5a32", "#5e3519");
         rr(664, 49, 38, 132, 2, "#5e3d22");
         const spines = ["#b5523b", "#3f6f9a", "#e2b65a", "#5f8a71", "#8e6bb0", "#d98f7a"];
         for (let k = 0; k < 16; k++) rr(666, 51 + k * 8, 30 - (k % 3) * 4, 7, 1, spines[k % 6]);
-        // Air conditioner high on the left wall, cold air blowing into the room
-        g.save();
-        g.strokeStyle = "#7cc4e8";
-        g.lineWidth = 2.5;
-        g.lineCap = "round";
-        for (const r of [12, 22, 32]) {
-          g.beginPath();
-          g.arc(324, 140, r, -Math.PI * 0.2, Math.PI * 0.2);
-          g.stroke();
+        // Potted plant just outside the entrance, on the right as you walk in
+        shadow(237, 427, 36, 36, 18);
+        for (let k = 0; k < 8; k++) {
+          g.save();
+          g.translate(255, 445);
+          g.rotate((k * Math.PI) / 4 + 0.2);
+          ellipse(16, 0, 14, 6, k % 2 ? "#3f8a4a" : "#56a45f");
+          g.restore();
         }
-        g.restore();
-        shadow(294, 95, 28, 90, 6);
-        rr(294, 95, 28, 90, 6, "#f7f9fa", "#9aa8ae");
-        rr(313, 101, 7, 78, 3, "#d3dce0");
-        for (let k = 0; k < 6; k++) line(314, 106 + k * 13, 319, 106 + k * 13, "#aab7bd", 1.5);
-        ellipse(302, 176, 2.2, 2.2, "#4fc3f7");
+        ellipse(255, 445, 11, 11, "#a0522d");
+        ellipse(255, 445, 8, 8, "#5e3a22");
         const ends = [
-          [312, 365],
-          [510, 440],
-          [640, 300],
+          [240, 428],
+          [395, 436],
+          [474, 396],
+          [695, 380],
           [660, 120],
-          [324, 140],
         ];
         study.forEach(({ x, y }, i) => line(x, y, ...ends[i], "#456356", 2));
-        const path = study;
+        // In through the entrance, then above the chair on the way to the chair pin
+        const path = [study[0], study[1], { x: 470, y: 345 }, ...study.slice(2)];
         g.save();
         g.setLineDash([8, 9]);
         g.beginPath();
@@ -1839,7 +1843,7 @@
         g.lineWidth = 3;
         g.stroke();
         g.restore();
-        for (let i = 0; i < 4; i++) {
+        for (let i of [0, 1, 3, 4]) {
           const a = path[i],
             b = path[i + 1];
           g.save();
@@ -2127,7 +2131,7 @@
         ["Phòng ngủ chính", ["Cục wifi", "Bàn học của con", "Tủ thấp", "Tủ quần áo", "Giường"]],
         ["Nhà vệ sinh tầng 2", ["Vòi hoa sen", "Bồn cầu", "Vòi xịt", "Quạt treo", "Đèn sưởi"]],
         ["Phòng ngủ tầng 2", ["Cửa sổ", "Điều hòa", "Giường", "Aptomat", "Ổ cắm"]],
-        ["Phòng làm việc", ["Cửa", "Bàn làm việc 1", "Bàn làm việc 2", "Kệ sách", "Điều hòa"]],
+        ["Phòng làm việc", ["Cây cảnh", "Màn hình", "Ghế làm việc", "Rèm chắn", "Kệ sách"]],
         ["Phòng ngủ tầng 3", ["Piano", "Cửa vào", "Cửa sổ", "Tủ quần áo", "Giường"]],
         ["Sân phơi", ["Cửa sắt", "Dây phơi", "Vòi nước", "Máy giặt", "Cửa sổ"]],
       ];
