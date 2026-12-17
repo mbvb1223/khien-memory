@@ -666,7 +666,7 @@
           y: 277,
           hint: "Bắt đầu từ cổng ở bên trái sân. Hãy cho cảnh tượng tương tác trực tiếp với song cổng.",
         },
-        { name: "Ô tô đậu sân", x: 588, y: 335, hint: "Từ cổng đi vào sân, hướng về chiếc ô tô đang đậu." },
+        { name: "Ô tô đậu sân", x: 588, y: 335, hint: "Từ cổng đi vào sân, hướng về chiếc ô tô đang đậu, đầu xe quay sang phải." },
         { name: "Giá để dép", x: 822, y: 274, hint: "Đi đến giá dép inox kê sát góc trên bên phải sân." },
         { name: "Camera sân", x: 625, y: 85, label: "up", hint: "Ngước lên camera lắp ngay phía trên giá dép." },
         { name: "Vòi nước", x: 365, y: 114, hint: "Quay trở lại vòi nước ở phía trái bức tường phía trên." },
@@ -780,6 +780,8 @@
         g.scale(1.34, 1.34);
         g.rotate(-0.04);
         shadow(-103, -53, 206, 106, 35);
+        // Parked nose to the right
+        g.scale(-1, 1);
         for (const xx of [-76, 65]) for (const yy of [-53, 45]) rr(xx, yy, 26, 12, 4, "#26342e");
         let paint = g.createLinearGradient(0, -55, 0, 55);
         paint.addColorStop(0, "#fdfdfa");
@@ -1359,7 +1361,7 @@
         { x: 305, y: 400, label: "left", hint: "Bước vào lối bên trái, cục wifi treo trên tường dưới, ngay cạnh trái bàn học." },
         { x: 560, y: 390, hint: "Đi sang phải, bàn học của hai con kê sát tường dưới." },
         { x: 645, y: 380, hint: "Đi tiếp sang phải, tủ thấp bằng gỗ kê ngay dưới đầu tủ quần áo." },
-        { x: 640, y: 250, label: "left", hint: "Đi lên, tủ quần áo dài dọc tường bên phải." },
+        { x: 640, y: 250, label: "left", hint: "Đi lên, tủ gỗ quần áo dài dọc tường bên phải." },
         { x: 610, y: 100, label: "up", hint: "Đi tiếp lên trên, giường kê đầu sát tường trên, ngay bên trái tủ quần áo." },
       ];
       // Above ~1.17 the walls run off the canvas
@@ -1763,7 +1765,7 @@
       }
       const study = [
         { x: 215, y: 395, label: "up", hint: "Trước khi vào phòng, cây cảnh đặt ngoài lối vào, bên tay phải." },
-        { x: 345, y: 395, label: "up", hint: "Bước vào, màn hình máy tính 32 inch đặt trên bàn làm việc sát tường dưới." },
+        { x: 345, y: 395, label: "up", hint: "Bước vào, màn hình máy tính cong 32 inch đặt trên bàn làm việc sát tường dưới." },
         { x: 530, y: 380, hint: "Lùi lại, ghế sắt bốn chân kê trước bàn làm việc." },
         { x: 650, y: 380, hint: "Đi tiếp sang phải, rèm chắn lối thông sang phòng bên ở góc dưới tường phải." },
         { x: 610, y: 120, label: "up", hint: "Đi lên, kệ sách đứng sát tường bên phải, phía trên." },
@@ -1822,15 +1824,25 @@
         ["#e7c79d", "#d4ac7a"].forEach((v, i) => desk.addColorStop(i, v));
         shadow(360, 420, 180, 68, 4);
         rr(360, 420, 180, 68, 4, desk, "#8a5a32");
-        // 32 inch monitor on the desk, drawn face-on so the screen reads
+        // Curved 32 inch monitor on the desk, edges bowed to show the curve
         rr(430, 472, 40, 7, 2, "#3a444c");
         rr(443, 462, 14, 12, 2, "#4d585f");
         const screen = g.createLinearGradient(395, 428, 505, 464);
         ["#2f6fb0", "#6fb3e8", "#2a5d96"].forEach((v, i) => screen.addColorStop(i / 2, v));
-        shadow(393, 426, 114, 40, 4);
-        rr(393, 426, 114, 40, 4, "#1f262b");
-        rr(397, 430, 106, 32, 2, screen);
-        line(405, 456, 425, 436, "#ffffff55", 3);
+        const bow = (l, t, r, b, sag, col) => {
+          g.beginPath();
+          g.moveTo(l, t);
+          g.quadraticCurveTo((l + r) / 2, t + sag, r, t);
+          g.lineTo(r, b);
+          g.quadraticCurveTo((l + r) / 2, b + sag, l, b);
+          g.closePath();
+          g.fillStyle = col;
+          g.fill();
+        };
+        shadow(393, 426, 114, 44, 4);
+        bow(393, 424, 507, 462, 10, "#1f262b");
+        bow(397, 428, 503, 458, 9, screen);
+        line(407, 452, 425, 436, "#ffffff55", 3);
         // Curtain across the opening at the bottom of the right wall, drawn down when the AC is on
         line(703, 347, 703, 493, "#8a5a32", 3);
         g.save();
@@ -1898,9 +1910,9 @@
       const bedroom3 = [
         { x: 510, y: 440, hint: "Đàn piano kê sát tường dưới, lệch về bên trái." },
         { x: 655, y: 385, hint: "Sang phải, cửa gỗ ở tường bên phải, phía dưới." },
-        { x: 630, y: 250, label: "left", hint: "Đi lên, tủ vải kê sát tường bên phải, cửa tủ quay vào phòng." },
-        { x: 520, y: 80, label: "right", hint: "Sang trái, đầu giường sát tường trên, chỗ để gối." },
-        { x: 400, y: 305, hint: "Đi xuống dọc bên phải giường đến chân giường, hướng về phía piano." },
+        { x: 630, y: 285, label: "left", hint: "Đi lên, tủ sấy đứng sát tường bên phải, ngay trên cửa." },
+        { x: 630, y: 150, label: "left", hint: "Tiếp tục lên, tủ vải kê sát tường bên phải, cửa tủ quay vào phòng." },
+        { x: 525, y: 165, hint: "Sang trái, giường kê góc trên bên trái, đầu giường sát tường trên." },
       ];
       // Square room, same frame as the second floor bedroom
       const bedroom3Zoom = 1.3 * FIT,
@@ -1944,17 +1956,24 @@
         rr(703, 355, 34, 28, 2, "#b5763f", "#7a4522");
         rr(703, 387, 34, 28, 2, "#b5763f", "#7a4522");
         ellipse(708, 385, 4, 4, "#e2b561");
+        // Clothes drying cabinet between the door and the wardrobe, fan unit on top
+        shadow(681, 245, 32, 80, 4);
+        rr(681, 245, 32, 80, 4, "#9cc6e8", "#3f74a3");
+        rr(681, 245, 32, 18, 3, "#5d96c8", "#3f74a3");
+        ellipse(697, 254, 7, 7, "#3f74a3");
+        ellipse(697, 254, 5, 5, "#cfe4f5");
+        for (const y of [275, 289, 303, 317]) line(686, y, 708, y, "#7fb0da", 1.5);
         // Fabric wardrobe against the right wall, zip doors facing the room
-        shadow(673, 80, 40, 215, 5);
-        rr(673, 80, 40, 215, 5, "#c9c2d6", "#7d7391");
-        rr(673, 80, 12, 215, 4, "#b3aac4", "#7d7391");
-        line(679, 90, 679, 285, "#5f5672", 1.5);
-        for (const y of [150, 225]) line(675, y, 711, y, "#9d93b0", 1.5);
+        shadow(673, 80, 40, 138, 5);
+        rr(673, 80, 40, 138, 5, "#c9c2d6", "#7d7391");
+        rr(673, 80, 12, 138, 4, "#b3aac4", "#7d7391");
+        line(679, 90, 679, 208, "#5f5672", 1.5);
+        for (const y of [126, 172]) line(675, y, 711, y, "#9d93b0", 1.5);
         for (const [x, y] of [
           [673, 80],
           [713, 80],
-          [673, 295],
-          [713, 295],
+          [673, 218],
+          [713, 218],
         ])
           ellipse(x, y, 4, 4, "#5f5672");
         // Bed in the top left corner, headboard against the top wall
@@ -1975,13 +1994,12 @@
         const ends = [
           [457, 445],
           [698, 385],
-          [671, 250],
-          [476, 80],
-          [400, 268],
+          [679, 285],
+          [671, 150],
+          [472, 165],
         ];
         bedroom3.forEach(({ x, y }, i) => line(x, y, ...ends[i], "#456356", 2));
-        // Down the right side of the bed to reach its foot without crossing it
-        const path = [bedroom3[0], bedroom3[1], bedroom3[2], bedroom3[3], { x: 500, y: 290 }, bedroom3[4]];
+        const path = bedroom3;
         g.save();
         g.setLineDash([8, 9]);
         g.beginPath();
@@ -1990,7 +2008,7 @@
         g.lineWidth = 3;
         g.stroke();
         g.restore();
-        for (let i of [0, 1, 2, 4]) {
+        for (let i of [0, 1, 2, 3]) {
           const a = path[i],
             b = path[i + 1];
           g.save();
@@ -2164,12 +2182,12 @@
         ["Phòng khách", ["Cửa sắt", "Tivi", "Bàn uống nước", "Bộ ghế gỗ", "Quạt trần"]],
         ["Nhà vệ sinh tầng 1", ["Đèn tuýp", "Ống thoát sàn", "Bệ rửa mặt", "Bồn cầu", "Hộp giấy"]],
         ["Nhà bếp", ["Ghế để đồ", "Tủ lạnh", "Lò vi sóng", "Bếp", "Bồn rửa bát"]],
-        ["Phòng ngủ chính", ["Cục wifi", "Bàn học của con", "Tủ thấp", "Tủ quần áo", "Giường"]],
+        ["Phòng ngủ chính", ["Cục wifi", "Bàn học của con", "Tủ thấp", "Tủ gỗ quần áo", "Giường"]],
         ["Nhà vệ sinh tầng 2", ["Giá để đồ", "Vòi hoa sen", "Vòi xịt", "Quạt treo", "Đèn sưởi"]],
         ["Phòng ngủ tầng 2", ["Cửa sổ", "Điều hòa", "Giường", "Aptomat", "Ổ cắm"]],
-        ["Phòng làm việc", ["Cây cảnh", "Màn hình", "Ghế làm việc", "Rèm chắn", "Kệ sách"]],
-        ["Phòng ngủ tầng 3", ["Piano", "Cửa vào", "Tủ vải", "Đầu giường", "Chân giường"]],
-        ["Sân phơi", ["Lối lên mái", "Khung trời", "Dây phơi", "Vòi nước", "Máy giặt"]],
+        ["Phòng làm việc", ["Cây cảnh", "Màn hình cong", "Ghế làm việc", "Rèm chắn", "Kệ sách"]],
+        ["Phòng ngủ tầng 3", ["Piano", "Cửa vào gỗ", "Tủ sấy", "Tủ vải", "Giường"]],
+        ["Sân phơi", ["Lối lên mái", "Khung sắt nhìn ra ngoài trời", "Dây phơi", "Vòi nước", "Máy giặt"]],
       ];
       const piDigits =
         "14159265358979323846264338327950288419716939937510582097494459230781640628620899862803482534211706798214808651328230664709384460955058223172535940812848111745028410270193852110555964462294895493038196442881097566593344612847564823378678316527120190914564856692346034861045432664821339360726024914127372458700660631558817488152092096282925409171536436789259036001133053054882046652138414695194151160943305727036575959195309218611738193261179310511854807446237996274956735188575272489122793818301194912";
