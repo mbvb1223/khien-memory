@@ -55,6 +55,6 @@ Thứ tự 5 hình được giữ bằng chuỗi nhân quả trong câu chuyện
 ## Kiểm tra trước khi bàn giao
 
 - Mở file offline, kiểm tra cả màn hình rộng và hẹp. Trên màn hình hẹp chỉ hiện tên của điểm đang chọn trên bản đồ.
-- Thử bấm nút khu vực 01–10, bấm số trên bản đồ, dùng Trước/Tiếp theo và phím mũi tên. Kiểm tra chuyển 15 → 16, 20 → 21, 35 → 36 (đổi tầng) và khung bản đồ đổi tỷ lệ đúng khi qua các khu có `height` khác nhau.
+- Thử bấm nút khu vực 01–10, bấm số trên bản đồ và dùng phím mũi tên. Kiểm tra chuyển 15 → 16, 20 → 21, 35 → 36 (đổi tầng) và khung bản đồ đổi tỷ lệ đúng khi qua các khu có `height` khác nhau.
 - Thử đổi tab ở điểm 16. Phải thấy “Ghế để đồ”, khoảng 151–160. Chỉ hiện đáp án sau khi bấm. Kiểm tra điểm 50 ứng với 491–500.
 - Đối chiếu hình với phác thảo và bảo đảm các phòng không được yêu cầu vẫn giữ nguyên. Nêu rõ nếu chỉ kiểm tra bằng mã, chưa chạy trên trình duyệt.

@@ -349,20 +349,6 @@
         box-shadow: 0 0 0 4px #9cbba733;
         background: #fff;
       }
-      .nav {
-        display: flex;
-        gap: 7px;
-        max-width: 350px;
-        margin: 18px auto;
-      }
-      .nav button {
-        flex: 1;
-        padding: 13px;
-      }
-      .nav button:disabled {
-        opacity: 0.4;
-        cursor: default;
-      }
       .hide {
         display: none !important;
       }
@@ -474,7 +460,7 @@
       .areas {
         display: grid;
         gap: 6px;
-        margin-top: 10px;
+        margin-top: 20px;
       }
       .areas .floorgroup {
         display: grid;
@@ -539,19 +525,13 @@
       .layout.single {
         display: block;
       }
-      .recall .mapheader {
-        border-bottom: 1px solid #e0e6db;
-      }
       .recallbody {
         text-align: center;
         padding: 24px;
-        /* same box as .mapframe so both panels are equally tall; grows if content needs more */
-        aspect-ratio: 1000/448;
         display: flex;
         flex-direction: column;
         justify-content: center;
         align-items: center;
-        border-bottom: 1px solid #e0e6db;
       }
       .recallbody h2 {
         margin: 18px 0;
@@ -587,6 +567,31 @@
         padding: 14px 16px;
         min-height: 130px;
         border-radius: 12px;
+      }
+      /* Practice: map on the left, recall panel on the right */
+      .layout.quiz {
+        grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+      }
+      .layout.quiz .recallbody {
+        height: 100%;
+        padding: 20px;
+      }
+      .layout.quiz .recallbody h2 {
+        margin: 10px 0;
+        font-size: clamp(24px, 2.6vw, 36px);
+      }
+      .layout.quiz .recallbody .digits {
+        margin: 18px 0;
+        font-size: clamp(22px, 2.4vw, 34px);
+        letter-spacing: 1px;
+      }
+      .layout.quiz #notes {
+        margin-top: 20px;
+      }
+      @media (max-width: 850px) {
+        .layout.quiz {
+          grid-template-columns: 1fr;
+        }
       }
       @media (max-width: 750px) {
         header {
@@ -636,7 +641,6 @@
           </div>
         </section>
         <section class="panel recall hide" id="practice">
-          <div class="mapheader"><span class="eyebrow roomfloor"></span><strong class="roomtitle"></strong></div>
           <div class="recallbody">
           <div class="eyebrow" id="position"></div>
           <h2 id="cue"></h2>
@@ -648,13 +652,7 @@
             ><textarea id="note" placeholder="Ghi lại hình ảnh gợi nhớ…"></textarea>
           </div>
           </div>
-          <div class="mapfooter">
-            <div class="legend"><span><kbd>←</kbd> <kbd>→</kbd> chuyển vị trí</span></div>
-          </div>
         </section>
-      </div>
-      <div class="nav" id="steps">
-        <button class="btn" id="prev">← Trước</button><button class="btn primary" id="next">Tiếp theo →</button>
       </div>
       <nav class="areas" id="area" aria-label="Chọn khu vực"></nav>
     </main>
@@ -864,43 +862,41 @@
         g.fill();
         ellipse(218, 190, 2, 3, "#b3efff");
         // Keep the route in the empty part of the yard.
-        if (mode === "learn") {
-          const anchors = [
-            [104, 261],
-            [504, 350],
-            [822, 192],
-            [765, 43],
-            [236, 141],
-          ];
-          points.forEach(({ x, y }, i) => {
-            const [u, v] = anchors[i];
-            line(x, y, u, v, "#48695d", 2);
-            ellipse(u, v, 3, 3, "#48695d");
-          });
-          const path = [points[0], { x: 465, y: 245 }, points[1], points[2], { x: 675, y: 197 }, points[3], points[4]];
+        const anchors = [
+          [104, 261],
+          [504, 350],
+          [822, 192],
+          [765, 43],
+          [236, 141],
+        ];
+        points.forEach(({ x, y }, i) => {
+          const [u, v] = anchors[i];
+          line(x, y, u, v, "#48695d", 2);
+          ellipse(u, v, 3, 3, "#48695d");
+        });
+        const path = [points[0], { x: 465, y: 245 }, points[1], points[2], { x: 675, y: 197 }, points[3], points[4]];
+        g.save();
+        g.setLineDash([8, 9]);
+        g.strokeStyle = "#48785b";
+        g.lineWidth = 3;
+        g.beginPath();
+        path.forEach((p, i) => (i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)));
+        g.stroke();
+        g.restore();
+        for (const i of [0, 2, 3, 5]) {
+          const a = path[i],
+            b = path[i + 1];
           g.save();
-          g.setLineDash([8, 9]);
-          g.strokeStyle = "#48785b";
-          g.lineWidth = 3;
+          g.translate((a.x + b.x) / 2, (a.y + b.y) / 2);
+          g.rotate(Math.atan2(b.y - a.y, b.x - a.x));
+          g.fillStyle = "#376d52";
           g.beginPath();
-          path.forEach((p, i) => (i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)));
-          g.stroke();
+          g.moveTo(9, 0);
+          g.lineTo(-7, -7);
+          g.lineTo(-7, 7);
+          g.closePath();
+          g.fill();
           g.restore();
-          for (const i of [0, 2, 3, 5]) {
-            const a = path[i],
-              b = path[i + 1];
-            g.save();
-            g.translate((a.x + b.x) / 2, (a.y + b.y) / 2);
-            g.rotate(Math.atan2(b.y - a.y, b.x - a.x));
-            g.fillStyle = "#376d52";
-            g.beginPath();
-            g.moveTo(9, 0);
-            g.lineTo(-7, -7);
-            g.lineTo(-7, 7);
-            g.closePath();
-            g.fill();
-            g.restore();
-          }
         }
       }
       const living = [
@@ -2173,7 +2169,16 @@
         b.dataset.point = i + 1;
         b.style.left = (500 + (p.x - 500) * FIT) / 10 + "%";
         b.style.top = ((ROOM_H / 2 + (p.y - 260) * FIT) / ROOM_H) * 100 + "%";
-        b.addEventListener("click", () => select(5 * Math.floor(selected / 5) + i));
+        b.addEventListener("click", () => {
+          const k = 5 * Math.floor(selected / 5) + i,
+            again = k === selected && revealed;
+          select(k);
+          // In practice mode, clicking an object shows its digits; clicking it again hides them
+          if (mode === "quiz") {
+            revealed = !again;
+            solution();
+          }
+        });
         $("mapframe").append(b);
         return b;
       });
@@ -2244,19 +2249,17 @@
         const where = "Tầng " + floors.find(([, from, to]) => r >= from && r < to)[0] + " / Khu vực " + pad(r + 1);
         document.querySelectorAll(".roomtitle").forEach((e) => (e.textContent = title));
         document.querySelectorAll(".roomfloor").forEach((e) => (e.textContent = where));
-        $("layout").classList.toggle("single", practice || !plans[r]);
-        $("yard").classList.toggle("hide", practice || !plans[r]);
+        $("layout").classList.toggle("single", !plans[r]);
+        $("layout").classList.toggle("quiz", practice && !!plans[r]);
+        $("yard").classList.toggle("hide", !plans[r]);
         $("practice").classList.toggle("hide", !practice);
-        $("prev").disabled = selected === 0;
-        $("next").disabled = selected === 49;
         if (practice) {
           $("position").textContent = "Vị trí " + pad(selected + 1) + " / 50";
           $("cue").textContent = names[j];
           $("range").textContent =
-            "Nhớ lại các chữ số thập phân thứ " + (selected * 10 + 1) + "–" + (selected * 10 + 10) + " của π.";
+            "Chữ số thập phân thứ " + (selected * 10 + 1) + "–" + (selected * 10 + 10) + " của π.";
           $("note").value = notes[selected] || "";
           solution();
-          return;
         }
         if (plans[r]) {
           const [loc, paint, zoom = 1] = plans[r],
@@ -2303,8 +2306,6 @@
           localStorage.setItem("pi-house-yard-notes", JSON.stringify(notes));
         } catch {}
       };
-      $("prev").onclick = () => select(selected - 1);
-      $("next").onclick = () => select(selected + 1);
       document.addEventListener("keydown", (e) => {
         if (e.altKey || e.metaKey || e.ctrlKey || ["TEXTAREA", "INPUT"].includes(e.target.tagName)) return;
         if (e.key === "ArrowRight") select(selected + 1);
