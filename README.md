@@ -31,13 +31,9 @@ Giữ nguyên thứ tự ngay cả khi các phòng có đồ vật trùng tên. 
 | 3 | 09 · Phòng ngủ tầng 3 | 41–45 | Piano → Cửa vào → Tủ vải → Đầu giường → Chân giường |
 | 3 | 10 · Sân phơi | 46–50 | Lối lên mái → Khung trời → Dây phơi → Vòi nước → Máy giặt |
 
-## Điểm con (đã chốt, chưa làm)
+## Thứ tự trong điểm
 
-Mỗi điểm chứa 5 hình nên dễ nhớ sai thứ tự trong cảnh (14-15 thành 15-14). Cách làm đã chốt: mỗi đồ vật có **5 điểm con cố định**, mỗi điểm con giữ đúng 1 hình, thứ tự do vị trí quyết định. Tổng cộng 250 vị trí. Phải chốt điểm con trước khi nạp π, vì đổi về sau sẽ khó.
-
-- Vật lớn: chia theo bộ phận, đi theo một chiều cố định. Ví dụ ô tô: đầu xe → kính lái → nóc → cốp → bánh. Kệ sách: 5 tầng từ trên xuống. Piano: nắp → phím trái → phím phải → bàn đạp → ghế đàn. Máy giặt: nóc → bảng điều khiển → cửa tròn → ống xả → chân.
-- Vật nhỏ (camera, wifi, aptomat, ổ cắm, vòi…): dùng khung khoảng 1 m quanh vật theo thứ tự trên → trái → giữa (chính vật) → phải → dưới.
-- Việc còn lại: chốt 5 điểm con cho từng điểm 01–50, ghi vào bảng tuyến đường hoặc một bảng riêng. Nếu cần, thể hiện trong tab luyện bằng cách mở đáp án từng cặp số tương ứng từng điểm con.
+Thứ tự 5 hình được giữ bằng chuỗi nhân quả trong câu chuyện: hình trước gây ra hình sau. Tạm bỏ điểm con.
 
 ## Quy ước vẽ
 
