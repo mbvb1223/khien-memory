@@ -2285,16 +2285,7 @@
         b.dataset.point = i + 1;
         b.style.left = (500 + (p.x - 500) * FIT) / 10 + "%";
         b.style.top = ((ROOM_H / 2 + (p.y - 260) * FIT) / ROOM_H) * 100 + "%";
-        b.addEventListener("click", () => {
-          const k = 5 * Math.floor(selected / 5) + i,
-            again = k === selected && revealed;
-          select(k);
-          // In practice mode, clicking an object shows its digits; clicking it again hides them
-          if (mode === "quiz") {
-            revealed = !again;
-            solution();
-          }
-        });
+        b.addEventListener("click", () => select(5 * Math.floor(selected / 5) + i));
         $("mapframe").append(b);
         return b;
       });
