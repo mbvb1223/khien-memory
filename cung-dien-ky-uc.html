@@ -118,6 +118,24 @@
           box-shadow 0.2s,
           color 0.2s;
       }
+      .authbtn {
+        border: 1px solid #f8f7ee55;
+        background: none;
+        border-radius: 10px;
+        padding: 9px 14px;
+        font-size: 13px;
+        font-weight: 700;
+        max-width: 220px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .authbtn:hover {
+        background: #ffffff1a;
+      }
+      .tabs {
+        margin-left: auto;
+      }
       .tabs button:not(.active):hover {
         background: #ffffff80;
       }
@@ -601,6 +619,9 @@
           gap: 14px;
           padding: 14px;
         }
+        .tabs {
+          margin-left: 0;
+        }
         .tabs button {
           padding: 10px 8px;
           font-size: 12px;
@@ -630,6 +651,7 @@
         <button id="learn" class="active" aria-pressed="true">Hành trình</button
         ><button id="quiz" aria-pressed="false">Luyện nhớ chữ số π</button>
       </nav>
+      <button id="auth" class="authbtn" hidden>Đăng nhập</button>
     </header>
     <main>
       <div class="layout" id="layout">
@@ -681,9 +703,12 @@
         selected = 0,
         mode = "learn",
         revealed = false,
-        notes = {};
+        notes = {},
+        // slots edited locally but not yet acknowledged by Firestore; they beat the cloud copy on merge
+        pending = new Set();
       try {
         notes = JSON.parse(localStorage.getItem("pi-house-yard-notes") || "{}");
+        pending = new Set(JSON.parse(localStorage.getItem("pi-house-notes-pending") || "[]"));
       } catch {}
       function rr(x, y, w, h, r, col, stroke) {
         g.beginPath();
@@ -2304,10 +2329,16 @@
       };
       $("note").oninput = () => {
         notes[selected] = $("note").value;
+        pending.add(String(selected));
+        saveNotes();
+        window.syncNotes?.();
+      };
+      function saveNotes() {
         try {
           localStorage.setItem("pi-house-yard-notes", JSON.stringify(notes));
+          localStorage.setItem("pi-house-notes-pending", JSON.stringify([...pending]));
         } catch {}
-      };
+      }
       document.addEventListener("keydown", (e) => {
         if (e.altKey || e.metaKey || e.ctrlKey || ["TEXTAREA", "INPUT"].includes(e.target.tagName)) return;
         if (e.key === "ArrowRight") select(selected + 1);
@@ -2321,6 +2352,110 @@
       } catch {}
       selected = saved;
       setMode(savedMode);
+    </script>
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js";
+      import {
+        getAuth,
+        GoogleAuthProvider,
+        onAuthStateChanged,
+        signInWithPopup,
+        signOut,
+      } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
+      import {
+        doc,
+        getDoc,
+        getFirestore,
+        serverTimestamp,
+        setDoc,
+      } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
+
+      // Shared with the flashcards app (prod) so the same Google account works on both sites
+      const app = initializeApp({
+        apiKey: "AIzaSyA2GpFBQlDgbE6iOHHcVdqp_j_qeR2-pfg",
+        authDomain: "flashcards.khien.io.vn",
+        projectId: "flashcards-6f2ca",
+        storageBucket: "flashcards-6f2ca.firebasestorage.app",
+        messagingSenderId: "1031702403413",
+        appId: "1:1031702403413:web:0d68d29293d4bb7a5a37dc",
+      });
+      const auth = getAuth(app),
+        db = getFirestore(app, "flashcards"),
+        btn = document.getElementById("auth");
+      let ref = null,
+        timer = 0;
+
+      async function flush() {
+        clearTimeout(timer);
+        timer = 0;
+        if (!ref) return;
+        const sent = { ...notes };
+        try {
+          // offline, this resolves only once the queued write reaches the server
+          await setDoc(ref, { notes: sent, updatedAt: serverTimestamp() });
+          for (const k of pending) if (notes[k] === sent[k]) pending.delete(k);
+          saveNotes();
+        } catch (e) {
+          console.error("Sync notes failed", e);
+        }
+      }
+      window.syncNotes = () => {
+        if (!ref) return;
+        clearTimeout(timer);
+        timer = setTimeout(flush, 1000);
+      };
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden" && timer) flush();
+      });
+
+      btn.onclick = async () => {
+        if (!auth.currentUser) {
+          try {
+            await signInWithPopup(auth, new GoogleAuthProvider());
+          } catch (e) {
+            if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") {
+              console.error(e);
+              alert("Đăng nhập thất bại: " + e.code);
+            }
+          }
+        } else if (confirm("Đăng xuất " + auth.currentUser.email + "?")) {
+          if (timer) await flush();
+          await signOut(auth);
+        }
+      };
+
+      async function load(user) {
+        const r = doc(db, "users", user.uid, "memory", "palace");
+        try {
+          const cloud = (await getDoc(r)).data()?.notes ?? {},
+            mine = Object.fromEntries([...pending].map((k) => [k, notes[k] ?? ""]));
+          // Cloud wins over stale local copies, unsynced local edits win over the cloud
+          const merged = { ...notes, ...cloud, ...mine },
+            dirty = Object.keys(merged).some((k) => merged[k] !== cloud[k]);
+          if (auth.currentUser !== user) return;
+          notes = merged;
+          ref = r;
+          btn.title = "Đã đồng bộ – bấm để đăng xuất";
+          saveNotes();
+          const box = document.getElementById("note");
+          if (document.activeElement !== box) box.value = notes[selected] || "";
+          if (dirty) flush();
+        } catch (e) {
+          console.error("Load notes failed", e);
+          btn.title = "Không tải được dữ liệu từ cloud";
+        }
+      }
+      onAuthStateChanged(auth, (user) => {
+        btn.hidden = false;
+        btn.textContent = user ? user.displayName || user.email : "Đăng nhập";
+        btn.title = user ? "Đang tải dữ liệu…" : "Đăng nhập để lưu cảnh tượng lên cloud";
+        ref = null;
+        if (user) load(user);
+      });
+      // a page opened offline couldn't read the cloud copy, so sync stays off until this retry
+      addEventListener("online", () => {
+        if (auth.currentUser && !ref) load(auth.currentUser);
+      });
     </script>
   </body>
 </html>
