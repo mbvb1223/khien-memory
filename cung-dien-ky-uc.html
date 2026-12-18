@@ -653,8 +653,12 @@
         margin: 36px 0;
       }
       .recall .btn {
-        padding: 14px 34px;
-        font-size: 15px;
+        padding: 10px 24px;
+        font-size: 14px;
+      }
+      .recall .btn:not(.primary) {
+        color: #255640;
+        border-color: #33704f;
       }
       #notes {
         text-align: left;
@@ -2354,6 +2358,7 @@
               .join(" ")
           : "•• •• •• •• ••";
         $("reveal").textContent = revealed ? "Ẩn đáp án" : "Xem đáp án";
+        $("reveal").classList.toggle("primary", !revealed);
       }
       function select(i) {
         // A stray non-integer from localStorage would leave j fractional and loc[j] undefined
