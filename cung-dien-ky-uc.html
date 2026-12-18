@@ -387,38 +387,6 @@
         vertical-align: middle;
         margin-right: 5px;
       }
-      .btn {
-        border: 1px solid #dce3da;
-        background: #fff;
-        border-radius: 9px;
-        padding: 9px 12px;
-        font-weight: 700;
-        font-size: 13px;
-        box-shadow: 0 1px 2px #1e3a2f12;
-        transition:
-          background-color 0.2s,
-          box-shadow 0.2s,
-          transform 0.15s;
-      }
-      .btn:hover:not(:disabled) {
-        background: #eef4ec;
-        transform: translateY(-1px);
-        box-shadow: 0 6px 14px -4px #1e3a2f33;
-      }
-      .btn:active:not(:disabled) {
-        transform: translateY(0);
-        box-shadow: 0 1px 2px #1e3a2f12;
-      }
-      .btn.primary {
-        background: linear-gradient(160deg, #33704f, #255640);
-        color: white;
-        border-color: #255640;
-        box-shadow: 0 4px 12px -2px #25564066;
-      }
-      .btn.primary:hover:not(:disabled) {
-        background: linear-gradient(160deg, #3a7b58, #2a5f47);
-        box-shadow: 0 8px 18px -4px #25564080;
-      }
       .digits {
         font-family: ui-monospace, monospace;
         font-size: clamp(20px, 5vw, 36px);
@@ -458,7 +426,6 @@
         display: none !important;
       }
       @media (prefers-reduced-motion: reduce) {
-        .btn,
         .areas button {
           transition: none;
           transform: none !important;
@@ -652,14 +619,8 @@
         font-size: clamp(26px, 6vw, 60px);
         letter-spacing: 3px;
         margin: 36px 0;
-      }
-      .recall .btn {
-        padding: 10px 24px;
-        font-size: 14px;
-      }
-      .recall .btn:not(.primary) {
-        color: #255640;
-        border-color: #33704f;
+        cursor: pointer;
+        user-select: none;
       }
       #notes {
         text-align: left;
@@ -800,8 +761,7 @@
           <div class="eyebrow" id="position"></div>
           <h2 id="cue"></h2>
           <p class="sub" id="range"></p>
-          <div class="digits" aria-live="polite" id="digits"></div>
-          <button class="btn primary" id="reveal">Xem đáp án</button>
+          <div class="digits" aria-live="polite" id="digits" title="Di chuột vào (hoặc chạm) để xem đáp án"></div>
           <div id="notes">
             <label class="note" for="note">Cảnh tượng của tôi</label
             ><textarea id="note" placeholder="Ghi lại hình ảnh gợi nhớ…"></textarea>
@@ -2384,8 +2344,6 @@
               .match(/../g)
               .join(" ")
           : "•• •• •• •• ••";
-        $("reveal").textContent = revealed ? "Ẩn đáp án" : "Xem đáp án";
-        $("reveal").classList.toggle("primary", !revealed);
       }
       function select(i) {
         // A stray non-integer from localStorage would leave j fractional and loc[j] undefined
@@ -2458,7 +2416,19 @@
       }
       $("learn").onclick = () => setMode("learn");
       $("quiz").onclick = () => setMode("quiz");
-      $("reveal").onclick = () => {
+      // Mouse: show while hovering. Touch has no hover, so a tap toggles instead
+      $("digits").onpointerenter = (e) => {
+        if (e.pointerType !== "mouse") return;
+        revealed = true;
+        solution();
+      };
+      $("digits").onpointerleave = (e) => {
+        if (e.pointerType !== "mouse") return;
+        revealed = false;
+        solution();
+      };
+      $("digits").onpointerup = (e) => {
+        if (e.pointerType === "mouse") return;
         revealed = !revealed;
         solution();
       };
