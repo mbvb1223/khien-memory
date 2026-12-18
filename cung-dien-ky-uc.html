@@ -715,12 +715,15 @@
           gap: 4px;
         }
       }
+      /* Keep 4 columns on phones; long room names wrap instead */
       @media (max-width: 480px) {
         .areas .floorbtns {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 4px;
         }
-        .areas .floorbtns > button:first-child:nth-last-child(3) {
-          grid-column-start: auto;
+        .areas button {
+          padding: 6px;
+          font-size: 11px;
+          overflow-wrap: anywhere;
         }
       }
     </style>
