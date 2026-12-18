@@ -905,7 +905,7 @@
         { x: 461, y: 370, hint: "Đi vào, nhìn tivi đặt sát bức tường phía dưới sơ đồ." },
         { x: 888, y: 300, hint: "Bàn uống nước màu đen đặt dọc sát tường bên phải; phía dưới là lối ra cầu thang." },
         { x: 700, y: 195, hint: "Bộ ghế gỗ nâu gồm một ghế dài và một ghế ngắn, kê sát tường trên, từ mép trái kéo đến gần bàn uống nước." },
-        { x: 517, y: 265, hint: "Từ bộ ghế, ngước lên quạt trần treo ngay chính giữa phòng." },
+        { x: 430, y: 200, label: "left", hint: "Từ bộ ghế, ngước lên quạt trần treo ngay chính giữa phòng." },
       ];
       function drawLiving() {
         g.setTransform(c.width / 1000, 0, 0, c.height / ROOM_H, 0, 0);
@@ -1058,7 +1058,7 @@
           [461, 400],
           [888, 249],
           [700, 163],
-          [517, 265],
+          [504, 255],
         ];
         living.forEach(({ x, y }, i) => line(x, y, ...links[i], "#456356", 2));
         const path = living;
@@ -1087,7 +1087,7 @@
         }
       }
       const bath = [
-        { x: 850, y: 300, hint: "Bước vào lối hở bên phải, ngước nhìn đèn tuýp dài khoảng 50 cm trên tường bên phải." },
+        { x: 850, y: 370, hint: "Bước vào lối hở bên phải, ngước nhìn đèn tuýp dài khoảng 50 cm trên tường bên phải." },
         { x: 845, y: 190, hint: "Đi lên góc trên bên phải, ống thoát sàn nằm sát góc tường." },
         { x: 700, y: 275, hint: "Từ ống thoát sàn, sang trái là bệ rửa mặt." },
         { x: 490, y: 271, label: "up", hint: "Nhìn sang trái, bồn cầu giữa phòng quay về phía bệ rửa mặt." },
@@ -1356,7 +1356,7 @@
       }
       const bedroom = [
         { x: 305, y: 400, label: "left", hint: "Bước vào lối bên trái, cục wifi treo trên tường dưới, ngay cạnh trái bàn học." },
-        { x: 560, y: 390, hint: "Đi sang phải, bàn học của hai con kê sát tường dưới." },
+        { x: 470, y: 300, hint: "Đi sang phải, bàn học của hai con kê sát tường dưới." },
         { x: 645, y: 380, hint: "Đi tiếp sang phải, tủ thấp bằng gỗ kê ngay dưới đầu tủ quần áo." },
         { x: 640, y: 250, label: "left", hint: "Đi lên, tủ gỗ quần áo dài dọc tường bên phải." },
         { x: 610, y: 100, label: "up", hint: "Đi tiếp lên trên, giường kê đầu sát tường trên, ngay bên trái tủ quần áo." },
@@ -1763,7 +1763,7 @@
       const study = [
         { x: 215, y: 395, label: "up", hint: "Trước khi vào phòng, cây cảnh đặt ngoài lối vào, bên tay phải." },
         { x: 345, y: 395, label: "up", hint: "Bước vào, màn hình máy tính cong 32 inch đặt trên bàn làm việc sát tường dưới." },
-        { x: 530, y: 380, hint: "Lùi lại, ghế sắt bốn chân kê trước bàn làm việc." },
+        { x: 500, y: 270, label: "up", hint: "Lùi lại, ghế sắt bốn chân kê trước bàn làm việc." },
         { x: 650, y: 380, hint: "Đi tiếp sang phải, rèm chắn lối thông sang phòng bên ở góc dưới tường phải." },
         { x: 610, y: 120, label: "up", hint: "Đi lên, kệ sách đứng sát tường bên phải, phía trên." },
       ];
@@ -1873,13 +1873,12 @@
         const ends = [
           [240, 428],
           [395, 436],
-          [474, 396],
+          [451, 372],
           [695, 380],
           [660, 120],
         ];
         study.forEach(({ x, y }, i) => line(x, y, ...ends[i], "#456356", 2));
-        // In through the entrance, then above the chair on the way to the chair pin
-        const path = [study[0], study[1], { x: 470, y: 345 }, ...study.slice(2)];
+        const path = study;
         g.save();
         g.setLineDash([8, 9]);
         g.beginPath();
@@ -1888,7 +1887,7 @@
         g.lineWidth = 3;
         g.stroke();
         g.restore();
-        for (let i of [0, 1, 3, 4]) {
+        for (let i of [0, 1, 2, 3]) {
           const a = path[i],
             b = path[i + 1];
           g.save();
@@ -1909,7 +1908,7 @@
         { x: 655, y: 385, hint: "Sang phải, cửa gỗ ở tường bên phải, phía dưới." },
         { x: 630, y: 285, label: "left", hint: "Đi lên, tủ sấy đứng sát tường bên phải, ngay trên cửa." },
         { x: 630, y: 150, label: "left", hint: "Tiếp tục lên, tủ vải kê sát tường bên phải, cửa tủ quay vào phòng." },
-        { x: 525, y: 165, hint: "Sang trái, giường kê góc trên bên trái, đầu giường sát tường trên." },
+        { x: 390, y: 305, hint: "Đi xuống dọc bên phải giường, dừng ở cuối giường, hướng về phía piano." },
       ];
       // Square room, same frame as the second floor bedroom
       const bedroom3Zoom = 1.3 * FIT,
@@ -1993,10 +1992,11 @@
           [698, 385],
           [679, 285],
           [671, 150],
-          [472, 165],
+          [390, 268],
         ];
         bedroom3.forEach(({ x, y }, i) => line(x, y, ...ends[i], "#456356", 2));
-        const path = bedroom3;
+        // Down the right side of the bed to reach its foot without crossing it
+        const path = [...bedroom3.slice(0, 4), { x: 500, y: 290 }, bedroom3[4]];
         g.save();
         g.setLineDash([8, 9]);
         g.beginPath();
@@ -2024,8 +2024,8 @@
       const drying = [
         { x: 780, y: 440, hint: "Ngước lên góc dưới bên phải, lối lên mái, chỗ bắc thang trèo lên tầng thượng." },
         { x: 780, y: 375, label: "right", hint: "Hạ mắt xuống, nhìn ngang sang phải qua khung sắt mở thoáng ra bầu trời." },
-        { x: 640, y: 215, label: "left", hint: "Ngước lên, giàn phơi treo từ trần dọc theo khung sắt bên phải, lệch lên trên." },
-        { x: 630, y: 130, label: "right", hint: "Đi lên, vòi nước gắn ở tường trên, chậu đặt ngay bên dưới." },
+        { x: 640, y: 290, label: "left", hint: "Ngước lên, giàn phơi treo từ trần dọc theo khung sắt bên phải, lệch lên trên." },
+        { x: 630, y: 130, hint: "Đi lên, vòi nước gắn ở tường trên, chậu đặt ngay bên dưới." },
         { x: 362, y: 165, hint: "Sang trái, máy giặt cửa ngang kê sát tường trên, cửa tròn quay ra sân." },
       ];
       // Wide room: frame 1000 × dryingHeight; above ~1.4 the outside pins run off the sides
@@ -2121,7 +2121,7 @@
         const ends = [
           [752, 435],
           [797, 375],
-          [698, 215],
+          [698, 290],
           [614, 113],
           [362, 147],
         ];
