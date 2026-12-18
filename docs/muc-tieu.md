@@ -24,14 +24,15 @@ Ghi nhớ 500 chữ số thập phân của π bằng phương pháp Cung điệ
 
 - **Nhịp 1 (3 hình đầu):** tạo hành động hoặc biến cố.
 - **Nhịp 2 (2 hình cuối):** thể hiện kết quả hoặc hậu quả của biến cố.
-- Dùng dấu `→` để đánh dấu điểm chuyển nhịp.
+- Nhịp 2 xuống dòng, bắt đầu bằng dấu `→`.
 - Hai nhịp có quan hệ nhân quả, giữ nguyên thứ tự hình ảnh.
 - Câu chuyện gắn chặt với vật mốc.
 - Đây là quy ước luyện nhớ cá nhân, có thể điều chỉnh nếu cần.
 
 **Ví dụ** (điểm 26 · Giá để đồ · 45 64 85 66 92):
 
-> Giá để đồ bay trong vũ trụ, hạt đậu nành nổ ra hai đứa sinh đôi thi nhau ném than → Song sắt vỡ tung, chó lao ra sủa inh ỏi.
+> Giá để đồ bay trong vũ trụ, bao đậu nành trên giá nổ bung, hai đứa sinh đôi chui ra ném than hồng vào nhau\
+> → Song sắt của giá vỡ tung, chó lao ra sủa inh ỏi.
 
 ## Sử dụng AI
 
