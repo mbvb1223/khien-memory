@@ -391,7 +391,6 @@ del.setAttribute("aria-label", "Xóa");
 del.onclick = backspace;
 $("keys").append(del);
 $("lives").append(...range(1, LIVES).map(() => Object.assign(document.createElement("i"), { className: "life", textContent: "♥" })));
-$("restart").onclick = () => { $("restart").blur(); start(); };
 $("again").onclick = start;
 $("next").onclick = () => state === "review" && advance();
 $("pause").onclick = () => setPaused(state === "play");
