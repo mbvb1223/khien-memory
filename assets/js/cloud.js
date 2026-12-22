@@ -1,5 +1,3 @@
-// Syncs game progress to Firestore for the signed-in user; localStorage stays the offline cache.
-// Loaded as a module, so under file:// it just fails and the games keep working locally.
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
 import { doc, getDoc, getFirestore, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
@@ -18,13 +16,10 @@ const better = (a, b, isBetter) => !a ? b : !b ? a : isBetter(b, a) ? b : a;
 const mergeEach = (a = {}, b = {}, pick) =>
     Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map(k => [k, pick(a[k], b[k])]));
 
-// Only progress is synced; settings and mute stay per device.
-// Merges must be idempotent: local and cloud are merged on every sign-in.
 const MERGE = {
     "lat-the-best": (a, b) => mergeEach(a, b, (x, y) =>
         better(x, y, (p, q) => p.moves < q.moves || (p.moves === q.moves && p.ms < q.ms))),
     "ma-so-rain-best": (a, b) => mergeEach(a, b, (x, y) => Math.max(x || 0, y || 0)),
-    // Per-device counts can't be told apart, so take the larger tally rather than double-count.
     "ma-so-rain-stats": (a, b) => mergeEach(a, b, (x = {}, y = {}) =>
         ({ ok: Math.max(x.ok || 0, y.ok || 0), miss: Math.max(x.miss || 0, y.miss || 0) })),
     "nho-pi-diem-history": (a = [], b = []) =>
