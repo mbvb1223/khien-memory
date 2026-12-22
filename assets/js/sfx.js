@@ -18,6 +18,8 @@ const SFX = (() => {
 
     function ensure() {
         if (!ac) {
+            // iOS: play through the ringer/silent switch like a media app.
+            if (navigator.audioSession) navigator.audioSession.type = "playback";
             ac = new (window.AudioContext || window.webkitAudioContext)();
             const comp = ac.createDynamicsCompressor();
             comp.threshold.value = -14;
@@ -35,7 +37,8 @@ const SFX = (() => {
             const data = noise.getChannelData(0);
             for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
         }
-        if (ac.state === "suspended") ac.resume();
+        // iOS leaves the context "interrupted" after a call or app switch, not just "suspended".
+        if (ac.state !== "running") ac.resume();
     }
 
     // Route a node to the dry bus (with stereo pan) and a reverb send.
@@ -146,18 +149,28 @@ const SFX = (() => {
         },
     };
 
+    // Audio may only start inside a trusted gesture; touch pointerdown doesn't count, touchend/click do.
+    // The empty touchstart listener also makes :active styles work on iOS.
+    let gestureAt = -1e9;
+    const unlock = () => {
+        gestureAt = performance.now();
+        if (!muted) try { ensure(); } catch {}
+    };
+    for (const ev of ["pointerup", "touchend", "click", "keydown"]) addEventListener(ev, unlock, { passive: true });
+    addEventListener("touchstart", () => {}, { passive: true });
+
     return {
         play(name, ...args) {
             if (muted) return;
             try {
                 ensure();
-                // Sounds scheduled while suspended would all fire at once on resume.
                 if (ac.state === "running") sounds[name](...args);
+                // resume() is async: play the sound of the tap that is unlocking audio once it's ready, but
+                // don't queue sounds from long before a gesture, or they'd all fire at once on resume.
+                else if (performance.now() - gestureAt < 1000) ac.resume().then(() => sounds[name](...args)).catch(() => {});
             } catch {}
         },
-        unlock() {
-            if (!muted) try { ensure(); } catch {}
-        },
+        unlock,
         get muted() { return muted; },
         toggle() {
             muted = !muted;

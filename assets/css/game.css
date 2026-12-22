@@ -17,7 +17,6 @@ header {
     border: 1px solid #ffffff40; border-radius: 15px;
     font: 31px Georgia, serif; color: #f2c88a; text-decoration: none;
 }
-.logo:hover { background: #ffffff1a; }
 .title { font-size: 19px; font-weight: 700; letter-spacing: -0.3px; }
 
 .btn {
@@ -27,7 +26,6 @@ header {
     box-shadow: 0 8px 20px -6px var(--glow, rgba(244,63,94,.5));
     transition: transform .15s, box-shadow .15s;
 }
-.btn:hover { transform: translateY(-2px); }
 .btn:active { transform: scale(.97); }
 .btn.ghost { background: white; color: #334155; border: 1px solid #e2e8f0; box-shadow: none; }
 
@@ -66,6 +64,10 @@ header {
 .orange { --c: #f97316; --bg: #ffedd5; --glow: rgba(249,115,22,.4); }
 
 @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+@media (hover: hover) {
+    .logo:hover { background: #ffffff1a; }
+    .btn:hover { transform: translateY(-2px); }
+}
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
 }
