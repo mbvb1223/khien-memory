@@ -65,6 +65,8 @@ const SFX = (() => {
         level: () => [523, 659, 784, 1047].forEach((f, i) => tone({ type: "triangle", from: f, dur: .28, vol: .16, delay: i * .08 })),
         flip: () => burst({ dur: .09, vol: .18, freq: 4000 }),
         match: step => [0, 4, 7].forEach((n, i) => tone({ type: "triangle", from: 523 * 2 ** ((n + Math.min(step, 8) * 2) / 12), dur: .22, vol: .13, delay: i * .06 })),
+        ok: () => tone({ type: "sine", from: 880, to: 1320, dur: .09, vol: .12 }),
+        beep: high => tone({ type: "square", from: high ? 1320 : 660, dur: high ? .3 : .12, vol: .07 }),
         key: () => tone({ type: "square", from: 900, to: 700, dur: .03, vol: .03 }),
         over: () => [392, 311, 262, 196].forEach((f, i) => tone({ type: "triangle", from: f, to: f * .97, dur: .35, vol: .14, delay: i * .16 })),
     };

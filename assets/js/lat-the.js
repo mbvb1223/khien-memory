@@ -3,11 +3,9 @@ const BEST_KEY = "lat-the-best";
 const SETTINGS_KEY = "lat-the-settings";
 const MISMATCH_MS = 850;
 const CARD_RATIO = .78;
-const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const $ = id => document.getElementById(id);
 const pad2 = n => String(n).padStart(2, "0");
-const rand = (a, b) => a + Math.random() * (b - a);
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const shuffle = list => {
     for (let i = list.length - 1; i > 0; i--) {
@@ -124,12 +122,13 @@ function match(a, b) {
     streak++;
     for (const c of [a, b]) {
         c.el.classList.add("matched");
-        burst(c.el);
+        const p = fx.at(c.el);
+        fx.burst(p.x, p.y, p.w);
     }
     SFX.play("match", streak - 1);
     if (streak >= 2) {
-        const r = b.el.getBoundingClientRect(), s = $("stage").getBoundingClientRect();
-        floaters.push({ text: `COMBO ×${streak}`, x: r.left - s.left + r.width / 2, y: r.top - s.top, life: 1.3, life0: 1.3 });
+        const p = fx.at(b.el);
+        fx.floater(`COMBO ×${streak}`, p.x, p.y - p.h / 2);
         bump($("combo"));
     }
     if (matched === pairs) setTimeout(win, 650);
@@ -163,7 +162,7 @@ function win() {
     $("w-record").hidden = !isRecord;
     $("win").hidden = false;
     SFX.play("level");
-    confetti();
+    fx.confetti();
     hud();
 }
 
@@ -196,135 +195,19 @@ function restartAnimation(el, cls) {
 }
 const bump = (el, cls = "up") => restartAnimation(el, cls);
 
-// Particle overlay for match bursts, combo text and confetti.
-const canvas = $("fx");
-const ctx = canvas.getContext("2d");
-let W = 0, H = 0, particles = [], floaters = [];
-const glowCache = {};
+const fx = createFxOverlay($("fx"));
 
 function resize() {
-    const dpr = devicePixelRatio || 1;
-    W = $("stage").clientWidth;
-    H = $("stage").clientHeight;
-    canvas.width = W * dpr;
-    canvas.height = H * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fx.resize();
     if (cards.length) layout();
-}
-
-function glow(color) {
-    if (glowCache[color]) return glowCache[color];
-    const c = document.createElement("canvas");
-    c.width = c.height = 64;
-    const g = c.getContext("2d");
-    const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-    grad.addColorStop(0, `rgba(${color},1)`);
-    grad.addColorStop(.3, `rgba(${color},.5)`);
-    grad.addColorStop(1, `rgba(${color},0)`);
-    g.fillStyle = grad;
-    g.fillRect(0, 0, 64, 64);
-    return glowCache[color] = c;
-}
-
-function burst(el) {
-    const r = el.getBoundingClientRect(), s = $("stage").getBoundingClientRect();
-    const x = r.left - s.left + r.width / 2, y = r.top - s.top + r.height / 2;
-    const colors = ["103,232,249", "167,139,250", "134,239,172", "255,255,255"];
-    particles.push({ kind: "ring", x, y, r: r.width * .3, life: 1 });
-    particles.push({ kind: "glow", x, y, size: r.width, life: 1, color: "103,232,249" });
-    for (let i = 0; i < (reduced ? 6 : 22); i++) {
-        const a = rand(0, Math.PI * 2), v = rand(120, 380);
-        particles.push({ kind: "spark", x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, decay: rand(1.4, 2.4), size: rand(2, 4), color: colors[i % colors.length] });
-    }
-}
-
-function confetti() {
-    for (let i = 0; i < (reduced ? 30 : 120); i++)
-        particles.push({ kind: "confetti", x: rand(0, W), y: rand(-H * .5, 0), vx: rand(-50, 50), vy: rand(90, 220), rot: rand(0, 6), vrot: rand(-9, 9), size: rand(5, 9), life: 3, decay: rand(.45, .7), css: `hsl(${rand(0, 360) | 0} 95% 62%)` });
-}
-
-function step(dt) {
-    for (const p of particles) {
-        if (p.kind === "spark") {
-            p.vx *= .93 ** (dt * 60);
-            p.vy = p.vy * .93 ** (dt * 60) + 200 * dt;
-        }
-        if (p.kind === "confetti") {
-            p.vy += 40 * dt;
-            p.rot += p.vrot * dt;
-        }
-        if (p.vx !== undefined) {
-            p.x += p.vx * dt;
-            p.y += p.vy * dt;
-        }
-        if (p.kind === "ring") p.r += 260 * dt;
-        p.life -= (p.decay || 2.4) * dt;
-    }
-    particles = particles.filter(p => p.life > 0);
-    for (const f of floaters) {
-        f.y -= 40 * dt;
-        f.life -= dt;
-    }
-    floaters = floaters.filter(f => f.life > 0);
-}
-
-function draw() {
-    ctx.clearRect(0, 0, W, H);
-    for (const p of particles) {
-        const a = Math.min(1, p.life);
-        if (p.kind !== "confetti") continue;
-        ctx.globalAlpha = a;
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.rot);
-        ctx.fillStyle = p.css;
-        ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
-        ctx.restore();
-    }
-    ctx.globalCompositeOperation = "lighter";
-    for (const p of particles) {
-        const a = Math.min(1, p.life);
-        ctx.globalAlpha = a;
-        if (p.kind === "spark") ctx.drawImage(glow(p.color), p.x - p.size * 2, p.y - p.size * 2, p.size * 4, p.size * 4);
-        else if (p.kind === "glow") ctx.drawImage(glow(p.color), p.x - p.size, p.y - p.size, p.size * 2, p.size * 2);
-        else if (p.kind === "ring") {
-            ctx.strokeStyle = "rgb(103,232,249)";
-            ctx.lineWidth = 1 + 3 * a;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-            ctx.stroke();
-        }
-    }
-    ctx.globalCompositeOperation = "source-over";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.lineJoin = "round";
-    for (const f of floaters) {
-        const t = f.life0 - f.life;
-        const scale = t < .12 ? .5 + t / .12 * .7 : t < .24 ? 1.2 - (t - .12) / .12 * .2 : 1;
-        ctx.save();
-        ctx.translate(f.x, f.y);
-        ctx.scale(scale, scale);
-        ctx.globalAlpha = Math.min(1, f.life * 1.5);
-        ctx.font = "900 26px system-ui, sans-serif";
-        ctx.lineWidth = 5;
-        ctx.strokeStyle = "rgba(5,8,22,.85)";
-        ctx.strokeText(f.text, 0, 0);
-        ctx.shadowColor = "#fb923c";
-        ctx.shadowBlur = 14;
-        ctx.fillStyle = "#fbbf24";
-        ctx.fillText(f.text, 0, 0);
-        ctx.restore();
-    }
-    ctx.globalAlpha = 1;
 }
 
 let last = now();
 function frame(t) {
     const dt = Math.min(.05, (t - last) / 1000);
     last = t;
-    step(dt);
-    draw();
+    fx.step(dt);
+    fx.draw();
     $("time").textContent = clock(timeSpent());
     requestAnimationFrame(frame);
 }

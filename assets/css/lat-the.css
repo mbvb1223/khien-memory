@@ -1,14 +1,3 @@
-.stage {
-    background:
-        radial-gradient(800px 520px at 15% 5%, #7c3aed30, transparent 60%),
-        radial-gradient(700px 520px at 95% 90%, #0ea5e926, transparent 60%),
-        radial-gradient(1.2px 1.2px at 20% 30%, #fff9, transparent),
-        radial-gradient(1px 1px at 70% 20%, #fff8, transparent),
-        radial-gradient(1.4px 1.4px at 85% 60%, #fff7, transparent),
-        radial-gradient(1px 1px at 40% 75%, #fff6, transparent),
-        radial-gradient(1.2px 1.2px at 10% 85%, #fff7, transparent),
-        linear-gradient(180deg, #05081a, #0d0a2c 70%, #1a0f33);
-}
 canvas#fx { z-index: 2; pointer-events: none; }
 
 .board {

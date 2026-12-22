@@ -1,6 +1,6 @@
 /* Dark arcade UI shared by the game pages: header tools, HUD, overlays, banner. */
 body.play {
-    height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden;
+    height: 100vh; height: 100dvh; min-height: 0; display: flex; flex-direction: column; overflow: hidden;
     background: #050816; color: #e2e8f0; user-select: none; -webkit-user-select: none;
 }
 body.play header { background: #070b1f; padding-top: 14px; padding-bottom: 14px; box-shadow: 0 1px 0 #ffffff0d; }
@@ -93,6 +93,11 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 .result b { display: block; font: 800 26px "JetBrains Mono", ui-monospace, Consolas, monospace; color: #fff; font-variant-numeric: tabular-nums; }
 .result div:first-child b { color: #67e8f9; text-shadow: 0 0 14px #22d3ee88; }
 .result span { font-size: 11px; color: #7c8db5; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+.misses { margin-bottom: 20px; font-size: 13px; color: #94a3b8; font-weight: 600; }
+.misses:empty { display: none; }
+.misses ul { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.misses li { padding: 6px 11px; border-radius: 10px; background: #f43f5e1a; border: 1px solid #f43f5e40; color: #fecdd3; font-weight: 600; }
+.misses li b { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; color: #fb7185; }
 .actions { display: flex; gap: 10px; justify-content: center; }
 .panel .btn { --c: #06b6d4; --c2: #a855f7; --glow: rgba(34,211,238,.5); }
 .panel .btn.ghost { background: #ffffff0d; color: #e2e8f0; border: 1px solid #ffffff24; }
@@ -129,4 +134,61 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 }
 @media (prefers-reduced-motion: reduce) {
     .banner.show { opacity: 1; }
+}
+
+/* Answer buttons (choices) and keypad keys */
+.controls {
+    position: relative; padding: 12px 12px max(12px, env(safe-area-inset-bottom));
+    background: linear-gradient(180deg, #0a0f2a, #060a1d);
+}
+.controls::before { top: 0; }
+.choices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; max-width: 900px; margin: 0 auto; border-radius: 16px; }
+.choices.good { animation: good .4s; }
+.choices[hidden] { display: none; }
+.choice, .key {
+    position: relative; border: 1px solid transparent; cursor: pointer; color: #f1f5f9;
+    background: linear-gradient(180deg, #172050, #0e1435) padding-box, linear-gradient(135deg, #22d3ee55, #a855f755) border-box;
+    box-shadow: 0 8px 18px -10px #000, inset 0 1px 0 #ffffff14;
+    transition: transform .12s, box-shadow .2s, filter .2s;
+}
+.choice { min-height: 62px; padding: 8px 12px; border-radius: 15px; font: 700 17px system-ui, sans-serif; animation: deal .28s cubic-bezier(.2,.8,.2,1) both; }
+.choice:nth-child(2) { animation-delay: .03s; }
+.choice:nth-child(3) { animation-delay: .06s; }
+.choice:nth-child(4) { animation-delay: .09s; }
+.choice:hover:not(:disabled), .key:hover {
+    transform: translateY(-2px); filter: brightness(1.15);
+    box-shadow: 0 0 0 1px #22d3ee66, 0 10px 26px -8px #22d3eeaa, inset 0 1px 0 #ffffff24;
+}
+.choice:active:not(:disabled), .key:active { transform: translateY(1px) scale(.97); }
+.choice:disabled { cursor: default; }
+.choice:disabled:not(.wrong) { opacity: .35; }
+.choice kbd {
+    position: absolute; top: 6px; left: 7px; min-width: 18px; height: 18px; display: grid; place-items: center;
+    border-radius: 5px; background: #ffffff10; border: 1px solid #ffffff1f; font: 700 10px "JetBrains Mono", monospace; color: #94a3b8;
+}
+.choice.wrong {
+    color: #fecdd3; opacity: .75; animation: nope .3s;
+    background: linear-gradient(180deg, #4c0519, #2a0410) padding-box, linear-gradient(135deg, #f43f5e, #9f1239) border-box;
+}
+
+@keyframes deal { from { opacity: 0; transform: translateY(10px) scale(.96); } }
+@keyframes good { 30% { box-shadow: 0 0 0 2px #22d3ee, 0 0 30px #22d3ee; } }
+
+@media (max-width: 640px) {
+    .choices { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .choice { min-height: 54px; font-size: 16px; }
+    .choice kbd { display: none; }
+}
+
+/* Starry backdrop for DOM-based stages */
+.space {
+    background:
+        radial-gradient(800px 520px at 15% 5%, #7c3aed30, transparent 60%),
+        radial-gradient(700px 520px at 95% 90%, #0ea5e926, transparent 60%),
+        radial-gradient(1.2px 1.2px at 20% 30%, #fff9, transparent),
+        radial-gradient(1px 1px at 70% 20%, #fff8, transparent),
+        radial-gradient(1.4px 1.4px at 85% 60%, #fff7, transparent),
+        radial-gradient(1px 1px at 40% 75%, #fff6, transparent),
+        radial-gradient(1.2px 1.2px at 10% 85%, #fff7, transparent),
+        linear-gradient(180deg, #05081a, #0d0a2c 70%, #1a0f33);
 }
