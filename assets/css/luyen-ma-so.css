@@ -47,6 +47,9 @@ select.modebtn:disabled { opacity: .4; cursor: default; }
     background: linear-gradient(180deg, #131a40, #0b1030) padding-box, linear-gradient(135deg, #22d3ee33, #a855f733) border-box;
     transition: box-shadow .25s, background .25s;
 }
+.group .count.room { flex-direction: column; gap: 6px; text-align: center; color: #e9d5ff; text-shadow: 0 0 24px #a855f7; }
+.room small { font: 800 14px system-ui, sans-serif; letter-spacing: 3px; text-transform: uppercase; color: #c4b5fd; text-shadow: none; }
+.room b { font: 800 clamp(28px, 5.5vh, 42px)/1.15 system-ui, sans-serif; }
 .slot b {
     font: 800 clamp(28px, 6vh, 42px)/1 "JetBrains Mono", ui-monospace, Consolas, monospace; color: #4b5a86; letter-spacing: 2px;
 }

@@ -101,12 +101,6 @@ function showGroup() {
     typed = "";
     $("where").textContent = pointName(g);
     $("hint").textContent = `${KHU_VUC[roomOf(g)]} · chữ số ${digitRange(g)}`;
-    if (g > 0 && roomOf(g) !== roomOf(g - 1)) {
-        const p = fx.at($("group"));
-        fx.floater(`Phòng ${roomOf(g) + 1} · ${KHU_VUC[roomOf(g)]}`, p.x, p.y - p.h / 2 - 10, "#e9d5ff", "#a855f7", 22);
-        SFX.play("level");
-        renderTrack();
-    }
     $("group").replaceChildren(...groups[g].map(() => {
         const el = document.createElement("span");
         el.className = "slot";
@@ -232,10 +226,34 @@ function advance() {
     g++;
     hud();
     if (g === groups.length || lives <= 0) finish();
+    else if (roomOf(g) !== roomOf(g - 1)) enterRoom();
     else {
         showGroup();
         pauseIfAway();
     }
+}
+
+function enterRoom() {
+    state = "room";
+    elapsed = timeSpent();
+    runningSince = 0;
+    const box = document.createElement("span");
+    box.className = "count room";
+    box.innerHTML = "<small></small><b></b>";
+    box.querySelector("small").textContent = `Phòng ${roomOf(g) + 1}`;
+    box.querySelector("b").textContent = KHU_VUC[roomOf(g)];
+    $("group").replaceChildren(box);
+    $("where").textContent = pointName(g);
+    $("hint").textContent = `${KHU_VUC[roomOf(g)]} · chữ số ${digitRange(g)}`;
+    setTimer(0);
+    renderTrack();
+    SFX.play("level");
+    timer = setTimeout(() => {
+        state = "play";
+        runningSince = now();
+        showGroup();
+        pauseIfAway();
+    }, 2000);
 }
 
 function finish() {
