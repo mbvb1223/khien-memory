@@ -534,8 +534,6 @@ function drawFloaters() {
         ctx.lineWidth = 5;
         ctx.strokeStyle = "rgba(5,8,22,.8)";
         ctx.strokeText(f.text, 0, 0);
-        ctx.shadowColor = f.color;
-        ctx.shadowBlur = 14;
         ctx.fillStyle = f.color;
         ctx.fillText(f.text, 0, 0);
         ctx.restore();

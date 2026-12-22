@@ -73,11 +73,12 @@ function cardEl(card, i) {
 
 // Pick the column count that gives the biggest cards while keeping rows mostly full.
 function layout() {
-    const stage = $("stage");
+    // Measure the board, not the stage: the board is inset away from the notch / home indicator.
+    const board = $("board");
     const n = cards.length;
-    const gap = stage.clientWidth < 500 ? 8 : 12;
-    const pad = stage.clientWidth < 500 ? 10 : 20;
-    const W = stage.clientWidth - pad * 2, H = stage.clientHeight - pad * 2;
+    const gap = board.clientWidth < 500 ? 8 : 12;
+    const pad = board.clientWidth < 500 ? 10 : 20;
+    const W = board.clientWidth - pad * 2, H = board.clientHeight - pad * 2;
     let pick = null;
     for (let cols = 2; cols <= n; cols++) {
         const rows = Math.ceil(n / cols);
@@ -85,7 +86,6 @@ function layout() {
         const score = w * (n / (cols * rows)) ** .3;
         if (!pick || score > pick.score) pick = { cols, w, score };
     }
-    const board = $("board");
     board.style.setProperty("--cols", pick.cols);
     board.style.setProperty("--w", Math.max(40, pick.w) + "px");
     board.style.setProperty("--gap", gap + "px");
@@ -170,7 +170,7 @@ function win() {
     $("w-best").title = `${top.moves} lượt · ${clock(top.ms)}`;
     $("w-record").hidden = !isRecord;
     $("win").hidden = false;
-    $("again").focus();
+    $("again").focus({ preventScroll: true });
     SFX.play("level");
     fx.confetti();
     hud();
@@ -196,7 +196,7 @@ function setPaused(on) {
     $("paused").hidden = !on;
     $("pause").textContent = on ? "▶" : "⏸";
     $("pause").blur();
-    if (on) $("resume").focus();
+    if (on) $("resume").focus({ preventScroll: true });
 }
 
 function restartAnimation(el, cls) {

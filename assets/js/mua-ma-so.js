@@ -47,9 +47,13 @@ let meteors = [];
 let score, shownScore = 0, streak, lives, level, levelHits, sinceSpawn, sessionMiss, typed = "", targeted = null, overTimer, heartT = 0;
 
 function resize() {
-    const dpr = devicePixelRatio || 1;
+    // Cap at 2×: a full-screen 3× canvas redrawn every frame is too heavy for phones.
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    const oldH = H;
     W = stage.clientWidth;
     H = stage.clientHeight;
+    // Keep meteors at the same relative height when rotating, so a shorter stage doesn't land them all at once.
+    if (oldH && H) for (const m of meteors) m.y *= H / oldH;
     canvas.width = W * dpr;
     canvas.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -276,7 +280,9 @@ function frame(now) {
     last = now;
     requestAnimationFrame(frame);
     // A squashed stage (e.g. short landscape phone) would land meteors instantly and break drawImage.
-    if (W < 120 || H < 120) return;
+    const tooSmall = W < 120 || H < 120;
+    $("rotate").hidden = !tooSmall;
+    if (tooSmall || state === "paused") return;
     if (state === "play") update(dt);
     stepFx(dt);
     renderFrame(now / 1000);
@@ -336,7 +342,7 @@ function setPaused(on) {
     $("paused").hidden = !on;
     $("pause").textContent = on ? "▶" : "⏸";
     $("pause").blur();
-    if (on) $("resume").focus();
+    if (on) $("resume").focus({ preventScroll: true });
 }
 
 function switchMode() {
@@ -392,7 +398,7 @@ function gameOver() {
     // Let the last explosion play out before covering the stage.
     overTimer = setTimeout(() => {
         $("over").hidden = false;
-        $("again").focus();
+        $("again").focus({ preventScroll: true });
         countUp($("o-score"), score);
     }, 700);
 }

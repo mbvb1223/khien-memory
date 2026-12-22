@@ -1,7 +1,8 @@
 canvas#fx { z-index: 2; pointer-events: none; }
 
 .board {
-    position: absolute; inset: 0; display: grid; place-content: safe center; gap: var(--gap); overflow: auto;
+    position: absolute; inset: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    display: grid; place-content: center; place-content: safe center; gap: var(--gap); overflow: auto;
     grid-template-columns: repeat(var(--cols), var(--w)); grid-auto-rows: calc(var(--w) / .78);
 }
 
@@ -59,8 +60,9 @@ canvas#fx { z-index: 2; pointer-events: none; }
     position: absolute; top: 6px; left: 8px; font: 800 max(9px, 7cqw) system-ui, sans-serif;
     letter-spacing: 1px; text-transform: uppercase; opacity: .6;
 }
-.front.num b { font: 800 38cqw/1 "JetBrains Mono", ui-monospace, Consolas, monospace; text-shadow: 0 0 18px #22d3ee; }
-.front.img b { font: 800 clamp(11px, 15cqw, 22px)/1.2 system-ui, sans-serif; text-shadow: 0 0 14px #fb923c; overflow-wrap: anywhere; }
+/* Fixed sizes first as a fallback for browsers without container query units. */
+.front.num b { font: 800 26px/1 "JetBrains Mono", ui-monospace, Consolas, monospace; font: 800 38cqw/1 "JetBrains Mono", ui-monospace, Consolas, monospace; text-shadow: 0 0 18px #22d3ee; }
+.front.img b { font: 800 13px/1.2 system-ui, sans-serif; font: 800 clamp(11px, 15cqw, 22px)/1.2 system-ui, sans-serif; text-shadow: 0 0 14px #fb923c; overflow-wrap: anywhere; }
 .front em {
     font-style: normal; font: 700 clamp(9px, 10cqw, 14px)/1.2 system-ui, sans-serif; opacity: 0; max-height: 0;
     transition: opacity .3s .2s; color: #fef3c7;

@@ -205,7 +205,7 @@ function groupDone(ok) {
     state = "review";
     $("next").textContent = lives > 0 && g + 1 < groups.length ? "Tiếp tục ▸" : "Xem kết quả ▸";
     $("next").hidden = false;
-    $("next").focus();
+    $("next").focus({ preventScroll: true });
 }
 
 function advance() {
@@ -262,7 +262,7 @@ function finish() {
     if (isRecord || perfect) fx.confetti();
     timer = setTimeout(() => {
         $("done").hidden = false;
-        $("again").focus();
+        $("again").focus({ preventScroll: true });
     }, 600);
 }
 
@@ -309,7 +309,7 @@ function setPaused(on) {
     $("paused").hidden = !on;
     $("pause").textContent = on ? "▶" : "⏸";
     $("pause").blur();
-    if (on) $("resume").focus();
+    if (on) $("resume").focus({ preventScroll: true });
 }
 
 function restartAnimation(el, cls) {
@@ -334,7 +334,7 @@ function frame(t) {
 }
 
 $("room").append(...range(-1, KHU_VUC.length - 1).map(r => new Option(r < 0 ? "Cả nhà (50 điểm)" : `${pad2(r + 1)} · ${KHU_VUC[r]}`, r, false, r === settings.room)));
-$("limit").append(...LIMITS.map(s => new Option(`${s}s/điểm`, s, false, s === settings.limit)));
+$("limit").append(...LIMITS.map(s => new Option(`${s}s`, s, false, s === settings.limit)));
 for (const id of ["room", "limit"]) $(id).onchange = e => {
     settings[id] = +e.target.value;
     saveJSON(SETTINGS_KEY, settings);
