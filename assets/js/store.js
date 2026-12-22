@@ -4,4 +4,5 @@ function loadJSON(key, fallback) {
 
 function saveJSON(key, value) {
     try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+    window.cloudSave?.(key);
 }

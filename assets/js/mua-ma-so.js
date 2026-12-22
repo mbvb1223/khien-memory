@@ -34,6 +34,10 @@ let W = 0, H = 0;
 
 let stats = loadJSON(STATS_KEY, {});
 let best = loadJSON(BEST_KEY, {});
+addEventListener("store-sync", () => {
+    stats = loadJSON(STATS_KEY, {});
+    best = loadJSON(BEST_KEY, {});
+});
 let mode = loadJSON(MODE_KEY, "num");
 // -1 = all 00–99, otherwise the tens digit (0 → 00–09).
 let tens = Math.min(9, Math.max(-1, loadJSON(RANGE_KEY, -1) | 0));
@@ -415,7 +419,6 @@ $("mute").onclick = () => {
 };
 $("mute").textContent = SFX.muted ? "🔇" : "🔊";
 $("lives").append(...range(1, LIVES).map(() => Object.assign(document.createElement("i"), { className: "life", textContent: "♥" })));
-addEventListener("pointerdown", () => SFX.unlock());
 $("again").onclick = start;
 $("menu").onclick = switchMode;
 $("del").onclick = () => { typed = typed.slice(0, -1); renderTyped(); };
@@ -428,7 +431,6 @@ $("keys").append(...[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(d => {
 }));
 
 addEventListener("keydown", e => {
-    SFX.unlock();
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === "p" || e.key === "P" || e.key === "Escape") {
         if (state === "play" || state === "paused") setPaused(state === "play");

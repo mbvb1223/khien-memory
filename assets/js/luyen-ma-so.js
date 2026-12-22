@@ -367,9 +367,7 @@ $("mute").onclick = () => {
 };
 addEventListener("blur", () => setPaused(true));
 document.addEventListener("visibilitychange", () => document.hidden && setPaused(true));
-addEventListener("pointerdown", () => SFX.unlock());
 addEventListener("keydown", e => {
-    SFX.unlock();
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
     if (e.target.tagName === "SELECT") {
         // A select keeps focus after closing without a change; let game keys through instead of picking options.
@@ -388,6 +386,7 @@ addEventListener("keydown", e => {
     else if (e.key === "Backspace") backspace();
 });
 
+addEventListener("store-sync", () => { if (state === "done") renderHistory(); });
 fx.resize();
 new ResizeObserver(() => fx.resize()).observe($("stage"));
 start();

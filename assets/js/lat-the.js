@@ -24,6 +24,7 @@ const saved = loadJSON(SETTINGS_KEY, {});
 let tens = Number.isInteger(saved.tens) && saved.tens >= -1 && saved.tens <= 9 ? saved.tens : -1;
 let pairs = PAIR_OPTIONS.includes(saved.pairs) ? saved.pairs : 8;
 let best = loadJSON(BEST_KEY, {});
+addEventListener("store-sync", () => { best = loadJSON(BEST_KEY, {}); });
 
 let cards = [], opened = [], state = "play";
 let moves, matched, streak, elapsed, runningSince, mismatchTimer, winTimer, pendingWrong;
@@ -242,9 +243,7 @@ $("mute").onclick = () => {
 };
 addEventListener("blur", () => setPaused(true));
 document.addEventListener("visibilitychange", () => document.hidden && setPaused(true));
-addEventListener("pointerdown", () => SFX.unlock());
 addEventListener("keydown", e => {
-    SFX.unlock();
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
     if (e.key === "p" || e.key === "P" || e.key === "Escape") setPaused(state === "play");
     else if ((e.key === "n" || e.key === "N") && e.target.tagName !== "SELECT") deal();
