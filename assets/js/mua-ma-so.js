@@ -279,10 +279,8 @@ function frame(now) {
     const dt = Math.min(.05, (now - last) / 1000);
     last = now;
     requestAnimationFrame(frame);
-    // A squashed stage (e.g. short landscape phone) would land meteors instantly and break drawImage.
-    const tooSmall = W < 120 || H < 120;
-    $("rotate").hidden = !tooSmall;
-    if (tooSmall || state === "paused") return;
+    // A squashed stage (tiny window) would land meteors instantly and break drawImage.
+    if (W < 120 || H < 120 || state === "paused") return;
     if (state === "play") update(dt);
     stepFx(dt);
     renderFrame(now / 1000);

@@ -341,7 +341,7 @@ function setPaused(on) {
 }
 
 // blur/visibilitychange only pause during "play"; leaving during the countdown or reveal must not let the next point time out.
-const pauseIfAway = () => (document.hidden || !document.hasFocus() || landscape.matches) && setPaused(true);
+const pauseIfAway = () => (document.hidden || !document.hasFocus()) && setPaused(true);
 
 function restartAnimation(el, cls) {
     el.classList.remove(cls);
@@ -402,9 +402,6 @@ $("mute").onclick = () => {
 };
 addEventListener("blur", () => setPaused(true));
 document.addEventListener("visibilitychange", () => document.hidden && setPaused(true));
-// Must match the #rotate media query in luyen-ma-so.css.
-const landscape = matchMedia("(orientation: landscape) and (max-height: 500px)");
-landscape.addEventListener("change", e => e.matches && setPaused(true));
 addEventListener("keydown", e => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
     if (e.target.tagName === "SELECT") {

@@ -5,11 +5,10 @@ body.play {
     /* Applies to the whole page, so quick taps in gaps between buttons don't double-tap zoom. */
     touch-action: manipulation;
 }
-/* viewport-fit=cover: keep content clear of the notch in landscape. */
 body.play header {
     background: #070b1f; padding-top: 14px; padding-bottom: 14px; box-shadow: 0 1px 0 #ffffff0d;
-    padding-left: max(24px, calc((100vw - 1240px) / 2), env(safe-area-inset-left));
-    padding-right: max(24px, calc((100vw - 1240px) / 2), env(safe-area-inset-right));
+    padding-left: max(24px, calc((100vw - 1240px) / 2));
+    padding-right: max(24px, calc((100vw - 1240px) / 2));
 }
 .tools { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .to-games {
@@ -25,8 +24,6 @@ button, select { touch-action: manipulation; -webkit-tap-highlight-color: transp
 .hud {
     position: relative; z-index: 2; display: flex; align-items: center; gap: 14px;
     padding: 10px max(16px, calc((100vw - 1240px) / 2));
-    padding-left: max(16px, calc((100vw - 1240px) / 2), env(safe-area-inset-left));
-    padding-right: max(16px, calc((100vw - 1240px) / 2), env(safe-area-inset-right));
     background: linear-gradient(180deg, #0c1233, #080c24);
     box-shadow: 0 12px 30px -12px #000;
 }
@@ -137,7 +134,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
     .modebtn { padding: 0 8px; font-size: 12px; }
 }
 @media (max-width: 480px) {
-    body.play header { padding: 10px max(14px, env(safe-area-inset-right)) 10px max(14px, env(safe-area-inset-left)); }
+    body.play header { padding: 10px 14px; }
     .logo { width: 40px; height: 40px; font-size: 26px; }
     body.play header { gap: 8px; }
     body.play .title, .to-games span { display: none; }
@@ -155,7 +152,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 
 /* Answer buttons (choices) and keypad keys */
 .controls {
-    position: relative; padding: 12px max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    position: relative; padding: 12px 12px max(12px, env(safe-area-inset-bottom));
     background: linear-gradient(180deg, #0a0f2a, #060a1d);
 }
 .controls::before { top: 0; }
@@ -238,26 +235,4 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 }
 @media (pointer: coarse) {
     .choice kbd { display: none; }
-}
-
-/* Short landscape phones: shrink the chrome so the stage keeps room to play. */
-@media (orientation: landscape) and (max-height: 500px) {
-    body.play header { padding-top: 5px; padding-bottom: 5px; }
-    .logo { width: 34px; height: 34px; font-size: 22px; }
-    .hud { padding-top: 4px; padding-bottom: 4px; }
-    .hud small { display: none; }
-    .bar { margin-top: 0; }
-    .score b { font-size: 17px; }
-    .life { font-size: 16px; }
-    .controls { padding-top: 6px; padding-bottom: max(6px, env(safe-area-inset-bottom)); }
-    .choice { min-height: 44px; }
-    .key, .key.del, .typed span { height: 42px; }
-    .overlay { padding: 8px; }
-    .panel { padding: 14px 18px; }
-    .panel .big { font-size: 30px; }
-    .panel h1 { font-size: 24px; margin: 0 0 4px; }
-    .result { margin: 6px 0 10px; }
-    .result div { padding: 6px 4px; }
-    .result b { font-size: 20px; }
-    .misses { margin-bottom: 10px; }
 }

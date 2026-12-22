@@ -1,6 +1,6 @@
 .stage {
     display: flex; flex-direction: column; align-items: center; gap: 12px;
-    padding: 14px max(14px, env(safe-area-inset-right)) 10px max(14px, env(safe-area-inset-left));
+    padding: 14px 14px 10px;
 }
 canvas#fx { z-index: 2; pointer-events: none; }
 select.modebtn:disabled { opacity: .4; cursor: default; }
@@ -129,10 +129,4 @@ select.modebtn:disabled { opacity: .4; cursor: default; }
     #keys .key { height: clamp(56px, 9vh, 76px); font-size: 30px; border-radius: 16px; }
     #keys .key:nth-child(10) { grid-column: 1 / span 2; }
     #keys .del { grid-column: 3; grid-row: auto; font-size: 26px; }
-}
-
-/* Landscape phones: no layout for it, just ask to rotate back. */
-#rotate { position: fixed; z-index: 10; }
-@media (orientation: landscape) and (max-height: 500px) {
-    #rotate[hidden] { display: flex; }
 }

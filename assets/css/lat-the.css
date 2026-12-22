@@ -1,7 +1,7 @@
 canvas#fx { z-index: 2; pointer-events: none; }
 
 .board {
-    position: absolute; inset: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    position: absolute; inset: 0 0 env(safe-area-inset-bottom);
     display: grid; place-content: center; place-content: safe center; gap: var(--gap); overflow: auto;
     grid-template-columns: repeat(var(--cols), var(--w)); grid-auto-rows: calc(var(--w) / .78);
 }
