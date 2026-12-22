@@ -22,6 +22,8 @@ const settings = {
     // -1 = the whole house (50 points), otherwise one room of 5 points.
     room: Number.isInteger(saved.room) && saved.room >= -1 && saved.room < KHU_VUC.length ? saved.room : 0,
     limit: LIMITS.includes(saved.limit) ? saved.limit : 20,
+    // 1 = keep going into the next rooms until the house ends or lives run out.
+    chain: saved.chain === 1 ? 1 : 0,
 };
 
 // state: count → play ⇄ (paused | reveal) → done
@@ -32,8 +34,10 @@ let elapsed = 0, runningSince = 0, groupStart = 0, timer = null;
 const fx = createFxOverlay($("fx"));
 const timeSpent = () => elapsed + (runningSince ? now() - runningSince : 0);
 const firstPoint = () => settings.room < 0 ? 0 : settings.room * PER_POINT;
-const pointCount = () => settings.room < 0 ? DIEM.length : PER_POINT;
-const configKey = () => `${settings.room}-${settings.limit}`;
+const chained = () => settings.room >= 0 && settings.chain === 1;
+const pointCount = () => settings.room < 0 ? DIEM.length : chained() ? DIEM.length - firstPoint() : PER_POINT;
+const configKey = () => `${settings.room}-${settings.limit}${chained() ? "-chain" : ""}`;
+const roomOf = i => Math.floor(pointOf(i) / PER_POINT);
 const pointOf = i => firstPoint() + i;
 const pointName = i => `Điểm ${pointOf(i) + 1} · ${DIEM[pointOf(i)]}`;
 const digitRange = i => `${pointOf(i) * 10 + 1}–${pointOf(i) * 10 + 10}`;
@@ -63,8 +67,13 @@ function start() {
     count(3);
 }
 
+// The track only shows the current room's points; it is rebuilt on entering a new room.
+const roomStart = i => i - pointOf(i) % PER_POINT;
+const chipOf = i => $("track").children[i - roomStart(i)];
+
 function renderTrack() {
-    $("track").replaceChildren(...groups.map((_, i) => {
+    const from = roomStart(g);
+    $("track").replaceChildren(...range(from, Math.min(from + PER_POINT, groups.length) - 1).map(i => {
         const chip = document.createElement("span");
         chip.className = "chip";
         chip.innerHTML = "<small></small><b></b><i></i>";
@@ -80,7 +89,8 @@ function count(n) {
     box.textContent = n || "GO";
     $("group").replaceChildren(box);
     $("where").textContent = pointName(0);
-    $("hint").textContent = `${settings.room < 0 ? "Cả nhà" : KHU_VUC[settings.room]} · ${pointCount()} điểm · ${settings.limit}s mỗi điểm`;
+    const scope = settings.room < 0 ? "Cả nhà" : chained() ? `Từ ${KHU_VUC[settings.room]} · nối phòng` : KHU_VUC[settings.room];
+    $("hint").textContent = `${scope} · ${pointCount()} điểm · ${settings.limit}s mỗi điểm`;
     setTimer(0);
     SFX.play("beep", !n);
     timer = setTimeout(() => {
@@ -96,7 +106,13 @@ function showGroup() {
     slot = 0;
     typed = "";
     $("where").textContent = pointName(g);
-    $("hint").textContent = `${KHU_VUC[Math.floor(pointOf(g) / 5)]} · chữ số ${digitRange(g)}`;
+    $("hint").textContent = `${KHU_VUC[roomOf(g)]} · chữ số ${digitRange(g)}`;
+    if (g > 0 && roomOf(g) !== roomOf(g - 1)) {
+        const p = fx.at($("group"));
+        fx.floater(`Phòng ${roomOf(g) + 1} · ${KHU_VUC[roomOf(g)]}`, p.x, p.y - p.h / 2 - 10, "#e9d5ff", "#a855f7", 22);
+        SFX.play("level");
+        renderTrack();
+    }
     $("group").replaceChildren(...groups[g].map(() => {
         const el = document.createElement("span");
         el.className = "slot";
@@ -105,7 +121,7 @@ function showGroup() {
     }));
     renderSlot();
     for (const el of $("track").querySelectorAll(".current")) el.classList.remove("current");
-    const chip = $("track").children[g];
+    const chip = chipOf(g);
     chip.classList.add("current");
     chip.scrollIntoView({ block: "nearest", behavior: "smooth" });
     groupStart = timeSpent();
@@ -180,7 +196,7 @@ function reveal(el, code, ok) {
 
 function groupDone(ok) {
     const spent = timeSpent() - groupStart;
-    const chip = $("track").children[g];
+    const chip = chipOf(g);
     chip.classList.remove("current");
     chip.classList.add(ok ? "ok" : "miss");
     chip.querySelector("i").textContent = ok ? secs(spent) : "hết giờ";
@@ -350,9 +366,14 @@ function frame(t) {
 
 $("room").append(...range(-1, KHU_VUC.length - 1).map(r => new Option(r < 0 ? "Cả nhà (50 điểm)" : `${pad2(r + 1)} · ${KHU_VUC[r]}`, r, false, r === settings.room)));
 $("limit").append(...LIMITS.map(s => new Option(`${s}s`, s, false, s === settings.limit)));
-for (const id of ["room", "limit"]) $(id).onchange = e => {
+$("chain").append(new Option("1 phòng", 0, false, !settings.chain), new Option("Nối phòng", 1, false, !!settings.chain));
+// "Cả nhà" already covers every room.
+const syncChain = () => $("chain").disabled = settings.room < 0;
+syncChain();
+for (const id of ["room", "limit", "chain"]) $(id).onchange = e => {
     settings[id] = +e.target.value;
     saveJSON(SETTINGS_KEY, settings);
+    syncChain();
     e.target.blur();
     start();
 };
