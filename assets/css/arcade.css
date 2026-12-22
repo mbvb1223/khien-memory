@@ -1,8 +1,6 @@
-/* Dark arcade UI shared by the game pages: header tools, HUD, overlays, banner. */
 body.play {
     height: 100vh; height: 100dvh; min-height: 0; display: flex; flex-direction: column; overflow: hidden;
     background: #050816; color: #e2e8f0; user-select: none; -webkit-user-select: none;
-    /* Applies to the whole page, so quick taps in gaps between buttons don't double-tap zoom. */
     touch-action: manipulation;
 }
 body.play header {
@@ -86,7 +84,6 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
     animation: fade .35s;
 }
 .overlay[hidden] { display: none; }
-/* margin:auto centres the panel but, unlike place-items:center, lets a tall panel scroll from its top. */
 .panel {
     margin: auto; width: 100%; max-width: 440px; padding: 28px 24px 24px; border-radius: 26px; text-align: center; color: #e2e8f0;
     background: linear-gradient(180deg, #131a3cf2, #0a0e26f2) padding-box, linear-gradient(135deg, #22d3ee99, #a855f799, #f43f5e99) border-box;
@@ -142,7 +139,6 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
     .tools { gap: 5px; flex: 1 1 0; min-width: 0; overflow-x: auto; justify-content: safe flex-end; scrollbar-width: none; }
     .modebtn { height: 32px; flex: none; }
     .modebtn.icon { width: 30px; }
-    /* Selects give up width first so the icon buttons stay on screen; the native picker still shows full labels. */
     select.modebtn { flex: 0 1 auto; min-width: 44px; padding: 0 22px 0 7px; background-position: right 7px center; }
     .modebtn span { display: none; }
 }
@@ -150,7 +146,6 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
     .banner.show { opacity: 1; }
 }
 
-/* Answer buttons (choices) and keypad keys */
 .controls {
     position: relative; padding: 12px 12px max(12px, env(safe-area-inset-bottom));
     background: linear-gradient(180deg, #0a0f2a, #060a1d);
@@ -190,7 +185,6 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
     .choice kbd { display: none; }
 }
 
-/* Lives, digit keypad */
 .lives { display: flex; gap: 3px; }
 .life { font-style: normal; font-size: 19px; line-height: 1; color: #f43f5e; text-shadow: 0 0 10px #f43f5e; transition: color .3s, transform .3s, text-shadow .3s; }
 .life.lost { color: #273150; text-shadow: none; transform: scale(.8); }
@@ -211,7 +205,6 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
     .key, .key.del { height: 46px; }
 }
 
-/* Starry backdrop for DOM-based stages */
 .space {
     background:
         radial-gradient(800px 520px at 15% 5%, #7c3aed30, transparent 60%),
@@ -224,7 +217,6 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
         linear-gradient(180deg, #05081a, #0d0a2c 70%, #1a0f33);
 }
 
-/* Hover effects only where a real pointer hovers; on touch they stick after a tap. */
 @media (hover: hover) {
     .to-games:hover { background-color: #ffffff1c; border-color: #22d3ee77; box-shadow: 0 0 14px -4px #22d3ee; color: #fff; }
     .modebtn:hover { background-color: #ffffff1c; border-color: #22d3ee77; box-shadow: 0 0 14px -4px #22d3ee; }

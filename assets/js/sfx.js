@@ -1,4 +1,3 @@
-// Synthesized sound effects (Web Audio), no audio files needed.
 const SFX = (() => {
     const KEY = "sfx-muted";
     let ac = null, master = null, reverb = null, noise = null;
@@ -18,7 +17,6 @@ const SFX = (() => {
 
     function ensure() {
         if (!ac) {
-            // iOS: play through the ringer/silent switch like a media app.
             if (navigator.audioSession) navigator.audioSession.type = "playback";
             ac = new (window.AudioContext || window.webkitAudioContext)();
             const comp = ac.createDynamicsCompressor();
@@ -37,11 +35,9 @@ const SFX = (() => {
             const data = noise.getChannelData(0);
             for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
         }
-        // iOS leaves the context "interrupted" after a call or app switch, not just "suspended".
         if (ac.state !== "running") ac.resume();
     }
 
-    // Route a node to the dry bus (with stereo pan) and a reverb send.
     function out(node, { pan = 0, wet = .15 }) {
         const p = ac.createStereoPanner();
         p.pan.value = Math.max(-1, Math.min(1, pan));
@@ -95,7 +91,6 @@ const SFX = (() => {
         src.stop(t + dur);
     }
 
-    // A minor pentatonic, climbing with each consecutive hit.
     const PENTA = [69, 72, 74, 76, 79, 81, 84, 86, 88, 91, 93, 96];
 
     const sounds = {
@@ -149,8 +144,6 @@ const SFX = (() => {
         },
     };
 
-    // Audio may only start inside a trusted gesture; touch pointerdown doesn't count, touchend/click do.
-    // The empty touchstart listener also makes :active styles work on iOS.
     let gestureAt = -1e9;
     const unlock = () => {
         gestureAt = performance.now();
@@ -165,8 +158,6 @@ const SFX = (() => {
             try {
                 ensure();
                 if (ac.state === "running") sounds[name](...args);
-                // resume() is async: play the sound of the tap that is unlocking audio once it's ready, but
-                // don't queue sounds from long before a gesture, or they'd all fire at once on resume.
                 else if (performance.now() - gestureAt < 1000) ac.resume().then(() => sounds[name](...args)).catch(() => {});
             } catch {}
         },

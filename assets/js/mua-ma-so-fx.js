@@ -1,4 +1,3 @@
-// Rendering and visual effects for mua-ma-so.js. Reads its globals: ctx, W, H, GROUND, meteors, mode, level, state, target().
 const bg = document.createElement("canvas");
 const bgCtx = bg.getContext("2d");
 const glowCache = {};
@@ -82,7 +81,6 @@ function buildBackground(dpr) {
         nearStars = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), z: rand(.2, 1), t: rand(0, 6) }));
 }
 
-// Meteor look: irregular rock outline + craters, generated once per meteor.
 function shapeRock(m) {
     m.verts = Array.from({ length: 11 }, () => rand(.78, 1.08));
     m.craters = Array.from({ length: 3 }, () => ({ a: rand(0, Math.PI * 2), d: rand(0, .55), r: rand(.12, .22) }));

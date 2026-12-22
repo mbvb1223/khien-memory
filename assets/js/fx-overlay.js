@@ -1,4 +1,3 @@
-// Particle overlay for DOM-based games: bursts, floating text, confetti on a pointer-events:none canvas.
 function createFxOverlay(canvas) {
     const ctx = canvas.getContext("2d");
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -30,7 +29,6 @@ function createFxOverlay(canvas) {
             canvas.height = H * dpr;
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         },
-        // Centre of a DOM element in canvas coordinates.
         at(el) {
             const r = el.getBoundingClientRect(), c = canvas.getBoundingClientRect();
             return { x: r.left - c.left + r.width / 2, y: r.top - c.top + r.height / 2, w: r.width, h: r.height };

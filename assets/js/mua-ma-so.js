@@ -1,4 +1,3 @@
-// Codes are always 00–99; a level only changes speed and how many fall at once.
 const speed = level => ({
     fall: Math.max(3, 9 - level * .7),
     max: Math.min(4, 1 + Math.floor((level + 1) / 2)),
@@ -39,7 +38,6 @@ addEventListener("store-sync", () => {
     best = loadJSON(BEST_KEY, {});
 });
 let mode = loadJSON(MODE_KEY, "num");
-// -1 = all 00–99, otherwise the tens digit (0 → 00–09).
 let tens = Math.min(9, Math.max(-1, loadJSON(RANGE_KEY, -1) | 0));
 let startLevel = Math.min(MAX_START_LEVEL - 1, Math.max(0, loadJSON(LEVEL_KEY, 0) | 0));
 let state = "idle";
@@ -47,12 +45,10 @@ let meteors = [];
 let score, shownScore = 0, streak, lives, level, levelHits, sinceSpawn, sessionMiss, typed = "", targeted = null, overTimer, heartT = 0;
 
 function resize() {
-    // Cap at 2×: a full-screen 3× canvas redrawn every frame is too heavy for phones.
     const dpr = Math.min(2, devicePixelRatio || 1);
     const oldH = H;
     W = stage.clientWidth;
     H = stage.clientHeight;
-    // Keep meteors at the same relative height when rotating, so a shorter stage doesn't land them all at once.
     if (oldH && H) for (const m of meteors) m.y *= H / oldH;
     canvas.width = W * dpr;
     canvas.height = H * dpr;
@@ -67,7 +63,6 @@ const cfg = () => speed(level);
 const panOf = m => W ? (m.x / W) * 1.4 - .7 : 0;
 const multiplier = () => Math.min(5, 1 + Math.floor(streak / 3));
 
-// Codes missed more often get picked up to 3× as often.
 function weight(n) {
     const s = stats[pad2(n)];
     return s ? 1 + 2 * s.miss / (s.ok + s.miss + 1) : 1;
@@ -75,7 +70,6 @@ function weight(n) {
 
 const codesInRange = () => tens < 0 ? range(0, 99) : range(tens * 10, tens * 10 + 9);
 const rangeName = t => t < 0 ? "00–99" : `${t}0–${t}9`;
-// Records are kept per mode and range; the full range keeps the original key.
 const bestKey = () => tens < 0 ? mode : `${mode}-${tens}`;
 
 function pickCode() {
@@ -94,7 +88,6 @@ function spawn() {
     } else {
         ctx.font = "700 15px system-ui, sans-serif";
         const pw = Math.min(W - 20, ctx.measureText(MA_SO[code]).width + 28);
-        // Small rock on top, name plate hanging below it.
         Object.assign(m, { label: MA_SO[code], r: 20, rockDy: -14, top: -34, bottom: 26, pw });
     }
     m.w = Math.max(m.r * 2, m.pw);
@@ -150,7 +143,6 @@ function hit(m) {
     hud();
 }
 
-// At most one recorded miss per meteor, so 3 wrong clicks + landing don't count 4 times.
 function miss(m) {
     streak = 0;
     if (!m.missed) {
@@ -204,11 +196,9 @@ function typeDigit(d) {
     if (typed.length < 2) return renderTyped();
     const n = +typed;
     typed = "";
-    // Any meteor on screen counts, not just the lowest one.
     const m = meteors.find(x => x.code === n);
     if (m) hit(m);
     else {
-        // Unknown which meteor the typo was aimed at, so don't blame any code.
         wrong(null);
         bump($("typed"), "wrong");
     }
@@ -247,7 +237,6 @@ function renderChoices() {
     }));
 }
 
-// Compare meteor objects, not codes: a fresh meteor may reuse the code that just landed.
 function syncTarget() {
     const t = target();
     if (t === targeted) return;
@@ -275,11 +264,9 @@ function update(dt) {
 
 let last = performance.now();
 function frame(now) {
-    // Clamping dt also pauses the game while the tab is hidden.
     const dt = Math.min(.05, (now - last) / 1000);
     last = now;
     requestAnimationFrame(frame);
-    // A squashed stage (tiny window) would land meteors instantly and break drawImage.
     if (W < 120 || H < 120 || state === "paused") return;
     if (state === "play") update(dt);
     stepFx(dt);
@@ -317,7 +304,6 @@ function reveal(code) {
     showBriefly($("reveal"));
 }
 
-// With reduced motion the fade-out animation is disabled, so hide it by timer instead.
 function showBriefly(el) {
     restartAnimation(el, "show");
     clearTimeout(el.hideTimer);
@@ -393,7 +379,6 @@ function gameOver() {
         li.append(MA_SO[code] + (n > 1 ? ` ×${n}` : ""));
         $("o-miss").querySelector("ul").append(li);
     }
-    // Let the last explosion play out before covering the stage.
     overTimer = setTimeout(() => {
         $("over").hidden = false;
         $("again").focus({ preventScroll: true });
@@ -445,7 +430,6 @@ addEventListener("keydown", e => {
         if (e.key === "Enter" && e.target.tagName !== "BUTTON") start();
         return;
     }
-    // preventDefault stops a focused select from jumping options by typeahead (and restarting the game).
     if (mode === "num" && e.key >= "1" && e.key <= "4") {
         e.preventDefault();
         $("choices").children[+e.key - 1].click();

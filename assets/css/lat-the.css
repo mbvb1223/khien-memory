@@ -60,7 +60,6 @@ canvas#fx { z-index: 2; pointer-events: none; }
     position: absolute; top: 6px; left: 8px; font: 800 max(9px, 7cqw) system-ui, sans-serif;
     letter-spacing: 1px; text-transform: uppercase; opacity: .6;
 }
-/* Fixed sizes first as a fallback for browsers without container query units. */
 .front.num b { font: 800 26px/1 "JetBrains Mono", ui-monospace, Consolas, monospace; font: 800 38cqw/1 "JetBrains Mono", ui-monospace, Consolas, monospace; text-shadow: 0 0 18px #22d3ee; }
 .front.img b { font: 800 13px/1.2 system-ui, sans-serif; font: 800 clamp(11px, 15cqw, 22px)/1.2 system-ui, sans-serif; text-shadow: 0 0 14px #fb923c; overflow-wrap: anywhere; }
 .front em {
@@ -80,7 +79,6 @@ canvas#fx { z-index: 2; pointer-events: none; }
 
 @keyframes deal-in { from { opacity: 0; transform: translateY(-40px) rotate(-8deg) scale(.6); } }
 @keyframes sheen { to { transform: translateX(120%); } }
-/* translate/scale, not transform: .front already uses transform for the flip. */
 @keyframes matched { 40% { scale: 1.1; } }
 @keyframes shake { 20% { translate: -6px; } 40% { translate: 6px; } 60% { translate: -4px; } 80% { translate: 3px; } }
 

@@ -118,7 +118,6 @@ select.modebtn:disabled { opacity: .4; cursor: default; }
     #keys { grid-template-columns: repeat(5, 1fr) 58px; }
 }
 
-/* Phones: track collapses to one scrolling row so the keypad moves up under the slots, as a big 3-column dial pad. */
 @media (max-width: 640px) {
     .stage { flex: none; gap: 10px; padding-top: 10px; padding-bottom: 6px; }
     .track { flex: none; flex-wrap: nowrap; justify-content: flex-start; overflow: auto hidden; padding-bottom: 4px; }

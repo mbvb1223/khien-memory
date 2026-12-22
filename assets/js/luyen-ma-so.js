@@ -1,4 +1,3 @@
-// One round = one palace point = 5 images = 10 digits of π, timed together.
 const PER_POINT = 5;
 const LIMITS = [10, 15, 20, 30, 45];
 const LIVES = 3;
@@ -10,7 +9,6 @@ const $ = id => document.getElementById(id);
 const pad2 = n => String(n).padStart(2, "0");
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const now = () => performance.now();
-// Round to tenths first so 59.96s shows 1:00.0, not 0:60.0.
 const clock = ms => {
     const t = Math.round(ms / 100);
     return `${Math.floor(t / 600)}:${((t % 600) / 10).toFixed(1).padStart(4, "0")}`;
@@ -19,14 +17,11 @@ const secs = ms => (ms / 1000).toFixed(1) + "s";
 
 const saved = loadJSON(SETTINGS_KEY, {});
 const settings = {
-    // -1 = the whole house (50 points), otherwise one room of 5 points.
     room: Number.isInteger(saved.room) && saved.room >= -1 && saved.room < KHU_VUC.length ? saved.room : 0,
     limit: LIMITS.includes(saved.limit) ? saved.limit : 20,
-    // 1 = keep going into the next rooms until the house ends or lives run out.
     chain: saved.chain === 1 ? 1 : 0,
 };
 
-// state: count → play ⇄ (paused | reveal) → done
 let state = "idle", groups = [], g = 0, slot = 0, typed = "";
 let errors = 0, lives = LIVES, correct = 0, streak = 0, missed = [], groupTimes = [];
 let elapsed = 0, runningSince = 0, groupStart = 0, timer = null;
@@ -67,7 +62,6 @@ function start() {
     count(3);
 }
 
-// The track only shows the current room's points; it is rebuilt on entering a new room.
 const roomStart = i => i - pointOf(i) % PER_POINT;
 const chipOf = i => $("track").children[i - roomStart(i)];
 
@@ -129,7 +123,6 @@ function showGroup() {
 
 function renderSlot() {
     [...$("group").children].forEach((el, k) => {
-        // Revealed slots (ok / miss) keep their number and image.
         if (el.classList.contains("ok") || el.classList.contains("miss")) return el.classList.remove("current");
         const live = state === "play" || state === "count";
         el.classList.toggle("current", k === slot && live);
@@ -143,7 +136,6 @@ function setTimer(p) {
     $("left").textContent = secs(Math.max(0, (1 - p) * settings.limit * 1000));
 }
 
-// Physical keyboard input gets the same pressed look on the on-screen key.
 const press = label => {
     const key = [...$("keys").children].find(k => k.textContent === label);
     if (key) restartAnimation(key, "press");
@@ -208,7 +200,6 @@ function groupDone(ok) {
         fx.floater(secs(spent), p.x, p.y - p.h / 2 - 10, "#bbf7d0", "#22c55e", 24);
         SFX.play("combo", Math.min(5, correct));
     } else {
-        // Time ran out: reveal the rest of this point so it can be reviewed.
         for (let k = slot; k < PER_POINT; k++) reveal($("group").children[k], groups[g][k], false);
         lives--;
         streak = 0;
@@ -224,7 +215,6 @@ function groupDone(ok) {
         timer = setTimeout(advance, 700);
         return;
     }
-    // Stop the clock and wait so the player can study the answers before moving on.
     elapsed = timeSpent();
     runningSince = 0;
     state = "review";
@@ -274,7 +264,6 @@ function finish() {
     $("d-best").title = clock(top.ms);
     $("d-record").hidden = !isRecord;
 
-    // Review: points that timed out or were never reached, then the slowest completed ones.
     const slow = groupTimes.map((t, i) => [i, t]).filter(([, t]) => t !== undefined).sort((a, b) => b[1] - a[1]);
     const review = [...missed, ...range(g, total - 1), ...slow.map(([i]) => i)].filter((v, k, a) => a.indexOf(v) === k).slice(0, 6);
     $("d-miss").innerHTML = review.length ? "Cần ôn lại:<ul></ul>" : "";
@@ -294,7 +283,6 @@ function finish() {
     }, 600);
 }
 
-// One row per day for the current config: best result and number of runs.
 function renderHistory() {
     const days = new Map();
     for (const h of loadJSON(HISTORY_KEY, []).filter(h => h.key === configKey())) {
@@ -340,7 +328,6 @@ function setPaused(on) {
     if (on) $("resume").focus({ preventScroll: true });
 }
 
-// blur/visibilitychange only pause during "play"; leaving during the countdown or reveal must not let the next point time out.
 const pauseIfAway = () => (document.hidden || !document.hasFocus()) && setPaused(true);
 
 function restartAnimation(el, cls) {
@@ -367,7 +354,6 @@ function frame(t) {
 $("room").append(...range(-1, KHU_VUC.length - 1).map(r => new Option(r < 0 ? "Cả nhà (50 điểm)" : `${pad2(r + 1)} · ${KHU_VUC[r]}`, r, false, r === settings.room)));
 $("limit").append(...LIMITS.map(s => new Option(`${s}s`, s, false, s === settings.limit)));
 $("chain").append(new Option("1 phòng", 0, false, !settings.chain), new Option("Nối phòng", 1, false, !!settings.chain));
-// "Cả nhà" already covers every room.
 const syncChain = () => $("chain").disabled = settings.room < 0;
 syncChain();
 for (const id of ["room", "limit", "chain"]) $(id).onchange = e => {
@@ -405,7 +391,6 @@ document.addEventListener("visibilitychange", () => document.hidden && setPaused
 addEventListener("keydown", e => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
     if (e.target.tagName === "SELECT") {
-        // A select keeps focus after closing without a change; let game keys through instead of picking options.
         if (!/^([0-9pPrR]|Escape|Backspace)$/.test(e.key)) return;
         e.preventDefault();
         e.target.blur();

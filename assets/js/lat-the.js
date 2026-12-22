@@ -20,7 +20,6 @@ const clock = ms => {
 };
 
 const saved = loadJSON(SETTINGS_KEY, {});
-// tens: -1 = all 00–99, otherwise the tens digit (0 → 00–09).
 let tens = Number.isInteger(saved.tens) && saved.tens >= -1 && saved.tens <= 9 ? saved.tens : -1;
 let pairs = PAIR_OPTIONS.includes(saved.pairs) ? saved.pairs : 8;
 let best = loadJSON(BEST_KEY, {});
@@ -71,9 +70,7 @@ function cardEl(card, i) {
     return el;
 }
 
-// Pick the column count that gives the biggest cards while keeping rows mostly full.
 function layout() {
-    // Measure the board, not the stage: the board is inset away from the notch / home indicator.
     const board = $("board");
     const n = cards.length;
     const gap = board.clientWidth < 500 ? 8 : 12;
@@ -101,7 +98,6 @@ function closeWrongPair() {
 
 function flip(card) {
     if (state !== "play" || card.matched || card.el.classList.contains("flipped")) return;
-    // Tapping a third card closes a mismatched pair right away instead of waiting.
     if (pendingWrong) closeWrongPair();
     if (!runningSince) runningSince = now();
     card.el.classList.add("flipped");
@@ -138,7 +134,6 @@ function match(a, b) {
         c.el.setAttribute("aria-disabled", "true");
     }
     if (matched === pairs) {
-        // Stop the clock and lock input at the last match; the overlay follows after the burst.
         elapsed = timeSpent();
         runningSince = 0;
         state = "won";
