@@ -88,7 +88,7 @@ function count(n) {
         state = "play";
         runningSince = now();
         showGroup();
-        if (document.hidden) setPaused(true);
+        pauseIfAway();
     }, n ? 600 : 350);
 }
 
@@ -217,7 +217,10 @@ function advance() {
     g++;
     hud();
     if (g === groups.length || lives <= 0) finish();
-    else showGroup();
+    else {
+        showGroup();
+        pauseIfAway();
+    }
 }
 
 function finish() {
@@ -311,6 +314,9 @@ function setPaused(on) {
     $("pause").blur();
     if (on) $("resume").focus({ preventScroll: true });
 }
+
+// blur/visibilitychange only pause during "play"; leaving during the countdown or reveal must not let the next point time out.
+const pauseIfAway = () => (document.hidden || !document.hasFocus()) && setPaused(true);
 
 function restartAnimation(el, cls) {
     el.classList.remove(cls);
