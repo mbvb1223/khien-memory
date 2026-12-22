@@ -12,20 +12,32 @@
 <header>
     <a class="logo" href="index.html" title="Trang chủ" aria-label="Về trang chủ">⌂</a>
     <div class="title">☄️ Mưa Mã Số</div>
-    <a class="back" href="game.html">← Game</a>
+    <div class="tools">
+        <select class="modebtn" id="range" title="Dải số, chơi lại từ đầu"></select>
+        <select class="modebtn" id="startlevel" title="Chọn level bắt đầu, chơi lại từ đầu"></select>
+        <button class="modebtn" id="mode" title="Đổi chế độ, chơi lại từ đầu"></button>
+        <button class="modebtn icon" id="pause" title="Tạm dừng (P)">⏸</button>
+        <button class="modebtn icon" id="mute" title="Bật/tắt âm thanh"></button>
+    </div>
+    <a class="back" href="game.html" title="Danh sách game">← <span>Game</span></a>
 </header>
 <div class="hud">
     <span class="score"><small>Điểm</small><b id="score">0</b></span>
     <span class="combo" id="combo">×1</span>
     <span class="level"><small id="level"></small><i class="bar"><i id="bar"></i></i></span>
     <span class="lives" id="lives"></span>
-    <select class="modebtn" id="startlevel" title="Chọn level bắt đầu, chơi lại từ đầu"></select>
-    <button class="modebtn" id="mode" title="Đổi chế độ, chơi lại từ đầu"></button>
 </div>
 <div class="stage" id="stage">
     <canvas id="sky"></canvas>
     <div class="banner" id="banner"></div>
     <div class="reveal" id="reveal"></div>
+    <div class="overlay" id="paused" hidden>
+        <div class="panel">
+            <div class="big">⏸</div>
+            <h1>Tạm dừng</h1>
+            <div class="actions"><button class="btn" id="resume">Tiếp tục</button></div>
+        </div>
+    </div>
     <div class="overlay" id="over" hidden>
         <div class="panel">
             <div class="big">💥</div>
@@ -53,5 +65,7 @@
 </div>
 <script src="assets/js/ma-so-data.js"></script>
 <script src="assets/js/store.js"></script>
+<script src="assets/js/sfx.js"></script>
+<script src="assets/js/mua-ma-so-fx.js"></script>
 <script src="assets/js/mua-ma-so.js"></script>
 </body></html>

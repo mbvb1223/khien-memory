@@ -6,11 +6,12 @@ const speed = level => ({
 });
 const PER_LEVEL = 20;
 const LIVES = 3;
-const GROUND = 16;
+const GROUND = 46;
 const STATS_KEY = "ma-so-rain-stats";
 const BEST_KEY = "ma-so-rain-best";
 const MODE_KEY = "ma-so-rain-mode";
 const LEVEL_KEY = "ma-so-rain-level";
+const RANGE_KEY = "ma-so-rain-range";
 const MAX_START_LEVEL = 10;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -30,15 +31,16 @@ const stage = $("stage");
 const canvas = $("sky");
 const ctx = canvas.getContext("2d");
 let W = 0, H = 0;
-const stars = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random() * .85, r: rand(.3, 1.7), t: rand(0, 6) }));
 
 let stats = loadJSON(STATS_KEY, {});
 let best = loadJSON(BEST_KEY, {});
 let mode = loadJSON(MODE_KEY, "num");
+// -1 = all 00–99, otherwise the tens digit (0 → 00–09).
+let tens = Math.min(9, Math.max(-1, loadJSON(RANGE_KEY, -1) | 0));
 let startLevel = Math.min(MAX_START_LEVEL - 1, Math.max(0, loadJSON(LEVEL_KEY, 0) | 0));
 let state = "idle";
-let meteors = [], particles = [], rings = [], floaters = [];
-let score, streak, lives, level, levelHits, sinceSpawn, shakeT = 0, groundFlash = 0, sessionMiss, typed = "", targeted = null;
+let meteors = [];
+let score, shownScore = 0, streak, lives, level, levelHits, sinceSpawn, sessionMiss, typed = "", targeted = null, overTimer;
 
 function resize() {
     const dpr = devicePixelRatio || 1;
@@ -47,13 +49,13 @@ function resize() {
     canvas.width = W * dpr;
     canvas.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    buildBackground(dpr);
 }
 resize();
 new ResizeObserver(resize).observe(stage);
 
 const cfg = () => speed(level);
 const multiplier = () => Math.min(5, 1 + Math.floor(streak / 3));
-const labelFont = () => mode === "num" ? '800 26px "JetBrains Mono", Consolas, monospace' : "700 16px system-ui, sans-serif";
 
 // Codes missed more often get picked up to 3× as often.
 function weight(n) {
@@ -61,9 +63,14 @@ function weight(n) {
     return s ? 1 + 2 * s.miss / (s.ok + s.miss + 1) : 1;
 }
 
+const codesInRange = () => tens < 0 ? range(0, 99) : range(tens * 10, tens * 10 + 9);
+const rangeName = t => t < 0 ? "00–99" : `${t}0–${t}9`;
+// Records are kept per mode and range; the full range keeps the original key.
+const bestKey = () => tens < 0 ? mode : `${mode}-${tens}`;
+
 function pickCode() {
     const onScreen = new Set(meteors.map(m => m.code));
-    const pool = range(0, 99).filter(n => !onScreen.has(n));
+    const pool = codesInRange().filter(n => !onScreen.has(n));
     let r = Math.random() * pool.reduce((sum, n) => sum + weight(n), 0);
     for (const n of pool) if ((r -= weight(n)) <= 0) return n;
     return pool[pool.length - 1];
@@ -71,16 +78,23 @@ function pickCode() {
 
 function spawn() {
     const code = pickCode();
-    const label = mode === "num" ? pad2(code) : MA_SO[code];
-    ctx.font = labelFont();
-    const w = mode === "num" ? 64 : Math.min(W - 20, ctx.measureText(label).width + 32);
-    const h = mode === "num" ? 64 : 40;
-    let x;
-    for (let i = 0; i < 10; i++) {
-        x = w / 2 + 10 + Math.random() * Math.max(0, W - w - 20);
-        if (meteors.every(m => Math.abs(m.x - x) > (m.w + w) / 2 + 12)) break;
+    const m = { code };
+    if (mode === "num") {
+        Object.assign(m, { label: pad2(code), r: 32, rockDy: 0, top: -32, bottom: 32, pw: 0 });
+    } else {
+        ctx.font = "700 15px system-ui, sans-serif";
+        const pw = Math.min(W - 20, ctx.measureText(MA_SO[code]).width + 28);
+        // Small rock on top, name plate hanging below it.
+        Object.assign(m, { label: MA_SO[code], r: 20, rockDy: -14, top: -34, bottom: 26, pw });
     }
-    meteors.push({ code, label, x, y: -h, w, h, wobble: rand(0, 6) });
+    m.w = Math.max(m.r * 2, m.pw);
+    for (let i = 0; i < 10; i++) {
+        m.x = m.w / 2 + 10 + Math.random() * Math.max(0, W - m.w - 20);
+        if (meteors.every(o => Math.abs(o.x - m.x) > (o.w + m.w) / 2 + 12)) break;
+    }
+    m.y = -m.bottom - 6;
+    shapeRock(m);
+    meteors.push(m);
     sinceSpawn = 0;
 }
 
@@ -100,17 +114,26 @@ function remove(m) {
 
 function hit(m) {
     remove(m);
+    const before = multiplier();
     streak++;
-    const gained = 10 * multiplier();
+    const mult = multiplier();
+    const gained = 10 * mult;
     score += gained;
     record(m.code, true);
-    explode(m.x, m.y, reduced ? 8 : 30);
-    floaters.push({ x: m.x, y: m.y, text: "+" + gained, life: 1 });
-    if (streak % 3 === 0 && multiplier() > 1) bump($("combo"));
+    hitFx(m, gained, mult);
+    SFX.play("laser");
+    SFX.play("boom");
+    if (mult > before) {
+        comboFx(mult);
+        SFX.play("combo", mult);
+        bump($("combo"));
+    }
     if (++levelHits >= PER_LEVEL) {
         level++;
         levelHits = 0;
-        showBanner(`Level ${level + 1}`);
+        levelUpFx();
+        SFX.play("level");
+        showBanner(`Level ${level + 1}`, "Tăng tốc");
     }
     hud();
 }
@@ -118,43 +141,46 @@ function hit(m) {
 function miss(m) {
     streak = 0;
     record(m.code, false);
-    shakeT = .35;
     hud();
+}
+
+function wrong(m) {
+    miss(m);
+    wrongFx();
+    SFX.play("wrong");
+    navigator.vibrate?.(30);
 }
 
 function land(m) {
     remove(m);
     miss(m);
     lives--;
-    groundFlash = 1;
-    explode(m.x, H - GROUND, reduced ? 4 : 14, ["#94a3b8", "#64748b", "#f43f5e"]);
+    landFx(m);
+    SFX.play("crash");
+    navigator.vibrate?.(90);
     reveal(m.code);
     bump($("lives"), "hit");
     hud();
     if (lives <= 0) gameOver();
 }
 
-function explode(x, y, n, colors = ["#fde68a", "#fb923c", "#f43f5e", "#ffffff", "#c084fc"]) {
-    for (let i = 0; i < n; i++) {
-        const a = rand(0, Math.PI * 2), v = rand(80, 340);
-        particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, r: rand(2, 5), life: 1, decay: rand(.9, 1.6), color: colors[i % colors.length] });
-    }
-    if (!reduced) rings.push({ x, y, r: 8, life: 1 });
-}
-
 function answerChoice(code, btn) {
     if (state !== "play") return;
     const t = target();
     if (!t) return;
-    if (code === t.code) return hit(t);
+    if (code === t.code) {
+        bump($("choices"), "good");
+        return hit(t);
+    }
     btn.classList.add("wrong");
     btn.disabled = true;
-    miss(t);
+    wrong(t);
 }
 
 function typeDigit(d) {
     if (state !== "play") return;
     typed += d;
+    SFX.play("key");
     if (typed.length < 2) return renderTyped();
     const n = +typed;
     typed = "";
@@ -163,7 +189,7 @@ function typeDigit(d) {
     if (m) hit(m);
     else {
         const t = target();
-        if (t) miss(t);
+        if (t) wrong(t);
         bump($("typed"), "wrong");
     }
     renderTyped();
@@ -181,6 +207,7 @@ function distractors(code) {
     };
     const tens = code - code % 10;
     add(range(tens, tens + 9));
+    add(codesInRange());
     while (picks.size < 4) add(range(0, 99));
     return shuffle([...picks]);
 }
@@ -211,7 +238,7 @@ function syncTarget() {
 function update(dt) {
     const v = (H + 80) / cfg().fall;
     for (const m of meteors) m.y += v * dt;
-    for (const m of meteors.filter(m => m.y + m.h / 2 >= H - GROUND)) {
+    for (const m of meteors.filter(m => m.y + m.bottom >= H - GROUND)) {
         land(m);
         if (state !== "play") return;
     }
@@ -220,146 +247,28 @@ function update(dt) {
     syncTarget();
 }
 
-function stepEffects(dt) {
-    for (const p of particles) {
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        p.vy += 420 * dt;
-        p.life -= p.decay * dt;
-    }
-    particles = particles.filter(p => p.life > 0);
-    for (const r of rings) {
-        r.r += 260 * dt;
-        r.life -= 2.2 * dt;
-    }
-    rings = rings.filter(r => r.life > 0);
-    for (const f of floaters) {
-        f.y -= 50 * dt;
-        f.life -= 1.1 * dt;
-    }
-    floaters = floaters.filter(f => f.life > 0);
-    shakeT = Math.max(0, shakeT - dt);
-    groundFlash = Math.max(0, groundFlash - dt * 1.5);
-}
-
-function drawMeteor(m, isTarget, now) {
-    const { w, h } = m;
-    const x = m.x + Math.sin(now * 2 + m.wobble) * 2;
-    const y = m.y;
-    const tailLen = 80 + Math.sin(now * 14 + m.wobble) * 10;
-    const tail = ctx.createLinearGradient(x, y - tailLen, x, y);
-    tail.addColorStop(0, "rgba(251,146,60,0)");
-    tail.addColorStop(1, "rgba(251,146,60,.6)");
-    ctx.fillStyle = tail;
-    ctx.beginPath();
-    ctx.moveTo(x - w * .38, y);
-    ctx.lineTo(x, y - h / 2 - tailLen);
-    ctx.lineTo(x + w * .38, y);
-    ctx.fill();
-
-    const body = ctx.createRadialGradient(x - w * .15, y - h * .25, 2, x, y, Math.max(w, h) * .7);
-    body.addColorStop(0, "#fde68a");
-    body.addColorStop(.45, "#f97316");
-    body.addColorStop(1, "#b91c1c");
-    ctx.fillStyle = body;
-    ctx.shadowColor = "#f97316";
-    ctx.shadowBlur = isTarget ? 30 : 14;
-    ctx.beginPath();
-    ctx.roundRect(x - w / 2, y - h / 2, w, h, h / 2);
-    ctx.fill();
-    ctx.shadowBlur = 0;
-
-    if (isTarget) {
-        ctx.strokeStyle = `rgba(255,255,255,${.55 + .45 * Math.sin(now * 8)})`;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.roundRect(x - w / 2 - 6, y - h / 2 - 6, w + 12, h + 12, h / 2 + 6);
-        ctx.stroke();
-    }
-
-    ctx.font = labelFont();
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillStyle = "white";
-    ctx.shadowColor = "rgba(0,0,0,.6)";
-    ctx.shadowBlur = 4;
-    ctx.fillText(m.label, x, y + 1);
-    ctx.shadowBlur = 0;
-}
-
-function draw(now) {
-    ctx.save();
-    if (shakeT > 0 && !reduced) ctx.translate(rand(-1, 1) * 30 * shakeT, rand(-1, 1) * 30 * shakeT);
-
-    const sky = ctx.createLinearGradient(0, 0, 0, H);
-    sky.addColorStop(0, "#0b1026");
-    sky.addColorStop(.7, "#1e1b4b");
-    sky.addColorStop(1, "#4c0519");
-    ctx.fillStyle = sky;
-    ctx.fillRect(-30, -30, W + 60, H + 60);
-
-    ctx.fillStyle = "white";
-    for (const s of stars) {
-        ctx.globalAlpha = .25 + .75 * Math.abs(Math.sin(now * .7 + s.t));
-        ctx.beginPath();
-        ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
-        ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-
-    const gy = H - GROUND;
-    const ground = ctx.createLinearGradient(0, gy - 30, 0, H);
-    ground.addColorStop(0, `rgba(244,63,94,${groundFlash * .5})`);
-    ground.addColorStop(.6, groundFlash ? `rgba(244,63,94,${.4 + groundFlash * .5})` : "rgba(20,184,166,.35)");
-    ground.addColorStop(1, groundFlash ? "#be123c" : "#0f766e");
-    ctx.fillStyle = ground;
-    ctx.fillRect(-30, gy - 30, W + 60, GROUND + 60);
-
-    const t = target();
-    for (const m of meteors) drawMeteor(m, m === t, now);
-
-    for (const r of rings) {
-        ctx.globalAlpha = r.life;
-        ctx.strokeStyle = "#fde68a";
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
-        ctx.stroke();
-    }
-    for (const p of particles) {
-        ctx.globalAlpha = Math.max(0, p.life);
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fill();
-    }
-    ctx.font = '800 22px "JetBrains Mono", Consolas, monospace';
-    ctx.textAlign = "center";
-    for (const f of floaters) {
-        ctx.globalAlpha = Math.max(0, f.life);
-        ctx.fillStyle = "#fde68a";
-        ctx.fillText(f.text, f.x, f.y - 30);
-    }
-    ctx.restore();
-}
-
 let last = performance.now();
 function frame(now) {
     // Clamping dt also pauses the game while the tab is hidden.
     const dt = Math.min(.05, (now - last) / 1000);
     last = now;
     if (state === "play") update(dt);
-    stepEffects(dt);
-    draw(now / 1000);
+    stepFx(dt);
+    renderFrame(now / 1000);
+    if (shownScore !== score) {
+        shownScore += Math.ceil((score - shownScore) * .25);
+        if (shownScore > score) shownScore = score;
+        $("score").textContent = shownScore;
+    }
     requestAnimationFrame(frame);
 }
 
 function hud() {
-    $("score").textContent = score;
     $("combo").textContent = "×" + multiplier();
+    $("combo").classList.toggle("hot", multiplier() > 1);
     $("level").textContent = `Level ${level + 1}`;
     $("bar").style.width = levelHits / PER_LEVEL * 100 + "%";
-    $("lives").textContent = "❤️".repeat(Math.max(0, lives)) + "🖤".repeat(LIVES - Math.max(0, lives));
+    [...$("lives").children].forEach((el, i) => el.classList.toggle("lost", i >= lives));
 }
 
 function restartAnimation(el, cls) {
@@ -369,8 +278,8 @@ function restartAnimation(el, cls) {
 }
 const bump = (el, cls = "up") => restartAnimation(el, cls);
 
-function showBanner(text) {
-    $("banner").textContent = text;
+function showBanner(title, sub = "") {
+    $("banner").innerHTML = `<b>${title}</b><small>${sub}</small>`;
     restartAnimation($("banner"), "show");
 }
 
@@ -383,9 +292,17 @@ function reveal(code) {
 function setMode(next) {
     mode = next;
     saveJSON(MODE_KEY, mode);
-    $("mode").textContent = mode === "num" ? "07 → hình ⇄" : "hình → 07 ⇄";
+    $("mode").innerHTML = `<span>${mode === "num" ? "Số → Hình" : "Hình → Số"}</span> ⇄`;
     $("choices").hidden = mode !== "num";
     $("pad").hidden = mode !== "img";
+}
+
+function setPaused(on) {
+    if (on ? state !== "play" : state !== "paused") return;
+    state = on ? "paused" : "play";
+    $("paused").hidden = !on;
+    $("pause").textContent = on ? "▶" : "⏸";
+    $("pause").blur();
 }
 
 function switchMode() {
@@ -395,8 +312,11 @@ function switchMode() {
 }
 
 function start() {
+    clearTimeout(overTimer);
     meteors = [];
     score = 0;
+    shownScore = 0;
+    $("score").textContent = 0;
     streak = 0;
     lives = LIVES;
     level = startLevel;
@@ -406,22 +326,25 @@ function start() {
     typed = "";
     targeted = undefined;
     $("over").hidden = true;
+    $("paused").hidden = true;
+    $("pause").textContent = "⏸";
     renderTyped();
     hud();
     state = "play";
-    showBanner(`Level ${level + 1}`);
+    showBanner(`Level ${level + 1}`, "Sẵn sàng");
 }
 
 function gameOver() {
     state = "over";
-    const isRecord = score > (best[mode] || 0);
+    const isRecord = score > (best[bestKey()] || 0);
     if (isRecord) {
-        best[mode] = score;
+        best[bestKey()] = score;
         saveJSON(BEST_KEY, best);
     }
-    $("o-score").textContent = score;
+    SFX.play("over");
+    if (isRecord && score > 0) recordFx();
     $("o-level").textContent = level + 1;
-    $("o-best").textContent = best[mode] || 0;
+    $("o-best").textContent = best[bestKey()] || 0;
     $("o-record").hidden = !isRecord;
     const top = Object.entries(sessionMiss).sort((a, b) => b[1] - a[1]).slice(0, 5);
     $("o-miss").innerHTML = top.length ? "Cần ôn lại:<ul></ul>" : "";
@@ -431,10 +354,35 @@ function gameOver() {
         li.append(MA_SO[code] + (n > 1 ? ` ×${n}` : ""));
         $("o-miss").querySelector("ul").append(li);
     }
-    $("over").hidden = false;
+    // Let the last explosion play out before covering the stage.
+    overTimer = setTimeout(() => {
+        $("over").hidden = false;
+        countUp($("o-score"), score);
+    }, 700);
+}
+
+function countUp(el, to) {
+    const t0 = performance.now();
+    const step = now => {
+        const k = Math.min(1, (now - t0) / 800);
+        el.textContent = Math.round(to * (1 - (1 - k) ** 3));
+        if (k < 1) requestAnimationFrame(step);
+    };
+    el.textContent = 0;
+    requestAnimationFrame(step);
 }
 
 $("mode").onclick = switchMode;
+$("pause").onclick = () => setPaused(state === "play");
+$("resume").onclick = () => setPaused(false);
+document.addEventListener("visibilitychange", () => document.hidden && setPaused(true));
+$("mute").onclick = () => {
+    $("mute").textContent = SFX.toggle() ? "🔇" : "🔊";
+    $("mute").blur();
+};
+$("mute").textContent = SFX.muted ? "🔇" : "🔊";
+$("lives").append(...range(1, LIVES).map(() => Object.assign(document.createElement("i"), { className: "life", textContent: "♥" })));
+addEventListener("pointerdown", () => SFX.unlock());
 $("again").onclick = start;
 $("menu").onclick = switchMode;
 $("del").onclick = () => { typed = typed.slice(0, -1); renderTyped(); };
@@ -447,6 +395,12 @@ $("keys").append(...[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(d => {
 }));
 
 addEventListener("keydown", e => {
+    SFX.unlock();
+    if (e.key === "p" || e.key === "P" || e.key === "Escape") {
+        if (state === "play" || state === "paused") setPaused(state === "play");
+        return;
+    }
+    if (state === "paused") return;
     if (state !== "play") {
         if (e.key === "Enter" && e.target.tagName !== "BUTTON") start();
         return;
@@ -457,6 +411,13 @@ addEventListener("keydown", e => {
 });
 
 setMode(mode === "img" ? "img" : "num");
+$("range").append(...range(-1, 9).map(t => new Option(rangeName(t), t, false, t === tens)));
+$("range").onchange = e => {
+    tens = +e.target.value;
+    saveJSON(RANGE_KEY, tens);
+    e.target.blur();
+    start();
+};
 $("startlevel").append(...range(0, MAX_START_LEVEL - 1).map(n => new Option(`Lv ${n + 1}`, n, false, n === startLevel)));
 $("startlevel").onchange = e => {
     startLevel = +e.target.value;
