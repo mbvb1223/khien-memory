@@ -1,16 +1,6 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js";
-import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
-import { doc, getDoc, getFirestore, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
-
-const app = initializeApp({
-    apiKey: "AIzaSyA2GpFBQlDgbE6iOHHcVdqp_j_qeR2-pfg",
-    authDomain: "auth.khien.io.vn",
-    projectId: "flashcards-6f2ca",
-    storageBucket: "flashcards-6f2ca.firebasestorage.app",
-    messagingSenderId: "1031702403413",
-    appId: "1:1031702403413:web:0d68d29293d4bb7a5a37dc",
-});
-const auth = getAuth(app), db = getFirestore(app, "flashcards");
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
+import { doc, getDoc, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
+import { auth, db } from "./firebase.js";
 
 const better = (a, b, isBetter) => !a ? b : !b ? a : isBetter(b, a) ? b : a;
 const mergeEach = (a = {}, b = {}, pick) =>

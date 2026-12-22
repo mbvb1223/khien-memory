@@ -17,6 +17,28 @@ header {
     font: 31px Georgia, serif; color: #f2c88a; text-decoration: none;
 }
 .title { font-size: 19px; font-weight: 700; letter-spacing: -0.3px; }
+.account { position: relative; margin-left: auto; font-size: 13px; }
+.authbtn {
+    display: flex; align-items: center; gap: 10px; height: 42px; cursor: pointer;
+    border: 1px solid #747775; background: white; color: #1f1f1f; border-radius: 12px;
+    padding: 0 16px 0 12px; font: 600 13px system-ui, sans-serif; white-space: nowrap;
+}
+.authbtn svg { width: 18px; height: 18px; }
+.authbtn.in { border-color: #ffffff40; background: none; color: inherit; padding: 0 14px 0 5px; font-weight: 700; }
+.authbtn .avatar {
+    display: grid; place-items: center; width: 31px; height: 31px; border-radius: 9px;
+    background: #f2c88a; color: #1b342b; object-fit: cover;
+}
+.accountmenu {
+    position: absolute; right: 0; top: calc(100% + 8px); z-index: 20; display: grid; gap: 2px; width: 260px; padding: 16px;
+    background: white; color: #1e293b; border-radius: 14px; box-shadow: 0 1px 2px rgba(15,23,42,.1), 0 12px 32px rgba(15,23,42,.18);
+}
+.accountmenu[hidden] { display: none; }
+.acctemail { color: #64748b; overflow: hidden; text-overflow: ellipsis; margin-bottom: 14px; }
+.signout {
+    border: 1px solid #e2e8f0; background: none; border-radius: 10px; padding: 9px; cursor: pointer;
+    font: 700 13px system-ui, sans-serif; color: #a5452f;
+}
 
 .btn {
     border: 0; border-radius: 14px; padding: 13px 22px; cursor: pointer;
@@ -64,6 +86,9 @@ header {
 @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
 @media (hover: hover) {
     .logo:hover { background: #ffffff1a; }
+    .authbtn:hover { background: #f2f2f2; }
+    .authbtn.in:hover { background: #ffffff1a; }
+    .signout:hover { background: #f8fafc; }
     .btn:hover { transform: translateY(-2px); }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -11,6 +11,14 @@
 <header>
     <a class="logo" href="index.html" title="Trang chủ" aria-label="Về trang chủ">⌂</a>
     <div class="title">Game bảng mã 00–99</div>
+    <div class="account" id="account" hidden>
+        <button id="auth" class="authbtn" aria-expanded="false"></button>
+        <div class="accountmenu" id="accountmenu" hidden>
+            <strong id="acctname"></strong>
+            <span class="acctemail" id="acctemail"></span>
+            <button class="signout" id="signout">Đăng xuất</button>
+        </div>
+    </div>
 </header>
 <ul class="cards">
     <li><a class="rose" href="mua-ma-so.html">
@@ -32,4 +40,8 @@
         <span class="go">Chơi →</span>
     </a></li>
 </ul>
+<script type="module">
+    import { mountAccount } from "./assets/js/account.js";
+    mountAccount({ title: "Đăng nhập để lưu tiến độ game lên cloud" });
+</script>
 </body></html>
