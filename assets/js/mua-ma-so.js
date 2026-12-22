@@ -49,7 +49,8 @@ function resize() {
     canvas.width = W * dpr;
     canvas.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    buildBackground(dpr);
+    for (const m of meteors) m.x = Math.min(Math.max(m.x, m.w / 2 + 10), W - m.w / 2 - 10);
+    if (W && H) buildBackground(dpr);
 }
 resize();
 new ResizeObserver(resize).observe(stage);
@@ -138,14 +139,22 @@ function hit(m) {
     hud();
 }
 
+// At most one recorded miss per meteor, so 3 wrong clicks + landing don't count 4 times.
 function miss(m) {
     streak = 0;
-    record(m.code, false);
+    if (!m.missed) {
+        m.missed = true;
+        record(m.code, false);
+    }
     hud();
 }
 
 function wrong(m) {
-    miss(m);
+    if (m) miss(m);
+    else {
+        streak = 0;
+        hud();
+    }
     wrongFx();
     SFX.play("wrong");
     navigator.vibrate?.(30);
@@ -188,8 +197,8 @@ function typeDigit(d) {
     const m = meteors.find(x => x.code === n);
     if (m) hit(m);
     else {
-        const t = target();
-        if (t) wrong(t);
+        // Unknown which meteor the typo was aimed at, so don't blame any code.
+        wrong(null);
         bump($("typed"), "wrong");
     }
     renderTyped();
@@ -252,6 +261,9 @@ function frame(now) {
     // Clamping dt also pauses the game while the tab is hidden.
     const dt = Math.min(.05, (now - last) / 1000);
     last = now;
+    requestAnimationFrame(frame);
+    // A squashed stage (e.g. short landscape phone) would land meteors instantly and break drawImage.
+    if (W < 120 || H < 120) return;
     if (state === "play") update(dt);
     stepFx(dt);
     renderFrame(now / 1000);
@@ -260,7 +272,6 @@ function frame(now) {
         if (shownScore > score) shownScore = score;
         $("score").textContent = shownScore;
     }
-    requestAnimationFrame(frame);
 }
 
 function hud() {
@@ -280,19 +291,28 @@ const bump = (el, cls = "up") => restartAnimation(el, cls);
 
 function showBanner(title, sub = "") {
     $("banner").innerHTML = `<b>${title}</b><small>${sub}</small>`;
-    restartAnimation($("banner"), "show");
+    showBriefly($("banner"));
 }
 
 function reveal(code) {
     $("reveal").innerHTML = `<b>${pad2(code)}</b>`;
     $("reveal").append(MA_SO[code]);
-    restartAnimation($("reveal"), "show");
+    showBriefly($("reveal"));
+}
+
+// With reduced motion the fade-out animation is disabled, so hide it by timer instead.
+function showBriefly(el) {
+    restartAnimation(el, "show");
+    clearTimeout(el.hideTimer);
+    if (reduced) el.hideTimer = setTimeout(() => el.classList.remove("show"), 1800);
 }
 
 function setMode(next) {
     mode = next;
     saveJSON(MODE_KEY, mode);
-    $("mode").innerHTML = `<span>${mode === "num" ? "Số → Hình" : "Hình → Số"}</span> ⇄`;
+    const name = mode === "num" ? "Số → Hình" : "Hình → Số";
+    $("mode").innerHTML = `<span>${name}</span><b>${mode === "num" ? "Số" : "Hình"}</b> ⇄`;
+    $("mode").setAttribute("aria-label", `Chế độ ${name}, bấm để đổi`);
     $("choices").hidden = mode !== "num";
     $("pad").hidden = mode !== "img";
 }
@@ -303,6 +323,7 @@ function setPaused(on) {
     $("paused").hidden = !on;
     $("pause").textContent = on ? "▶" : "⏸";
     $("pause").blur();
+    if (on) $("resume").focus();
 }
 
 function switchMode() {
@@ -325,6 +346,7 @@ function start() {
     sessionMiss = {};
     typed = "";
     targeted = undefined;
+    resetFx();
     $("over").hidden = true;
     $("paused").hidden = true;
     $("pause").textContent = "⏸";
@@ -357,6 +379,7 @@ function gameOver() {
     // Let the last explosion play out before covering the stage.
     overTimer = setTimeout(() => {
         $("over").hidden = false;
+        $("again").focus();
         countUp($("o-score"), score);
     }, 700);
 }
@@ -375,6 +398,7 @@ function countUp(el, to) {
 $("mode").onclick = switchMode;
 $("pause").onclick = () => setPaused(state === "play");
 $("resume").onclick = () => setPaused(false);
+addEventListener("blur", () => setPaused(true));
 document.addEventListener("visibilitychange", () => document.hidden && setPaused(true));
 $("mute").onclick = () => {
     $("mute").textContent = SFX.toggle() ? "🔇" : "🔊";
@@ -396,6 +420,7 @@ $("keys").append(...[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(d => {
 
 addEventListener("keydown", e => {
     SFX.unlock();
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === "p" || e.key === "P" || e.key === "Escape") {
         if (state === "play" || state === "paused") setPaused(state === "play");
         return;
@@ -405,8 +430,14 @@ addEventListener("keydown", e => {
         if (e.key === "Enter" && e.target.tagName !== "BUTTON") start();
         return;
     }
-    if (mode === "num" && e.key >= "1" && e.key <= "4") $("choices").children[+e.key - 1].click();
-    else if (mode === "img" && /^\d$/.test(e.key)) typeDigit(e.key);
+    // preventDefault stops a focused select from jumping options by typeahead (and restarting the game).
+    if (mode === "num" && e.key >= "1" && e.key <= "4") {
+        e.preventDefault();
+        $("choices").children[+e.key - 1].click();
+    } else if (mode === "img" && /^\d$/.test(e.key)) {
+        e.preventDefault();
+        typeDigit(e.key);
+    }
     else if (mode === "img" && e.key === "Backspace") $("del").click();
 });
 

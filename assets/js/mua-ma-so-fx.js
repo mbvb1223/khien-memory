@@ -8,6 +8,14 @@ let fx = [], beams = [], floaters = [], shooting = [], nearStars = [];
 let shakeT = 0, damageT = 0, flashT = 0, flashColor = "255,255,255", warpT = 0, muzzleT = 0;
 let shieldHit = null, turretAngle = -Math.PI / 2;
 
+function resetFx() {
+    fx = [];
+    beams = [];
+    floaters = [];
+    shieldHit = null;
+    shakeT = damageT = flashT = warpT = muzzleT = 0;
+}
+
 function glow(color) {
     if (glowCache[color]) return glowCache[color];
     const c = document.createElement("canvas");

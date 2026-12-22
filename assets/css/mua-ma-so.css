@@ -1,3 +1,4 @@
+#mode b { display: none; font-weight: inherit; }
 .lives { display: flex; gap: 3px; }
 .life { font-style: normal; font-size: 19px; line-height: 1; color: #f43f5e; text-shadow: 0 0 10px #f43f5e; transition: color .3s, transform .3s, text-shadow .3s; }
 .life.lost { color: #273150; text-shadow: none; transform: scale(.8); }
@@ -37,4 +38,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
     .reveal.show { opacity: 1; }
+}
+@media (max-width: 480px) {
+    #mode b { display: inline; }
 }

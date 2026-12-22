@@ -15,11 +15,10 @@ const shuffle = list => {
     return list;
 };
 const now = () => performance.now();
-const clock = (ms, tenths = true) => {
-    const s = ms / 1000;
-    const m = Math.floor(s / 60);
-    const rest = s - m * 60;
-    return `${m}:${(tenths ? rest.toFixed(1) : Math.floor(rest).toString()).padStart(tenths ? 4 : 2, "0")}`;
+// Round to tenths first so 59.96s shows 1:00.0, not 0:60.0.
+const clock = ms => {
+    const t = Math.round(ms / 100);
+    return `${Math.floor(t / 600)}:${((t % 600) / 10).toFixed(1).padStart(4, "0")}`;
 };
 const secs = ms => (ms / 1000).toFixed(1) + "s";
 
@@ -103,6 +102,7 @@ function count(n) {
             state = "play";
             runningSince = now();
             showItem();
+            if (document.hidden) setPaused(true);
         }, 350);
         return;
     }
@@ -187,7 +187,7 @@ function finish() {
     const ms = Math.round(elapsed);
     const list = history();
     const prevBest = Math.min(...list.filter(h => h.key === configKey()).map(h => h.ms));
-    const isRecord = ms < prevBest;
+    const isRecord = prevBest !== Infinity && ms < prevBest;
     list.push({ at: new Date().toISOString(), key: configKey(), ms, errors });
     saveJSON(HISTORY_KEYS[settings.mode], list.slice(-HISTORY_LIMIT));
 
@@ -195,6 +195,7 @@ function finish() {
     $("ring").style.setProperty("--p", 1);
     $("d-time").textContent = clock(ms);
     $("d-errors").textContent = errors;
+    $("d-pace").textContent = (ms / items.length / 1000).toFixed(1);
     $("d-best").textContent = clock(Math.min(ms, prevBest));
     $("d-record").hidden = !isRecord;
 
@@ -307,14 +308,21 @@ $("mute").onclick = () => {
     $("mute").textContent = SFX.toggle() ? "🔇" : "🔊";
     $("mute").blur();
 };
+addEventListener("blur", () => setPaused(true));
 document.addEventListener("visibilitychange", () => document.hidden && setPaused(true));
 addEventListener("pointerdown", () => SFX.unlock());
 addEventListener("keydown", e => {
     SFX.unlock();
-    if (e.target.tagName === "SELECT") return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    if (e.target.tagName === "SELECT") {
+        // A select keeps focus after closing without a change; let game keys through instead of picking options.
+        if (!/^([1-4pPrR]|Escape)$/.test(e.key)) return;
+        e.preventDefault();
+        e.target.blur();
+    }
     if (e.key === "p" || e.key === "P" || e.key === "Escape") setPaused(state === "play");
     else if (e.key === "r" || e.key === "R") start();
-    else if (e.key === "Enter" && state === "done") start();
+    else if (e.key === "Enter" && state === "done" && e.target.tagName !== "BUTTON") start();
     else if (state === "play" && e.key >= "1" && e.key <= "4") $("choices").children[+e.key - 1].click();
 });
 

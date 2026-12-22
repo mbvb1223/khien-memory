@@ -26,7 +26,7 @@ let pairs = PAIR_OPTIONS.includes(saved.pairs) ? saved.pairs : 8;
 let best = loadJSON(BEST_KEY, {});
 
 let cards = [], opened = [], state = "play";
-let moves, matched, streak, elapsed, runningSince, mismatchTimer, pendingWrong;
+let moves, matched, streak, elapsed, runningSince, mismatchTimer, winTimer, pendingWrong;
 
 const rangeName = t => t < 0 ? "00–99" : `${t}0–${t}9`;
 const codesInRange = () => tens < 0 ? range(0, 99) : range(tens * 10, tens * 10 + 9);
@@ -36,6 +36,7 @@ const timeSpent = () => elapsed + (runningSince ? now() - runningSince : 0);
 
 function deal() {
     clearTimeout(mismatchTimer);
+    clearTimeout(winTimer);
     pendingWrong = null;
     const codes = shuffle(codesInRange()).slice(0, pairs);
     cards = shuffle(codes.flatMap(code => [{ code, kind: "num" }, { code, kind: "img" }]));
@@ -103,7 +104,7 @@ function flip(card) {
     if (pendingWrong) closeWrongPair();
     if (!runningSince) runningSince = now();
     card.el.classList.add("flipped");
-    card.el.setAttribute("aria-label", card.el.querySelector("b").textContent);
+    card.el.setAttribute("aria-label", `${card.kind === "num" ? "Số" : "Hình"} ${card.el.querySelector("b").textContent}`);
     SFX.play("flip");
     opened.push(card);
     if (opened.length < 2) return;
@@ -131,7 +132,17 @@ function match(a, b) {
         fx.floater(`COMBO ×${streak}`, p.x, p.y - p.h / 2);
         bump($("combo"));
     }
-    if (matched === pairs) setTimeout(win, 650);
+    for (const c of [a, b]) {
+        c.el.setAttribute("aria-label", `${c.el.querySelector("b").textContent} = ${c.el.querySelector("em").textContent} (đã ghép)`);
+        c.el.setAttribute("aria-disabled", "true");
+    }
+    if (matched === pairs) {
+        // Stop the clock and lock input at the last match; the overlay follows after the burst.
+        elapsed = timeSpent();
+        runningSince = 0;
+        state = "won";
+        winTimer = setTimeout(win, 650);
+    }
 }
 
 function mismatch(a, b) {
@@ -144,9 +155,6 @@ function mismatch(a, b) {
 }
 
 function win() {
-    state = "won";
-    elapsed = timeSpent();
-    runningSince = 0;
     const ms = Math.round(elapsed);
     const prev = best[bestKey()];
     const isRecord = !prev || moves < prev.moves || (moves === prev.moves && ms < prev.ms);
@@ -161,6 +169,7 @@ function win() {
     $("w-best").title = `${top.moves} lượt · ${clock(top.ms)}`;
     $("w-record").hidden = !isRecord;
     $("win").hidden = false;
+    $("again").focus();
     SFX.play("level");
     fx.confetti();
     hud();
@@ -186,6 +195,7 @@ function setPaused(on) {
     $("paused").hidden = !on;
     $("pause").textContent = on ? "▶" : "⏸";
     $("pause").blur();
+    if (on) $("resume").focus();
 }
 
 function restartAnimation(el, cls) {
@@ -230,13 +240,15 @@ $("mute").onclick = () => {
     $("mute").textContent = SFX.toggle() ? "🔇" : "🔊";
     $("mute").blur();
 };
+addEventListener("blur", () => setPaused(true));
 document.addEventListener("visibilitychange", () => document.hidden && setPaused(true));
 addEventListener("pointerdown", () => SFX.unlock());
 addEventListener("keydown", e => {
     SFX.unlock();
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
     if (e.key === "p" || e.key === "P" || e.key === "Escape") setPaused(state === "play");
     else if ((e.key === "n" || e.key === "N") && e.target.tagName !== "SELECT") deal();
-    else if (e.key === "Enter" && state === "won") deal();
+    else if (e.key === "Enter" && state === "won" && e.target.tagName !== "BUTTON") deal();
 });
 
 resize();

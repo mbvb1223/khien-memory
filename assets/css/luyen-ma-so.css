@@ -63,6 +63,8 @@ canvas#fx { z-index: 2; pointer-events: none; }
 .history th { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: #7c8db5; font-weight: 700; padding: 4px; }
 .history td { padding: 6px 4px; border-top: 1px solid #ffffff12; font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
 .history tbody tr:first-child td { color: #67e8f9; }
+.result { grid-template-columns: repeat(4, 1fr); }
+.result b { font-size: 22px; }
 .panel { max-height: calc(100% - 8px); overflow-y: auto; }
 
 @keyframes pulse { 50% { box-shadow: 0 0 0 1px #22d3ee, 0 0 4px #22d3ee44; } }
@@ -75,4 +77,5 @@ canvas#fx { z-index: 2; pointer-events: none; }
     .cell { font-size: 10px; padding: 3px 0; border-radius: 6px; }
     .track.run { gap: 3px; }
     .pace { display: none; }
+    .result { grid-template-columns: 1fr 1fr; }
 }
