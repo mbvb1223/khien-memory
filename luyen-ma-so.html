@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="light">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23203b32'/><text x='32' y='46' font-size='40' text-anchor='middle'>%F0%9F%A7%A0</text></svg>">
+    <title>Chuỗi π &amp; Speed run</title>
+    <link rel="stylesheet" href="assets/css/game.css">
+    <link rel="stylesheet" href="assets/css/arcade.css">
+    <link rel="stylesheet" href="assets/css/luyen-ma-so.css">
+</head>
+<body class="play">
+<header>
+    <a class="logo" href="index.html" title="Trang chủ" aria-label="Về trang chủ">⌂</a>
+    <div class="title">⏱️ Chuỗi π &amp; Speed run</div>
+    <div class="tools">
+        <select class="modebtn" id="mode" title="Chế độ">
+            <option value="pi">Chuỗi π</option>
+            <option value="run">Speed run</option>
+        </select>
+        <select class="modebtn" id="start" title="Bắt đầu từ chữ số"></select>
+        <select class="modebtn" id="len" title="Độ dài chuỗi"></select>
+        <select class="modebtn" id="order" title="Thứ tự">
+            <option value="seq">00 → 99</option>
+            <option value="rand">Ngẫu nhiên</option>
+        </select>
+        <button class="modebtn icon" id="restart" title="Chạy lại (R)">↻</button>
+        <button class="modebtn icon" id="pause" title="Tạm dừng (P)">⏸</button>
+        <button class="modebtn icon" id="mute" title="Bật/tắt âm thanh"></button>
+    </div>
+    <a class="back" href="game.html" title="Danh sách game">← <span>Game</span></a>
+</header>
+<div class="hud">
+    <span class="score"><small>Thời gian</small><b id="time">0:00.0</b></span>
+    <span class="score errors"><small>Lỗi</small><b id="errors">0</b></span>
+    <span class="level"><small id="progress"></small><i class="bar"><i id="bar"></i></i></span>
+    <span class="score pace"><small>Giây/cặp</small><b id="pace">–</b></span>
+</div>
+<div class="stage space" id="stage">
+    <div class="track" id="track"></div>
+    <div class="prompt">
+        <div class="ring" id="ring"><b id="current"></b></div>
+        <small id="hint"></small>
+    </div>
+    <canvas id="fx"></canvas>
+    <div class="overlay" id="paused" hidden>
+        <div class="panel">
+            <div class="big">⏸</div>
+            <h1>Tạm dừng</h1>
+            <div class="actions"><button class="btn" id="resume">Tiếp tục</button></div>
+        </div>
+    </div>
+    <div class="overlay" id="done" hidden>
+        <div class="panel">
+            <div class="big">🏁</div>
+            <h1>Về đích!</h1>
+            <p class="record" id="d-record" hidden>Kỷ lục mới!</p>
+            <div class="result">
+                <div><b id="d-time"></b><span>thời gian</span></div>
+                <div><b id="d-errors"></b><span>lỗi</span></div>
+                <div><b id="d-best"></b><span>kỷ lục</span></div>
+            </div>
+            <div class="misses" id="d-slow"></div>
+            <div class="history" id="d-history"></div>
+            <div class="actions"><button class="btn" id="again">Chạy lại</button></div>
+        </div>
+    </div>
+</div>
+<div class="controls">
+    <div class="choices" id="choices"></div>
+</div>
+<script src="assets/js/ma-so-data.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/sfx.js"></script>
+<script src="assets/js/fx-overlay.js"></script>
+<script src="assets/js/luyen-ma-so.js"></script>
+</body></html>
