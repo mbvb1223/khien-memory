@@ -40,7 +40,7 @@ let tens = Math.min(9, Math.max(-1, loadJSON(RANGE_KEY, -1) | 0));
 let startLevel = Math.min(MAX_START_LEVEL - 1, Math.max(0, loadJSON(LEVEL_KEY, 0) | 0));
 let state = "idle";
 let meteors = [];
-let score, shownScore = 0, streak, lives, level, levelHits, sinceSpawn, sessionMiss, typed = "", targeted = null, overTimer;
+let score, shownScore = 0, streak, lives, level, levelHits, sinceSpawn, sessionMiss, typed = "", targeted = null, overTimer, heartT = 0;
 
 function resize() {
     const dpr = devicePixelRatio || 1;
@@ -56,6 +56,7 @@ resize();
 new ResizeObserver(resize).observe(stage);
 
 const cfg = () => speed(level);
+const panOf = m => W ? (m.x / W) * 1.4 - .7 : 0;
 const multiplier = () => Math.min(5, 1 + Math.floor(streak / 3));
 
 // Codes missed more often get picked up to 3× as often.
@@ -122,8 +123,10 @@ function hit(m) {
     score += gained;
     record(m.code, true);
     hitFx(m, gained, mult);
-    SFX.play("laser");
-    SFX.play("boom");
+    const pan = panOf(m);
+    SFX.play("laser", pan);
+    SFX.play("boom", pan);
+    SFX.play("hit", streak, pan);
     if (mult > before) {
         comboFx(mult);
         SFX.play("combo", mult);
@@ -165,7 +168,7 @@ function land(m) {
     miss(m);
     lives--;
     landFx(m);
-    SFX.play("crash");
+    SFX.play("crash", panOf(m));
     navigator.vibrate?.(90);
     reveal(m.code);
     bump($("lives"), "hit");
@@ -254,6 +257,12 @@ function update(dt) {
     sinceSpawn += dt;
     if (!meteors.length || (meteors.length < cfg().max && sinceSpawn >= cfg().gap)) spawn();
     syncTarget();
+    const t = target();
+    heartT -= dt;
+    if (t && t.y + t.bottom > H - GROUND - H * .22 && heartT <= 0) {
+        SFX.play("heart");
+        heartT = .7;
+    }
 }
 
 let last = performance.now();
@@ -363,7 +372,7 @@ function gameOver() {
         best[bestKey()] = score;
         saveJSON(BEST_KEY, best);
     }
-    SFX.play("over");
+    SFX.play(isRecord && score > 0 ? "record" : "over");
     if (isRecord && score > 0) recordFx();
     $("o-level").textContent = level + 1;
     $("o-best").textContent = best[bestKey()] || 0;
