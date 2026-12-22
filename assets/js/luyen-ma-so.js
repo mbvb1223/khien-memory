@@ -1,19 +1,14 @@
-const LENGTHS = [10, 50, 100];
-const SETTINGS_KEY = "luyen-ma-so-settings";
-const HISTORY_KEYS = { pi: "pi-chuoi-history", run: "ma-so-speedrun-history" };
+// One round = one palace point = 5 images = 10 digits of π, timed together.
+const PER_POINT = 5;
+const LIMITS = [10, 15, 20, 30, 45];
+const LIVES = 3;
+const SETTINGS_KEY = "nho-pi-diem-settings";
+const HISTORY_KEY = "nho-pi-diem-history";
 const HISTORY_LIMIT = 500;
-const RING_MS = 3000;
 
 const $ = id => document.getElementById(id);
 const pad2 = n => String(n).padStart(2, "0");
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
-const shuffle = list => {
-    for (let i = list.length - 1; i > 0; i--) {
-        const j = Math.random() * (i + 1) | 0;
-        [list[i], list[j]] = [list[j], list[i]];
-    }
-    return list;
-};
 const now = () => performance.now();
 // Round to tenths first so 59.96s shows 1:00.0, not 0:60.0.
 const clock = ms => {
@@ -24,160 +19,203 @@ const secs = ms => (ms / 1000).toFixed(1) + "s";
 
 const saved = loadJSON(SETTINGS_KEY, {});
 const settings = {
-    mode: saved.mode === "run" ? "run" : "pi",
-    start: Number.isInteger(saved.start) && saved.start >= 0 && saved.start < 500 && saved.start % 10 === 0 ? saved.start : 0,
-    len: LENGTHS.includes(saved.len) ? saved.len : 10,
-    order: saved.order === "rand" ? "rand" : "seq",
+    // -1 = the whole house (50 points), otherwise one room of 5 points.
+    room: Number.isInteger(saved.room) && saved.room >= -1 && saved.room < KHU_VUC.length ? saved.room : 0,
+    limit: LIMITS.includes(saved.limit) ? saved.limit : 20,
 };
 
-let state = "idle", items = [], idx = 0, errors = 0, times = [], wrongs = [];
-let elapsed = 0, runningSince = 0, itemStart = 0, countdown = null;
+// state: count → play ⇄ (paused | reveal) → done
+let state = "idle", groups = [], g = 0, slot = 0, typed = "";
+let errors = 0, lives = LIVES, correct = 0, streak = 0, missed = [], groupTimes = [];
+let elapsed = 0, runningSince = 0, groupStart = 0, timer = null;
 
 const fx = createFxOverlay($("fx"));
 const timeSpent = () => elapsed + (runningSince ? now() - runningSince : 0);
-const configKey = () => settings.mode === "pi" ? `${settings.start}-${piLength()}` : settings.order;
-const piLength = () => Math.min(settings.len, 500 - settings.start);
-const history = () => loadJSON(HISTORY_KEYS[settings.mode], []);
-
-function buildItems() {
-    if (settings.mode === "run") return settings.order === "rand" ? shuffle(range(0, 99)) : range(0, 99);
-    const digits = PI_DIGITS.slice(settings.start, settings.start + piLength());
-    return range(0, digits.length / 2 - 1).map(i => +digits.slice(i * 2, i * 2 + 2));
-}
-
-function renderTrack() {
-    const track = $("track");
-    track.className = "track " + settings.mode;
-    if (settings.mode === "run") {
-        track.replaceChildren(...range(0, 99).map(n => {
-            const cell = document.createElement("span");
-            cell.className = "cell";
-            cell.textContent = pad2(n);
-            return cell;
-        }));
-    } else {
-        track.replaceChildren(...items.map(n => {
-            const chip = document.createElement("span");
-            chip.className = "chip";
-            chip.innerHTML = "<b></b><i></i>";
-            chip.querySelector("b").textContent = pad2(n);
-            return chip;
-        }));
-    }
-}
-
-// Track element for item i: Pi chips follow the sequence, speed-run cells are laid out by number.
-const trackEl = i => $("track").children[settings.mode === "run" ? items[i] : i];
+const firstPoint = () => settings.room < 0 ? 0 : settings.room * PER_POINT;
+const pointCount = () => settings.room < 0 ? DIEM.length : PER_POINT;
+const configKey = () => `${settings.room}-${settings.limit}`;
+const pointOf = i => firstPoint() + i;
+const pointName = i => `Điểm ${pointOf(i) + 1} · ${DIEM[pointOf(i)]}`;
+const digitRange = i => `${pointOf(i) * 10 + 1}–${pointOf(i) * 10 + 10}`;
 
 function start() {
-    clearTimeout(countdown);
-    items = buildItems();
-    idx = 0;
+    clearTimeout(timer);
+    groups = range(0, pointCount() - 1).map(i => {
+        const digits = PI_DIGITS.slice(pointOf(i) * 10, pointOf(i) * 10 + 10);
+        return range(0, PER_POINT - 1).map(k => +digits.slice(k * 2, k * 2 + 2));
+    });
+    g = 0;
     errors = 0;
-    times = [];
-    wrongs = items.map(() => 0);
+    lives = LIVES;
+    correct = 0;
+    streak = 0;
+    missed = [];
+    groupTimes = [];
     elapsed = 0;
     runningSince = 0;
     $("done").hidden = true;
     $("paused").hidden = true;
+    $("next").hidden = true;
     $("pause").textContent = "⏸";
     renderTrack();
-    renderChoices(null);
     hud();
     state = "count";
     count(3);
 }
 
-function count(n) {
-    const ring = $("ring");
-    ring.classList.add("count");
-    ring.style.setProperty("--p", 0);
-    $("current").textContent = n || "GO";
-    $("hint").textContent = settings.mode === "pi" ? `π · chữ số ${settings.start + 1}–${settings.start + piLength()}` : `Speed run · ${settings.order === "rand" ? "ngẫu nhiên" : "00 → 99"}`;
-    restartAnimation($("current"), "tick");
-    SFX.play("beep", !n);
-    if (!n) {
-        countdown = setTimeout(() => {
-            ring.classList.remove("count");
-            state = "play";
-            runningSince = now();
-            showItem();
-            if (document.hidden) setPaused(true);
-        }, 350);
-        return;
-    }
-    countdown = setTimeout(() => count(n - 1), 600);
-}
-
-function showItem() {
-    const code = items[idx];
-    $("current").textContent = pad2(code);
-    restartAnimation($("current"), "tick");
-    $("hint").textContent = settings.mode === "pi"
-        ? `Cặp ${idx + 1}/${items.length} · chữ số ${settings.start + idx * 2 + 1}–${settings.start + idx * 2 + 2}`
-        : `Mã ${idx + 1}/100`;
-    for (const el of $("track").querySelectorAll(".current")) el.classList.remove("current");
-    const el = trackEl(idx);
-    el.classList.add("current");
-    el.scrollIntoView({ block: "nearest", behavior: "smooth" });
-    itemStart = timeSpent();
-    renderChoices(code);
-}
-
-function distractors(code) {
-    const picks = new Set([code]);
-    const add = list => {
-        const left = list.filter(n => !picks.has(n));
-        if (left.length) picks.add(left[Math.random() * left.length | 0]);
-    };
-    const tens = code - code % 10;
-    add(range(tens, tens + 9));
-    while (picks.size < 4) add(range(0, 99));
-    return shuffle([...picks]);
-}
-
-function renderChoices(code) {
-    const codes = code === null ? [null, null, null, null] : distractors(code);
-    $("choices").replaceChildren(...codes.map((c, i) => {
-        const btn = document.createElement("button");
-        btn.className = "choice";
-        btn.innerHTML = `<kbd>${i + 1}</kbd>`;
-        btn.append(c === null ? "" : MA_SO[c]);
-        btn.disabled = c === null;
-        btn.onclick = () => answer(c, btn);
-        return btn;
+function renderTrack() {
+    $("track").replaceChildren(...groups.map((_, i) => {
+        const chip = document.createElement("span");
+        chip.className = "chip";
+        chip.innerHTML = "<small></small><b></b><i></i>";
+        chip.querySelector("small").textContent = pointOf(i) + 1;
+        chip.querySelector("b").textContent = DIEM[pointOf(i)];
+        return chip;
     }));
 }
 
-function answer(code, btn) {
+function count(n) {
+    const box = document.createElement("span");
+    box.className = "count";
+    box.textContent = n || "GO";
+    $("group").replaceChildren(box);
+    $("where").textContent = pointName(0);
+    $("hint").textContent = `${settings.room < 0 ? "Cả nhà" : KHU_VUC[settings.room]} · ${pointCount()} điểm · ${settings.limit}s mỗi điểm`;
+    setTimer(0);
+    SFX.play("beep", !n);
+    timer = setTimeout(() => {
+        if (n) return count(n - 1);
+        state = "play";
+        runningSince = now();
+        showGroup();
+        if (document.hidden) setPaused(true);
+    }, n ? 600 : 350);
+}
+
+function showGroup() {
+    slot = 0;
+    typed = "";
+    $("where").textContent = pointName(g);
+    $("hint").textContent = `${KHU_VUC[Math.floor(pointOf(g) / 5)]} · chữ số ${digitRange(g)}`;
+    $("group").replaceChildren(...groups[g].map(() => {
+        const el = document.createElement("span");
+        el.className = "slot";
+        el.innerHTML = "<b></b><i></i>";
+        return el;
+    }));
+    renderSlot();
+    for (const el of $("track").querySelectorAll(".current")) el.classList.remove("current");
+    const chip = $("track").children[g];
+    chip.classList.add("current");
+    chip.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    groupStart = timeSpent();
+}
+
+function renderSlot() {
+    [...$("group").children].forEach((el, k) => {
+        const live = state === "play" || state === "count";
+        el.classList.toggle("current", k === slot && live);
+        if (k === slot && live) el.querySelector("b").textContent = typed.padEnd(2, "·");
+        else if (k > slot) el.querySelector("b").textContent = "··";
+    });
+}
+
+function setTimer(p) {
+    $("timer").style.setProperty("--p", Math.min(1, p));
+    $("left").textContent = secs(Math.max(0, (1 - p) * settings.limit * 1000));
+}
+
+function typeDigit(d) {
     if (state !== "play") return;
-    if (code !== items[idx]) {
+    typed += d;
+    SFX.play("key");
+    renderSlot();
+    if (typed.length < 2) return;
+    const el = $("group").children[slot];
+    if (+typed !== groups[g][slot]) {
         errors++;
-        wrongs[idx]++;
-        btn.classList.add("wrong");
-        btn.disabled = true;
-        trackEl(idx).classList.add("err");
+        streak = 0;
+        typed = "";
+        bump(el, "wrong");
         bump($("errors").parentElement, "hit");
         SFX.play("wrong");
         navigator.vibrate?.(25);
-        hud();
+        setTimeout(renderSlot, 250);
+        return hud();
+    }
+    reveal(el, groups[g][slot], true);
+    streak++;
+    const p = fx.at(el);
+    fx.burst(p.x, p.y, p.w);
+    SFX.play("hit", streak);
+    slot++;
+    typed = "";
+    if (slot < PER_POINT) return renderSlot();
+    groupDone(true);
+}
+
+function backspace() {
+    if (state !== "play" || !typed) return;
+    typed = typed.slice(0, -1);
+    renderSlot();
+}
+
+function reveal(el, code, ok) {
+    el.classList.remove("current");
+    el.classList.add(ok ? "ok" : "miss");
+    el.querySelector("b").textContent = pad2(code);
+    el.querySelector("i").textContent = MA_SO[code];
+}
+
+function groupDone(ok) {
+    const spent = timeSpent() - groupStart;
+    const chip = $("track").children[g];
+    chip.classList.remove("current");
+    chip.classList.add(ok ? "ok" : "miss");
+    chip.querySelector("i").textContent = ok ? secs(spent) : "hết giờ";
+    const p = fx.at($("group"));
+    state = "reveal";
+    if (ok) {
+        correct++;
+        groupTimes[g] = spent;
+        fx.floater(secs(spent), p.x, p.y - p.h / 2 - 10, "#bbf7d0", "#22c55e", 24);
+        SFX.play("combo", Math.min(5, correct));
+    } else {
+        // Time ran out: reveal the rest of this point so it can be reviewed.
+        for (let k = slot; k < PER_POINT; k++) reveal($("group").children[k], groups[g][k], false);
+        lives--;
+        streak = 0;
+        missed.push(g);
+        fx.floater("Hết giờ", p.x, p.y - p.h / 2 - 10, "#fecdd3", "#f43f5e", 24);
+        bump($("lives"), "hit");
+        SFX.play("crash");
+        navigator.vibrate?.(80);
+    }
+    hud();
+    renderSlot();
+    if (ok) {
+        timer = setTimeout(advance, 700);
         return;
     }
-    const spent = timeSpent() - itemStart;
-    times[idx] = spent;
-    const el = trackEl(idx);
-    el.classList.remove("current");
-    el.classList.add("done", spent < 1500 ? "fast" : spent < 3000 ? "ok" : "slow");
-    if (settings.mode === "pi") el.querySelector("i").textContent = MA_SO[code];
-    const p = fx.at($("ring"));
-    fx.burst(p.x, p.y, p.w * .8);
-    fx.floater(MA_SO[code], p.x, p.y - p.h / 2 - 8, "#e0f2fe", "#22d3ee", 20);
-    bump($("choices"), "good");
-    SFX.play("ok");
-    idx++;
+    // Stop the clock and wait so the player can study the answers before moving on.
+    elapsed = timeSpent();
+    runningSince = 0;
+    state = "review";
+    $("next").textContent = lives > 0 && g + 1 < groups.length ? "Tiếp tục ▸" : "Xem kết quả ▸";
+    $("next").hidden = false;
+    $("next").focus();
+}
+
+function advance() {
+    if (state === "review") {
+        $("next").hidden = true;
+        runningSince = now();
+    }
+    state = "play";
+    g++;
     hud();
-    if (idx === items.length) finish();
-    else showItem();
+    if (g === groups.length || lives <= 0) finish();
+    else showGroup();
 }
 
 function finish() {
@@ -185,56 +223,63 @@ function finish() {
     elapsed = timeSpent();
     runningSince = 0;
     const ms = Math.round(elapsed);
-    const list = history();
-    const prevBest = Math.min(...list.filter(h => h.key === configKey()).map(h => h.ms));
-    const isRecord = prevBest !== Infinity && ms < prevBest;
-    list.push({ at: new Date().toISOString(), key: configKey(), ms, errors });
-    saveJSON(HISTORY_KEYS[settings.mode], list.slice(-HISTORY_LIMIT));
+    const total = groups.length;
+    const complete = g >= total && lives > 0;
+    const history = loadJSON(HISTORY_KEY, []);
+    const best = history.filter(h => h.key === configKey())
+        .reduce((b, h) => !b || h.correct > b.correct || (h.correct === b.correct && h.ms < b.ms) ? h : b, null);
+    const isRecord = !!best && (correct > best.correct || (correct === best.correct && ms < best.ms));
+    history.push({ at: new Date().toISOString(), key: configKey(), correct, total, ms, errors });
+    saveJSON(HISTORY_KEY, history.slice(-HISTORY_LIMIT));
 
-    renderChoices(null);
-    $("ring").style.setProperty("--p", 1);
+    for (const el of $("track").querySelectorAll(".current")) el.classList.remove("current");
+    const perfect = complete && !errors && !missed.length;
+    $("d-icon").textContent = complete ? (perfect ? "🌟" : "🏁") : "💔";
+    $("d-title").textContent = complete ? (perfect ? "Hoàn hảo!" : "Về đích!") : "Hết mạng";
+    $("d-points").textContent = `${correct}/${total}`;
     $("d-time").textContent = clock(ms);
     $("d-errors").textContent = errors;
-    $("d-pace").textContent = (ms / items.length / 1000).toFixed(1);
-    $("d-best").textContent = clock(Math.min(ms, prevBest));
+    const top = isRecord || !best ? { correct, ms } : best;
+    $("d-best").textContent = `${top.correct}/${total}`;
+    $("d-best").title = clock(top.ms);
     $("d-record").hidden = !isRecord;
 
-    const slow = items.map((code, i) => ({ code, t: times[i], w: wrongs[i] })).sort((a, b) => b.t - a.t).slice(0, 5);
-    $("d-slow").innerHTML = "Chậm nhất:<ul></ul>";
-    for (const s of slow) {
+    // Review: points that timed out or were never reached, then the slowest completed ones.
+    const slow = groupTimes.map((t, i) => [i, t]).filter(([, t]) => t !== undefined).sort((a, b) => b[1] - a[1]);
+    const review = [...missed, ...range(g, total - 1), ...slow.map(([i]) => i)].filter((v, k, a) => a.indexOf(v) === k).slice(0, 6);
+    $("d-miss").innerHTML = review.length ? "Cần ôn lại:<ul></ul>" : "";
+    for (const i of review) {
         const li = document.createElement("li");
-        li.innerHTML = `<b>${pad2(s.code)}</b> `;
-        li.append(`${MA_SO[s.code]} · ${secs(s.t)}${s.w ? ` · sai ${s.w}` : ""}`);
-        $("d-slow").querySelector("ul").append(li);
+        li.innerHTML = `<b>${pointOf(i) + 1}</b> `;
+        li.append(`${DIEM[pointOf(i)]} · ${groups[i].map(pad2).join(" ")}${groupTimes[i] !== undefined ? ` · ${secs(groupTimes[i])}` : ""}`);
+        $("d-miss").querySelector("ul").append(li);
     }
     renderHistory();
 
-    SFX.play("level");
-    if (isRecord) fx.confetti();
-    setTimeout(() => {
-        if (state === "done") $("done").hidden = false;
-    }, 500);
+    SFX.play(isRecord || perfect ? "record" : complete ? "level" : "over");
+    if (isRecord || perfect) fx.confetti();
+    timer = setTimeout(() => {
+        $("done").hidden = false;
+        $("again").focus();
+    }, 600);
 }
 
-// One row per day for the current config: best time and number of runs.
+// One row per day for the current config: best result and number of runs.
 function renderHistory() {
     const days = new Map();
-    for (const h of history().filter(h => h.key === configKey())) {
+    for (const h of loadJSON(HISTORY_KEY, []).filter(h => h.key === configKey())) {
         const day = new Date(h.at).toLocaleDateString("sv");
-        const d = days.get(day) || { best: Infinity, runs: 0, errors: 0 };
+        const d = days.get(day) || { best: null, runs: 0 };
         d.runs++;
-        if (h.ms < d.best) {
-            d.best = h.ms;
-            d.errors = h.errors;
-        }
+        if (!d.best || h.correct > d.best.correct || (h.correct === d.best.correct && h.ms < d.best.ms)) d.best = h;
         days.set(day, d);
     }
     const rows = [...days].sort((a, b) => b[0].localeCompare(a[0])).slice(0, 5);
     const box = $("d-history");
-    box.innerHTML = rows.length ? "<table><thead><tr><th>Ngày</th><th>Tốt nhất</th><th>Lỗi</th><th>Lượt</th></tr></thead><tbody></tbody></table>" : "";
+    box.innerHTML = rows.length ? "<table><thead><tr><th>Ngày</th><th>Tốt nhất</th><th>Thời gian</th><th>Lượt</th></tr></thead><tbody></tbody></table>" : "";
     for (const [day, d] of rows) {
         const tr = document.createElement("tr");
-        for (const text of [day.slice(8) + "/" + day.slice(5, 7), clock(d.best), d.errors, d.runs]) {
+        for (const text of [day.slice(8) + "/" + day.slice(5, 7), `${d.best.correct}/${d.best.total}`, clock(d.best.ms), d.runs]) {
             const td = document.createElement("td");
             td.textContent = text;
             tr.append(td);
@@ -245,9 +290,9 @@ function renderHistory() {
 
 function hud() {
     $("errors").textContent = errors;
-    $("progress").textContent = `${idx}/${items.length} ${settings.mode === "pi" ? "cặp" : "mã"}`;
-    $("bar").style.width = idx / items.length * 100 + "%";
-    $("pace").textContent = idx ? (timeSpent() / idx / 1000).toFixed(1) : "–";
+    $("progress").textContent = `${g}/${groups.length} điểm`;
+    $("bar").style.width = g / groups.length * 100 + "%";
+    [...$("lives").children].forEach((el, i) => el.classList.toggle("lost", i >= lives));
 }
 
 function setPaused(on) {
@@ -262,6 +307,7 @@ function setPaused(on) {
     $("paused").hidden = !on;
     $("pause").textContent = on ? "▶" : "⏸";
     $("pause").blur();
+    if (on) $("resume").focus();
 }
 
 function restartAnimation(el, cls) {
@@ -271,36 +317,45 @@ function restartAnimation(el, cls) {
 }
 const bump = (el, cls = "up") => restartAnimation(el, cls);
 
-function syncTools() {
-    const pi = settings.mode === "pi";
-    $("mode").value = settings.mode;
-    $("start").hidden = $("len").hidden = !pi;
-    $("order").hidden = pi;
-}
-
 let last = now();
 function frame(t) {
+    requestAnimationFrame(frame);
     const dt = Math.min(.05, (t - last) / 1000);
     last = t;
     fx.step(dt);
     fx.draw();
     $("time").textContent = clock(timeSpent());
-    if (state === "play") $("ring").style.setProperty("--p", Math.min(1, (timeSpent() - itemStart) / RING_MS));
-    requestAnimationFrame(frame);
+    if (state !== "play") return;
+    const p = (timeSpent() - groupStart) / (settings.limit * 1000);
+    setTimer(p);
+    if (p >= 1) groupDone(false);
 }
 
-$("start").append(...range(0, 49).map(i => new Option(`Từ ${i * 10 + 1}`, i * 10, false, i * 10 === settings.start)));
-$("len").append(...LENGTHS.map(n => new Option(`${n} số`, n, false, n === settings.len)));
-$("order").value = settings.order;
-for (const id of ["mode", "start", "len", "order"]) $(id).onchange = e => {
-    settings[id] = id === "start" || id === "len" ? +e.target.value : e.target.value;
+$("room").append(...range(-1, KHU_VUC.length - 1).map(r => new Option(r < 0 ? "Cả nhà (50 điểm)" : `${pad2(r + 1)} · ${KHU_VUC[r]}`, r, false, r === settings.room)));
+$("limit").append(...LIMITS.map(s => new Option(`${s}s/điểm`, s, false, s === settings.limit)));
+for (const id of ["room", "limit"]) $(id).onchange = e => {
+    settings[id] = +e.target.value;
     saveJSON(SETTINGS_KEY, settings);
     e.target.blur();
-    syncTools();
     start();
 };
+$("keys").append(...[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(d => {
+    const btn = document.createElement("button");
+    btn.className = "key";
+    btn.textContent = d;
+    btn.onclick = () => typeDigit(String(d));
+    return btn;
+}));
+const del = document.createElement("button");
+del.className = "key del";
+del.textContent = "⌫";
+del.setAttribute("aria-label", "Xóa");
+del.onclick = backspace;
+$("keys").append(del);
+$("lives").append(...range(1, LIVES).map(() => Object.assign(document.createElement("i"), { className: "life", textContent: "♥" })));
 $("restart").onclick = () => { $("restart").blur(); start(); };
 $("again").onclick = start;
+$("next").onclick = () => state === "review" && advance();
 $("pause").onclick = () => setPaused(state === "play");
 $("resume").onclick = () => setPaused(false);
 $("mute").textContent = SFX.muted ? "🔇" : "🔊";
@@ -316,18 +371,22 @@ addEventListener("keydown", e => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
     if (e.target.tagName === "SELECT") {
         // A select keeps focus after closing without a change; let game keys through instead of picking options.
-        if (!/^([1-4pPrR]|Escape)$/.test(e.key)) return;
+        if (!/^([0-9pPrR]|Escape|Backspace)$/.test(e.key)) return;
         e.preventDefault();
         e.target.blur();
     }
     if (e.key === "p" || e.key === "P" || e.key === "Escape") setPaused(state === "play");
     else if (e.key === "r" || e.key === "R") start();
     else if (e.key === "Enter" && state === "done" && e.target.tagName !== "BUTTON") start();
-    else if (state === "play" && e.key >= "1" && e.key <= "4") $("choices").children[+e.key - 1].click();
+    else if ((e.key === "Enter" || e.key === " ") && state === "review") {
+        e.preventDefault();
+        advance();
+    }
+    else if (/^\d$/.test(e.key)) typeDigit(e.key);
+    else if (e.key === "Backspace") backspace();
 });
 
 fx.resize();
 new ResizeObserver(() => fx.resize()).observe($("stage"));
-syncTools();
 start();
 requestAnimationFrame(frame);

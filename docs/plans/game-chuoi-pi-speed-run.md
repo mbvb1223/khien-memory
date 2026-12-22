@@ -1,3 +1,5 @@
+> **Đã thay (22/12/2026):** trang `luyen-ma-so.html` giờ là game **Nhớ π** — mỗi lượt là 1 điểm cung điện (5 hình = 10 chữ số π, tên điểm lấy từ `DIEM` trong `assets/js/ma-so-data.js`), gõ đủ 5 cặp trước khi hết giờ của điểm; hết giờ mất 1 mạng (3 mạng). Plan bên dưới chỉ còn để tham khảo.
+
 # Plan: Game "Chuỗi Pi" + "Speed run 100"
 
 ## Mục tiêu

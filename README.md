@@ -17,7 +17,7 @@ Nhớ 500 chữ số thập phân của π bằng cách đi qua căn nhà thật
   - **Hành trình:** sơ đồ từng khu vực và đường đi.
   - **Luyện nhớ chữ số π:** sơ đồ bên trái. Bấm vào vật thì hiện 10 chữ số của vật đó, bên dưới là ô ghi chú.
 - `ma-so.html`: bảng mã. `pi.html`: bảng 500 chữ số.
-- `game.html`: danh sách game luyện bảng mã. `mua-ma-so.html`: Mưa Mã Số. `lat-the.html`: Lật thẻ. `luyen-ma-so.html`: Chuỗi π & Speed run.
+- `game.html`: danh sách game luyện bảng mã. `mua-ma-so.html`: Mưa Mã Số. `lat-the.html`: Lật thẻ. `luyen-ma-so.html`: Nhớ π.
 
 ## Yêu cầu dành cho Claude
 
@@ -25,5 +25,5 @@ Nhớ 500 chữ số thập phân của π bằng cách đi qua căn nhà thật
 - CSS/JS dùng chung hoặc của trang mới đặt trong `assets/css/` và `assets/js/`, nạp bằng `<link>` / `<script src>` thường (không `type="module"`) để chạy được qua `file://`.
 - `cung-dien-ky-uc.html`: giữ đúng 2 tab. Không thêm lại ảnh phác thảo gốc, bài tập bấm tìm đồ vật, thống kê hay đồng hồ.
 - Chỉnh khu vực nào thì chỉ sửa khu vực đó. Nếu cần vị trí đồ vật mới thì hỏi tôi trước.
-- Đổi tên điểm thì sửa cả `rooms` trong HTML và `docs/tuyen-duong.md`. Sửa mã số thì sửa cả `assets/js/ma-so-data.js` và `docs/ma-so-00-99.md`.
+- Đổi tên điểm thì sửa cả `rooms` trong HTML, `docs/tuyen-duong.md` và `DIEM` trong `assets/js/ma-so-data.js`. Sửa mã số thì sửa cả `assets/js/ma-so-data.js` và `docs/ma-so-00-99.md`.
 - Khi tôi hỏi một số hay một điểm ứng với hình gì, tra `docs/ma-so-00-99.md`. Khi tạo câu chuyện cho một điểm, theo `docs/muc-tieu.md`.
