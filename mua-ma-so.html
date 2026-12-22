@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="vi"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="light">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23203b32'/><text x='32' y='46' font-size='40' text-anchor='middle'>%F0%9F%A7%A0</text></svg>">
+    <title>Mưa Mã Số</title>
+    <link rel="stylesheet" href="assets/css/game.css">
+    <link rel="stylesheet" href="assets/css/mua-ma-so.css">
+</head>
+<body class="play">
+<header>
+    <a class="logo" href="index.html" title="Trang chủ" aria-label="Về trang chủ">⌂</a>
+    <div class="title">☄️ Mưa Mã Số</div>
+    <a class="back" href="game.html">← Game</a>
+</header>
+<div class="hud">
+    <span class="score"><small>Điểm</small><b id="score">0</b></span>
+    <span class="combo" id="combo">×1</span>
+    <span class="level"><small id="level"></small><i class="bar"><i id="bar"></i></i></span>
+    <span class="lives" id="lives"></span>
+    <select class="modebtn" id="startlevel" title="Chọn level bắt đầu, chơi lại từ đầu"></select>
+    <button class="modebtn" id="mode" title="Đổi chế độ, chơi lại từ đầu"></button>
+</div>
+<div class="stage" id="stage">
+    <canvas id="sky"></canvas>
+    <div class="banner" id="banner"></div>
+    <div class="reveal" id="reveal"></div>
+    <div class="overlay" id="over" hidden>
+        <div class="panel">
+            <div class="big">💥</div>
+            <h1>Hết lượt!</h1>
+            <p class="record" id="o-record" hidden>🏆 Kỷ lục mới!</p>
+            <div class="result">
+                <div><b id="o-score"></b><span>điểm</span></div>
+                <div><b id="o-level"></b><span>level</span></div>
+                <div><b id="o-best"></b><span>kỷ lục</span></div>
+            </div>
+            <div class="misses" id="o-miss"></div>
+            <div class="actions">
+                <button class="btn ghost" id="menu">Đổi chế độ</button>
+                <button class="btn" id="again">Chơi lại</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="controls">
+    <div class="choices" id="choices"></div>
+    <div class="pad" id="pad" hidden>
+        <div class="typed"><span id="typed"></span><button class="key del" id="del" aria-label="Xóa">⌫</button></div>
+        <div class="keys" id="keys"></div>
+    </div>
+</div>
+<script src="assets/js/ma-so-data.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/mua-ma-so.js"></script>
+</body></html>
