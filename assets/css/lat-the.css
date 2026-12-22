@@ -1,0 +1,96 @@
+.stage {
+    background:
+        radial-gradient(800px 520px at 15% 5%, #7c3aed30, transparent 60%),
+        radial-gradient(700px 520px at 95% 90%, #0ea5e926, transparent 60%),
+        radial-gradient(1.2px 1.2px at 20% 30%, #fff9, transparent),
+        radial-gradient(1px 1px at 70% 20%, #fff8, transparent),
+        radial-gradient(1.4px 1.4px at 85% 60%, #fff7, transparent),
+        radial-gradient(1px 1px at 40% 75%, #fff6, transparent),
+        radial-gradient(1.2px 1.2px at 10% 85%, #fff7, transparent),
+        linear-gradient(180deg, #05081a, #0d0a2c 70%, #1a0f33);
+}
+canvas#fx { z-index: 2; pointer-events: none; }
+
+.board {
+    position: absolute; inset: 0; display: grid; place-content: center; gap: var(--gap);
+    grid-template-columns: repeat(var(--cols), var(--w)); grid-auto-rows: calc(var(--w) / .78);
+}
+
+.card {
+    position: relative; padding: 0; border: 0; background: none; cursor: pointer; perspective: 900px;
+    animation: deal-in .55s cubic-bezier(.2,.9,.3,1.25) both; animation-delay: calc(var(--i) * 30ms);
+}
+.inner {
+    position: absolute; inset: 0; transform-style: preserve-3d;
+    transition: transform .55s cubic-bezier(.3,1.35,.5,1);
+}
+.card.flipped .inner { transform: rotateY(180deg); }
+.face {
+    position: absolute; inset: 0; border-radius: 14px; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px;
+    container-type: inline-size; overflow: hidden;
+}
+
+.back {
+    border: 1px solid transparent;
+    background:
+        repeating-linear-gradient(45deg, #ffffff06 0 6px, transparent 6px 12px) padding-box,
+        linear-gradient(160deg, #1a2358, #0c1130) padding-box,
+        linear-gradient(135deg, #22d3ee88, #a855f788) border-box;
+    box-shadow: 0 10px 24px -12px #000, inset 0 1px 0 #ffffff1a;
+    transition: box-shadow .25s, transform .25s;
+}
+.back i {
+    width: 38%; aspect-ratio: 1; border-radius: 50%;
+    border: 2px solid #67e8f9aa; box-shadow: 0 0 16px #22d3ee88, inset 0 0 12px #22d3ee55;
+    display: grid; place-items: center;
+}
+.back i::before { content: "?"; font: 900 22cqw system-ui, sans-serif; color: #a5f3fc; text-shadow: 0 0 10px #22d3ee; }
+.back::after {
+    content: ""; position: absolute; inset: 0; transform: translateX(-120%);
+    background: linear-gradient(105deg, transparent 35%, #ffffff22 50%, transparent 65%);
+}
+.card:hover .back { box-shadow: 0 0 0 1px #22d3ee88, 0 14px 30px -10px #22d3eeaa, inset 0 1px 0 #ffffff26; }
+.card:hover .back::after { animation: sheen .8s; }
+.card:active .inner { scale: .97; }
+
+.front {
+    transform: rotateY(180deg); border: 1px solid transparent; color: #fff; text-align: center;
+    box-shadow: 0 10px 24px -12px #000, inset 0 1px 0 #ffffff26;
+}
+.front.num {
+    background: radial-gradient(circle at 30% 20%, #0e7490, #082f49 70%) padding-box, linear-gradient(135deg, #67e8f9, #0ea5e9) border-box;
+}
+.front.img {
+    background: radial-gradient(circle at 30% 20%, #c2410c, #4c0519 75%) padding-box, linear-gradient(135deg, #fdba74, #f43f5e) border-box;
+}
+.front small {
+    position: absolute; top: 6px; left: 8px; font: 800 max(9px, 7cqw) system-ui, sans-serif;
+    letter-spacing: 1px; text-transform: uppercase; opacity: .6;
+}
+.front.num b { font: 800 38cqw/1 "JetBrains Mono", ui-monospace, Consolas, monospace; text-shadow: 0 0 18px #22d3ee; }
+.front.img b { font: 800 clamp(11px, 15cqw, 22px)/1.2 system-ui, sans-serif; text-shadow: 0 0 14px #fb923c; overflow-wrap: anywhere; }
+.front em {
+    font-style: normal; font: 700 clamp(9px, 10cqw, 14px)/1.2 system-ui, sans-serif; opacity: 0; max-height: 0;
+    transition: opacity .3s .2s; color: #fef3c7;
+}
+.front.img em { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: clamp(11px, 14cqw, 18px); }
+
+.card.matched { cursor: default; }
+.card.matched .front { animation: matched .6s cubic-bezier(.3,1.5,.5,1); box-shadow: 0 0 0 2px #86efac, 0 0 26px #22c55e88; }
+.card.matched .front em { opacity: .9; max-height: 3em; }
+.card.matched .front::after {
+    content: "✓"; position: absolute; top: 5px; right: 7px; width: 18px; height: 18px; border-radius: 50%;
+    display: grid; place-items: center; background: #22c55e; color: #fff; font: 900 11px system-ui, sans-serif;
+}
+.card.wrong .front { box-shadow: 0 0 0 2px #fb7185, 0 0 22px #f43f5e99; animation: shake .4s .25s; }
+
+@keyframes deal-in { from { opacity: 0; transform: translateY(-40px) rotate(-8deg) scale(.6); } }
+@keyframes sheen { to { transform: translateX(120%); } }
+/* translate/scale, not transform: .front already uses transform for the flip. */
+@keyframes matched { 40% { scale: 1.1; } }
+@keyframes shake { 20% { translate: -6px; } 40% { translate: 6px; } 60% { translate: -4px; } 80% { translate: 3px; } }
+
+@media (max-width: 480px) {
+    .face { border-radius: 11px; padding: 6px; }
+}
