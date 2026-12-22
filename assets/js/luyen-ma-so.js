@@ -113,6 +113,8 @@ function showGroup() {
 
 function renderSlot() {
     [...$("group").children].forEach((el, k) => {
+        // Revealed slots (ok / miss) keep their number and image.
+        if (el.classList.contains("ok") || el.classList.contains("miss")) return el.classList.remove("current");
         const live = state === "play" || state === "count";
         el.classList.toggle("current", k === slot && live);
         if (k === slot && live) el.querySelector("b").textContent = typed.padEnd(2, "·");
