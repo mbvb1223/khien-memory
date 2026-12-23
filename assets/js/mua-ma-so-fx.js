@@ -5,7 +5,7 @@ const HOT = ["255,214,120", "255,150,60", "255,96,64", "255,255,255"];
 const RED = ["255,99,132", "255,160,90", "255,255,255"];
 let fx = [], beams = [], floaters = [], shooting = [], nearStars = [];
 let shakeT = 0, damageT = 0, flashT = 0, flashColor = "255,255,255", warpT = 0, muzzleT = 0;
-let shieldHit = null, turretAngle = -Math.PI / 2;
+let shieldHit = null, turretAngle = -Math.PI / 2, vignettes = {};
 
 function resetFx() {
     fx = [];
@@ -35,6 +35,7 @@ function drawGlow(color, x, y, r, a = 1) {
 }
 
 function buildBackground(dpr) {
+    vignettes = {};
     bg.width = W * dpr;
     bg.height = H * dpr;
     const g = bgCtx;
@@ -217,11 +218,16 @@ function stepFx(dt) {
 }
 
 function vignette(color, a) {
-    const v = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .3, W / 2, H / 2, Math.max(W, H) * .75);
-    v.addColorStop(0, `rgba(${color},0)`);
-    v.addColorStop(1, `rgba(${color},${a})`);
+    let v = vignettes[color];
+    if (!v) {
+        v = vignettes[color] = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .3, W / 2, H / 2, Math.max(W, H) * .75);
+        v.addColorStop(0, `rgba(${color},0)`);
+        v.addColorStop(1, `rgba(${color},1)`);
+    }
+    ctx.globalAlpha = Math.max(0, Math.min(1, a));
     ctx.fillStyle = v;
     ctx.fillRect(-30, -30, W + 60, H + 60);
+    ctx.globalAlpha = 1;
 }
 
 function drawStars(now) {

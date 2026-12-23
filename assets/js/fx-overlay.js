@@ -3,7 +3,7 @@ function createFxOverlay(canvas) {
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const rnd = (a, b) => a + Math.random() * (b - a);
     const glowCache = {};
-    let W = 0, H = 0, particles = [], floaters = [];
+    let W = 0, H = 0, particles = [], floaters = [], dirty = true;
 
     function glow(color) {
         if (glowCache[color]) return glowCache[color];
@@ -22,12 +22,13 @@ function createFxOverlay(canvas) {
     return {
         get size() { return { W, H }; },
         resize() {
-            const dpr = devicePixelRatio || 1;
+            const dpr = Math.min(2, devicePixelRatio || 1);
             W = canvas.clientWidth;
             H = canvas.clientHeight;
             canvas.width = W * dpr;
             canvas.height = H * dpr;
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            dirty = true;
         },
         at(el) {
             const r = el.getBoundingClientRect(), c = canvas.getBoundingClientRect();
@@ -73,6 +74,8 @@ function createFxOverlay(canvas) {
             floaters = floaters.filter(f => f.life > 0);
         },
         draw() {
+            if (!particles.length && !floaters.length && !dirty) return;
+            dirty = particles.length > 0 || floaters.length > 0;
             ctx.clearRect(0, 0, W, H);
             for (const p of particles) {
                 if (p.kind !== "confetti") continue;

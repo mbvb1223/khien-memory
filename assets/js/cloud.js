@@ -38,7 +38,7 @@ async function flush() {
 window.cloudSave = key => {
     if (!ref || !KEYS.includes(key)) return;
     clearTimeout(timer);
-    timer = setTimeout(flush, 1000);
+    timer = setTimeout(flush, 8000);
 };
 document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden" && timer) flush();

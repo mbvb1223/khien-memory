@@ -194,6 +194,10 @@ function setPaused(on) {
     if (on) $("resume").focus({ preventScroll: true });
 }
 
+function setText(el, text) {
+    if (el.textContent !== text) el.textContent = text;
+}
+
 function restartAnimation(el, cls) {
     el.classList.remove(cls);
     void el.offsetWidth;
@@ -214,7 +218,7 @@ function frame(t) {
     last = t;
     fx.step(dt);
     fx.draw();
-    $("time").textContent = clock(timeSpent());
+    setText($("time"), clock(timeSpent()));
     requestAnimationFrame(frame);
 }
 

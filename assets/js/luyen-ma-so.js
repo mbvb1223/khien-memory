@@ -127,7 +127,7 @@ function renderSlot() {
 
 function setTimer(p) {
     $("timer").style.setProperty("--p", Math.min(1, p));
-    $("left").textContent = secs(Math.max(0, (1 - p) * settings.limit * 1000));
+    setText($("left"), secs(Math.max(0, (1 - p) * settings.limit * 1000)));
 }
 
 const press = label => {
@@ -348,6 +348,10 @@ function setPaused(on) {
 
 const pauseIfAway = () => (document.hidden || !document.hasFocus()) && setPaused(true);
 
+function setText(el, text) {
+    if (el.textContent !== text) el.textContent = text;
+}
+
 function restartAnimation(el, cls) {
     el.classList.remove(cls);
     void el.offsetWidth;
@@ -362,7 +366,7 @@ function frame(t) {
     last = t;
     fx.step(dt);
     fx.draw();
-    $("time").textContent = clock(timeSpent());
+    setText($("time"), clock(timeSpent()));
     if (state !== "play") return;
     const p = (timeSpent() - groupStart) / (settings.limit * 1000);
     setTimer(p);
