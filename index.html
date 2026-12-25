@@ -19,33 +19,30 @@
             font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
             overflow-x: hidden;
         }
-        header { text-align: center; margin-bottom: 26px; animation: rise .6s ease-out both; }
+        .wrap { width: 100%; max-width: 1080px; margin: auto; }
+        header {
+            position: relative; z-index: 5; display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+            align-items: center; column-gap: 16px; margin-bottom: 24px; animation: rise .6s ease-out both;
+        }
         .logo {
-            width: 56px; height: 56px; margin: 0 auto 12px; border-radius: 17px;
-            display: grid; place-items: center; font-size: 30px;
+            grid-row: 1 / span 2; width: 60px; height: 60px; border-radius: 18px;
+            display: grid; place-items: center; font-size: 32px;
             background: linear-gradient(135deg, #8b5cf6, #0ea5e9);
-            box-shadow: 0 12px 32px rgba(139,92,246,.35);
-            animation: float 4s ease-in-out infinite;
+            box-shadow: 0 10px 24px rgba(139,92,246,.3);
         }
-        h1 {
-            margin: 0; font-size: 34px; letter-spacing: -.8px;
-            background: linear-gradient(90deg, #7c3aed, #0ea5e9, #f59e0b, #7c3aed);
-            background-size: 300% 100%;
-            -webkit-background-clip: text; background-clip: text; color: transparent;
-            animation: shimmer 8s linear infinite;
-        }
-        header p { margin: 6px 0 0; color: #64748b; font-size: 15px; }
+        h1 { margin: 0; font-size: 34px; line-height: 1.1; letter-spacing: -1px; color: #1e1b4b; }
+        header p { grid-column: 2; margin: 4px 0 0; color: #526077; font-size: 16px; }
+        .account { grid-column: 3; grid-row: 1 / span 2; min-height: 42px; }
         ul {
-            list-style: none; margin: 0; padding: 0; width: 100%; max-width: 1000px;
-            display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px;
+            list-style: none; margin: 0; padding: 0;
+            display: grid; grid-template-columns: minmax(0, 2.1fr) repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, 1fr); gap: 16px;
         }
-        li { grid-column: span 2; animation: rise .6s ease-out both; }
-        li:nth-child(4) { grid-column: 2 / span 2; }
-        li:nth-child(1) { animation-delay: .1s; }
-        li:nth-child(2) { animation-delay: .2s; }
-        li:nth-child(3) { animation-delay: .3s; }
-        li:nth-child(4) { animation-delay: .4s; }
-        li:nth-child(5) { animation-delay: .5s; }
+        li { min-width: 0; animation: rise .6s ease-out both; }
+        li:nth-child(1) { grid-row: span 2; animation-delay: .08s; }
+        li:nth-child(2) { animation-delay: .16s; }
+        li:nth-child(3) { animation-delay: .24s; }
+        li:nth-child(4) { animation-delay: .32s; }
+        li:nth-child(5) { animation-delay: .4s; }
         a {
             position: relative; display: flex; flex-direction: column; height: 100%;
             padding: 20px 20px 18px; border-radius: 20px; overflow: hidden;
@@ -59,36 +56,44 @@
             background: radial-gradient(400px 200px at 100% 0%, var(--bg), transparent 70%);
         }
         a:hover, a:focus-visible {
-            transform: translateY(-6px) scale(1.02); border-color: var(--c);
+            transform: translateY(-4px); border-color: var(--c);
             box-shadow: 0 18px 40px -8px var(--glow);
             outline: none;
         }
         a:hover::before, a:focus-visible::before { opacity: 1; }
         a:active { transform: translateY(-2px) scale(.99); }
         a > * { position: relative; }
-        .violet { --c: #8b5cf6; --bg: #ede9fe; --glow: rgba(139,92,246,.4); }
-        .amber { --c: #f59e0b; --bg: #fef3c7; --glow: rgba(245,158,11,.4); }
-        .sky { --c: #0ea5e9; --bg: #e0f2fe; --glow: rgba(14,165,233,.4); }
-        .teal { --c: #14b8a6; --bg: #ccfbf1; --glow: rgba(20,184,166,.4); }
-        .rose { --c: #f43f5e; --bg: #ffe4e6; --glow: rgba(244,63,94,.4); }
+        .violet { --c: #8b5cf6; --t: #6d28d9; --bg: #ede9fe; --glow: rgba(139,92,246,.4); }
+        .amber { --c: #f59e0b; --t: #b45309; --bg: #fef3c7; --glow: rgba(245,158,11,.4); }
+        .sky { --c: #0ea5e9; --t: #0369a1; --bg: #e0f2fe; --glow: rgba(14,165,233,.4); }
+        .teal { --c: #14b8a6; --t: #0f766e; --bg: #ccfbf1; --glow: rgba(20,184,166,.4); }
+        .rose { --c: #f43f5e; --t: #be123c; --bg: #ffe4e6; --glow: rgba(244,63,94,.4); }
         .icon {
             width: 52px; height: 52px; border-radius: 15px; margin-bottom: 14px;
             display: grid; place-items: center; font-size: 28px; font-weight: 700;
-            background: var(--bg); color: var(--c);
+            background: var(--bg); color: var(--t);
             transition: transform .35s cubic-bezier(.3,1.6,.5,1);
         }
         a:hover .icon { transform: rotate(-8deg) scale(1.12); }
         strong { display: block; font-size: 18px; margin-bottom: 6px; line-height: 1.3; }
-        .desc { font-size: 14px; color: #64748b; line-height: 1.5; flex: 1; }
+        .desc { font-size: 14px; color: #526077; line-height: 1.5; flex: 1; }
         .go {
-            margin-top: 14px; font-size: 14px; font-weight: 600; color: var(--c);
+            margin-top: 14px; font-size: 14px; font-weight: 600; color: var(--t);
             display: inline-flex; align-items: center; gap: 6px;
         }
         .go i { font-style: normal; transition: transform .25s; }
         a:hover .go i { transform: translateX(5px); }
-        footer { margin-top: 24px; font-size: 12px; color: #94a3b8; animation: rise .6s .4s ease-out both; }
-        /* Sits on the card grid's right edge, not the viewport corner */
-        .topbar { width: 100%; max-width: 1000px; min-height: 42px; margin-bottom: 4px; display: flex; justify-content: flex-end; }
+        .palace { padding: 0; background: linear-gradient(180deg, #dbeafe 0%, #fef3c7 78%); border-color: #f5dfa8; }
+        .palace::before { display: none; }
+        .palace svg { display: block; width: 100%; flex: 1; min-height: 0; }
+        .palace .text { padding: 18px 24px 20px; background: white; }
+        .palace strong { font-size: 24px; letter-spacing: -.4px; }
+        .palace .desc { font-size: 16px; }
+        .palace .go { display: flex; font-size: 15px; }
+        .route { stroke-dasharray: 2 9; animation: walk 1.6s linear infinite; }
+        .pin circle { fill: #2563eb; stroke: white; stroke-width: 2.5; }
+        .pin text { fill: white; font: 700 13px system-ui, sans-serif; text-anchor: middle; }
+        footer { margin-top: 24px; font-size: 13px; text-align: center; color: #64748b; animation: rise .6s .4s ease-out both; }
         .account { position: relative; z-index: 5; font-size: 13px; }
         .authbtn {
             display: flex; align-items: center; gap: 10px; height: 42px; cursor: pointer;
@@ -114,45 +119,75 @@
             font: 700 13px system-ui, sans-serif; color: #a5452f;
         }
         .signout:hover { background: #f8fafc; }
+        @media (max-width: 900px) {
+            ul { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; }
+            li:nth-child(1) { grid-column: 1 / -1; grid-row: auto; }
+        }
         @media (max-width: 600px) {
-            ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-            li, li:nth-child(4) { grid-column: auto; }
-            li:nth-child(5) { grid-column: 1 / -1; }
+            ul { gap: 12px; }
             a { padding: 16px 14px 14px; border-radius: 18px; }
             .icon { width: 44px; height: 44px; border-radius: 13px; font-size: 24px; margin-bottom: 10px; }
             strong { font-size: 16px; margin-bottom: 4px; }
-            .desc { font-size: 13px; }
             .go { display: none; }
-            header { margin-bottom: 18px; }
-            h1 { font-size: 28px; }
+            .palace { padding: 0; }
+            .palace .text { padding: 14px 16px 16px; }
+            .palace strong { font-size: 20px; }
+            .palace .desc { font-size: 15px; }
+            .palace .go { margin-top: 10px; }
+            header { column-gap: 10px; margin-bottom: 16px; }
+            .logo { grid-row: 1; width: 42px; height: 42px; border-radius: 13px; font-size: 23px; }
+            .account { grid-row: 1; }
+            h1 { font-size: 22px; letter-spacing: -.6px; }
+            header p { grid-column: 1 / -1; margin-top: 10px; font-size: 15px; }
         }
         @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
-        @keyframes float { 50% { transform: translateY(-6px); } }
-        @keyframes shimmer { to { background-position: 300% 0; } }
+        @keyframes walk { to { stroke-dashoffset: -11; } }
         @media (prefers-reduced-motion: reduce) {
             *, *::before { animation: none !important; transition: none !important; }
         }
     </style>
 </head><body>
-<div class="topbar"><div class="account" id="account" hidden>
-    <button id="auth" class="authbtn" aria-expanded="false"></button>
-    <div class="accountmenu" id="accountmenu" hidden>
-        <span class="acctname" id="acctname"></span>
-        <span class="acctemail" id="acctemail"></span>
-        <button class="signout" id="signout">Đăng xuất</button>
-    </div>
-</div></div>
+<div class="wrap">
 <header>
-    <div class="logo">🧠</div>
+    <div class="logo" aria-hidden="true">🧠</div>
     <h1>Khien Memory</h1>
     <p>Luyện trí nhớ bằng hình ảnh và cung điện ký ức</p>
+    <div class="account" id="account" hidden>
+        <button id="auth" class="authbtn" aria-expanded="false"></button>
+        <div class="accountmenu" id="accountmenu" hidden>
+            <span class="acctname" id="acctname"></span>
+            <span class="acctemail" id="acctemail"></span>
+            <button class="signout" id="signout">Đăng xuất</button>
+        </div>
+    </div>
 </header>
 <ul>
-    <li><a class="amber" href="cung-dien-ky-uc.html">
-        <div class="icon">🏠</div>
-        <strong>Cung điện ký ức</strong>
-        <span class="desc">50 điểm nhớ theo hành trình trong nhà</span>
-        <span class="go">Mở <i>→</i></span>
+    <li><a class="amber palace" href="cung-dien-ky-uc.html">
+        <svg viewBox="0 0 560 384" aria-hidden="true">
+            <circle cx="490" cy="42" r="20" fill="#fbbf24"/><path d="M40 92q2-16 18-14 8-16 24-6 16-2 16 20z" fill="white"/>
+            <path d="M0 360H560V384H0z" fill="#86b86b"/><path d="M0 360H150V368H0z" fill="#cbd5e1"/>
+            <rect x="150" y="264" width="140" height="96" rx="0" fill="#fde68a"/><rect x="290" y="264" width="80" height="96" rx="0" fill="#bae6fd"/><rect x="370" y="264" width="160" height="96" rx="0" fill="#fecdd3"/><rect x="150" y="168" width="160" height="96" rx="0" fill="#c7d2fe"/><rect x="310" y="168" width="80" height="96" rx="0" fill="#a5f3fc"/><rect x="390" y="168" width="140" height="96" rx="0" fill="#fbcfe8"/><rect x="150" y="72" width="125" height="96" rx="0" fill="#bbf7d0"/><rect x="275" y="72" width="125" height="96" rx="0" fill="#ddd6fe"/>
+            <path d="M150 72V360M530 168V360M275 72v96M400 72v96M310 168v96M390 168v96M290 264v96M370 264v96" stroke="white" stroke-width="5"/><path d="M147 168H533M147 264H533" stroke="white" stroke-width="7"/><path d="M400 154H530" stroke="white" stroke-width="3"/>
+            <path class="route" d="M85 286 L220 286 L330 286 L450 286 L460 190 L350 190 L230 190 L212 96 L337 96 L465 96" fill="none" stroke="#1d4ed8" stroke-width="3.5" stroke-linecap="round"/>
+            <rect x="24" y="318" width="7" height="42" rx="3" fill="#475569"/><rect x="24" y="322" width="28" height="3" rx="3" fill="#475569"/><rect x="34" y="322" width="3" height="38" rx="1" fill="#64748b"/><rect x="41" y="322" width="3" height="38" rx="1" fill="#64748b"/><rect x="48" y="322" width="3" height="38" rx="1" fill="#64748b"/>
+            <path d="M62 346q2-10 12-11l9-13q2-3 6-3h22q4 0 7 3l10 13q12 1 12 11v5H62z" fill="white" stroke="#94a3b8" stroke-width="2"/><path d="M88 325h10v10H81zM102 325h9l8 10h-17z" fill="#7dd3fc"/><circle cx="80" cy="351" r="8" fill="#334155"/><circle cx="122" cy="351" r="8" fill="#334155"/>
+            <rect x="166" y="322" width="66" height="20" rx="6" fill="#92400e"/><rect x="160" y="334" width="78" height="18" rx="6" fill="#b45309"/><rect x="166" y="352" width="6" height="8" rx="1" fill="#78350f"/><rect x="226" y="352" width="6" height="8" rx="1" fill="#78350f"/><rect x="250" y="320" width="32" height="22" rx="3" fill="#1e293b"/><rect x="253" y="323" width="26" height="16" rx="1" fill="#38bdf8"/><rect x="248" y="346" width="36" height="14" rx="3" fill="#78350f"/>
+            <rect x="338" y="316" width="20" height="24" rx="3" fill="white"/><path d="M306 336h32v6q0 9-11 10v8h-12v-8q-9-3-9-16z" fill="white"/><rect x="334" y="312" width="28" height="5" rx="3" fill="#e2e8f0"/>
+            <rect x="384" y="306" width="34" height="54" rx="3" fill="#f8fafc"/><rect x="384" y="325" width="34" height="2" rx="0" fill="#94a3b8"/><rect x="412" y="312" width="2" height="9" rx="1" fill="#64748b"/><rect x="412" y="331" width="2" height="14" rx="1" fill="#64748b"/><rect x="428" y="328" width="90" height="32" rx="3" fill="#be123c"/><rect x="425" y="323" width="96" height="6" rx="2" fill="#475569"/><rect x="438" y="336" width="26" height="18" rx="3" fill="#1e293b"/><rect x="441" y="339" width="20" height="10" rx="3" fill="#fb923c"/><rect x="484" y="309" width="24" height="14" rx="3" fill="#334155"/><rect x="502" y="304" width="14" height="5" rx="2" fill="#94a3b8"/>
+            <rect x="404" y="214" width="7" height="50" rx="3" fill="#9d174d"/><rect x="408" y="238" width="112" height="18" rx="3" fill="#db2777"/><rect x="412" y="229" width="30" height="12" rx="5" fill="white"/><rect x="514" y="234" width="7" height="30" rx="3" fill="#9d174d"/>
+            <path d="M326 264v-58q0-6 6-6h14" fill="none" stroke="#475569" stroke-width="4"/><path d="M338 202h18l4 7h-26z" fill="#64748b"/><path d="M340 214v7M347 214v7M354 214v7M340 227v7M347 227v7M354 227v7" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round"/><rect x="318" y="256" width="62" height="8" rx="3" fill="white"/>
+            <rect x="162" y="186" width="42" height="36" rx="3" fill="white"/><rect x="165" y="189" width="36" height="30" rx="1" fill="#7dd3fc"/><rect x="181" y="189" width="3" height="30" rx="0" fill="white"/><rect x="218" y="218" width="7" height="46" rx="3" fill="#3730a3"/><rect x="222" y="240" width="76" height="16" rx="3" fill="#4f46e5"/><rect x="270" y="231" width="24" height="12" rx="5" fill="white"/><rect x="294" y="224" width="7" height="40" rx="3" fill="#3730a3"/>
+            <rect x="166" y="134" width="84" height="6" rx="2" fill="#78350f"/><rect x="172" y="140" width="5" height="28" rx="1" fill="#92400e"/><rect x="239" y="140" width="5" height="28" rx="1" fill="#92400e"/><path d="M178 110q24 6 48 0v19q-24 5-48 0z" fill="#1e293b"/><rect x="199" y="129" width="6" height="6" rx="1" fill="#475569"/><path d="M259 150q-9-14 0-26q9 12 0 26" fill="#16a34a"/><rect x="253" y="150" width="12" height="18" rx="3" fill="#ea580c"/>
+            <rect x="296" y="118" width="70" height="24" rx="3" fill="#1e293b"/><rect x="292" y="140" width="78" height="8" rx="1" fill="white"/><rect x="300" y="140" width="4" height="5" rx="0" fill="#1e293b"/><rect x="309" y="140" width="4" height="5" rx="0" fill="#1e293b"/><rect x="318" y="140" width="4" height="5" rx="0" fill="#1e293b"/><rect x="327" y="140" width="4" height="5" rx="0" fill="#1e293b"/><rect x="336" y="140" width="4" height="5" rx="0" fill="#1e293b"/><rect x="345" y="140" width="4" height="5" rx="0" fill="#1e293b"/><rect x="354" y="140" width="4" height="5" rx="0" fill="#1e293b"/><rect x="363" y="140" width="4" height="5" rx="0" fill="#1e293b"/><rect x="297" y="148" width="6" height="20" rx="1" fill="#1e293b"/><rect x="359" y="148" width="6" height="20" rx="1" fill="#1e293b"/><rect x="376" y="130" width="18" height="38" rx="3" fill="#7c3aed"/>
+            <path d="M416 168v-52M516 168v-52" stroke="#64748b" stroke-width="4" stroke-linecap="round"/><path d="M416 120q50 8 100 0" fill="none" stroke="#64748b" stroke-width="2"/><path d="M428 122l8-1 3 4 4-3 9 3-3 9-4-1v16h-14v-17l-4 1z" fill="#f43f5e"/><path d="M460 124h15v26h-6l-2-14-2 14h-6z" fill="#2563eb"/><rect x="484" y="123" width="20" height="24" rx="1" fill="#facc15"/>
+            <path d="M134 74L275 18 416 74z" fill="#c2410c"/><path d="M275 18L416 74H275z" fill="#9a3412"/>
+            <g class="pin"><circle cx="85" cy="286" r="12"/><text x="85" y="290.5">1</text></g><g class="pin"><circle cx="220" cy="286" r="12"/><text x="220" y="290.5">2</text></g><g class="pin"><circle cx="330" cy="286" r="12"/><text x="330" y="290.5">3</text></g><g class="pin"><circle cx="450" cy="286" r="12"/><text x="450" y="290.5">4</text></g><g class="pin"><circle cx="460" cy="190" r="12"/><text x="460" y="194.5">5</text></g><g class="pin"><circle cx="350" cy="190" r="12"/><text x="350" y="194.5">6</text></g><g class="pin"><circle cx="230" cy="190" r="12"/><text x="230" y="194.5">7</text></g><g class="pin"><circle cx="212" cy="96" r="12"/><text x="212" y="100.5">8</text></g><g class="pin"><circle cx="337" cy="96" r="12"/><text x="337" y="100.5">9</text></g><g class="pin"><circle cx="465" cy="96" r="12"/><text x="465" y="100.5">10</text></g>
+        </svg>
+        <div class="text">
+            <strong>Cung điện ký ức</strong>
+            <span class="desc">50 điểm nhớ theo hành trình trong nhà</span>
+            <span class="go">Vào nhà <i>→</i></span>
+        </div>
     </a></li>
     <li><a class="violet" href="pi.html">
         <div class="icon">π</div>
@@ -180,6 +215,7 @@
     </a></li>
 </ul>
 <footer>memory.khien.io.vn</footer>
+</div>
 <script type="module">
     import { mountAccount } from "./assets/js/account.js";
     mountAccount({ title: "Đăng nhập để lưu dữ liệu lên cloud" });
