@@ -147,14 +147,13 @@ select.modebtn:disabled { opacity: .4; cursor: default; }
 }
 
 @media (max-width: 640px) {
-    .stage { flex: none; gap: 10px; padding: 10px 6px 6px; }
+    .stage { flex: 0 1 auto; min-height: 0; gap: 10px; padding: 10px 6px 6px; }
     .track { flex: none; flex-wrap: nowrap; justify-content: flex-start; overflow: auto hidden; padding-bottom: 4px; }
     .chip { flex: none; }
     .controls { flex: 1; display: flex; flex-direction: column; justify-content: center; }
-    .pad { width: 100%; }
-    #keys { grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    #keys { gap: 12px; }
-    #keys .key { height: clamp(74px, 13vh, 104px); font-size: clamp(38px, 6vh, 50px); border-radius: 20px; }
+    .pad { width: 100%; flex: 1; min-height: 0; }
+    #keys { grid-template-columns: repeat(3, 1fr); grid-auto-rows: minmax(0, 1fr); gap: 12px; height: 100%; }
+    #keys .key { height: auto; min-height: 52px; font-size: clamp(32px, 5.5vh, 50px); border-radius: 20px; }
     #keys .key:nth-child(10) { grid-column: 2; grid-row: 4; }
     #keys .del { grid-column: 3; grid-row: 4; font-size: 34px; }
     #keys .voice { grid-column: 1; grid-row: 4; }
