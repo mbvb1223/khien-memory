@@ -135,6 +135,8 @@ const press = label => {
     if (key) restartAnimation(key, "press");
 };
 
+let voiceSettle = () => {};
+
 function typeDigit(d) {
     if (state !== "play") return;
     press(d);
@@ -144,6 +146,7 @@ function typeDigit(d) {
     renderSlot();
     if (typed.length < 2) return;
     const el = $("group").children[slot];
+    voiceSettle();
     if (+typed !== groups[g][slot]) {
         errors++;
         streak = 0;
@@ -425,11 +428,11 @@ function voiceDigits(text) {
     return out;
 }
 
-const STABLE_MS = 650, FLUSH_MS = 200, RESYNC_MS = 1500, HOLD_MS = 250, MAX_BURST = 4;
+const STABLE_MS = 330, FLUSH_MS = 140, RESYNC_MS = 1500, HOLD_MS = 250, MAX_BURST = 4;
 const txOf = r => (r[0] ? r[0].transcript : r.transcript);
 
 function createVoiceInput({ onDigit, gate, onText, setTimer, clearTimer }) {
-    let emitted = "", pending = "", settled = false, timerId = 0;
+    let emitted = "", pending = "", settled = false, timerId = 0, typing = false, settleWanted = false;
     const disarm = () => {
         if (timerId) {
             clearTimer(timerId);
@@ -446,6 +449,13 @@ function createVoiceInput({ onDigit, gate, onText, setTimer, clearTimer }) {
         timerId = 0;
         emitted = pending;
     };
+    const applySettle = () => {
+        settleWanted = false;
+        disarm();
+        if (pending.length > emitted.length) emitted = pending;
+        onText("");
+    };
+    const settle = () => (typing ? (settleWanted = true) : applySettle());
     const commit = () => {
         timerId = 0;
         const suffix = pending.slice(emitted.length);
@@ -462,12 +472,15 @@ function createVoiceInput({ onDigit, gate, onText, setTimer, clearTimer }) {
             return onText("↺ nói lại");
         }
         let k = 0;
+        typing = true;
         while (k < suffix.length && gate() === "play") {
             onDigit(suffix[k]);
             k++;
         }
+        typing = false;
         emitted += suffix.slice(0, k);
         if (k < suffix.length) timerId = setTimer(commit, HOLD_MS);
+        if (settleWanted) applySettle();
     };
     const push = e => {
         const rs = e.results, n = rs.length;
@@ -502,7 +515,7 @@ function createVoiceInput({ onDigit, gate, onText, setTimer, clearTimer }) {
         clearTimer(timerId);
         timerId = setTimer(commit, FLUSH_MS);
     };
-    return { push, reset, flush };
+    return { push, reset, flush, settle };
 }
 
 const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -515,6 +528,10 @@ const voiceIn = createVoiceInput({
     setTimer: (f, ms) => setTimeout(f, ms),
     clearTimer: clearTimeout,
 });
+voiceSettle = () => {
+    voiceIn.settle();
+    if (listening && rec && !micArming && now() - startedAt > 800) rec.abort();
+};
 
 function startRec() {
     startedAt = now();
