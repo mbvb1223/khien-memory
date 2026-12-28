@@ -407,7 +407,7 @@ $("keys").append(del);
 const VOICE_WORDS = {
     khong: 0, hong: 0, ko: 0, linh: 0,
     mot: 1, hai: 2, ba: 3, bon: 4, tu: 4,
-    nam: 5, lam: 5, nham: 5, sau: 6, bay: 7, tam: 8, chin: 9,
+    nam: 5, nay: 5, lam: 5, nham: 5, sau: 6, bay: 7, tam: 8, chin: 9, chinh: 9,
 };
 const bare = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d");
 
@@ -429,187 +429,127 @@ function voiceDigits(text) {
 }
 
 const STABLE_MS = 330, FLUSH_MS = 140, RESYNC_MS = 1500, HOLD_MS = 250, MAX_BURST = 4;
-const txOf = r => (r[0] ? r[0].transcript : r.transcript);
 
-function createVoiceInput({ onDigit, gate, onText, setTimer, clearTimer }) {
-    let emitted = "", pending = "", settled = false, timerId = 0, typing = false, settleWanted = false;
+function createVoiceInput({ onDigit, gate, onText }) {
+    let emitted = "", pending = "", timerId = 0;
+    const arm = (fn, ms) => {
+        clearTimeout(timerId);
+        timerId = setTimeout(fn, ms);
+    };
     const disarm = () => {
-        if (timerId) {
-            clearTimer(timerId);
-            timerId = 0;
-        }
-    };
-    const reset = () => {
-        emitted = "";
-        pending = "";
-        settled = false;
-        disarm();
-    };
-    const absorb = () => {
+        clearTimeout(timerId);
         timerId = 0;
+    };
+    const sync = () => {
+        disarm();
         emitted = pending;
     };
-    const applySettle = () => {
-        settleWanted = false;
-        disarm();
-        if (pending.length > emitted.length) emitted = pending;
-        onText("");
-    };
-    const settle = () => (typing ? (settleWanted = true) : applySettle());
     const commit = () => {
         timerId = 0;
         const suffix = pending.slice(emitted.length);
         if (!suffix || suffix.length % 2) return;
         const where = gate();
-        if (where === "drop") return absorb();
+        if (where === "drop") return sync();
         if (where === "hold") {
             onText("⏸ " + suffix);
-            timerId = setTimer(commit, HOLD_MS);
-            return;
+            return arm(commit, HOLD_MS);
         }
-        if (suffix.length > MAX_BURST) {
-            absorb();
-            return onText("↺ nói lại");
-        }
-        let k = 0;
-        typing = true;
-        while (k < suffix.length && gate() === "play") {
-            onDigit(suffix[k]);
-            k++;
-        }
-        typing = false;
-        emitted += suffix.slice(0, k);
-        if (k < suffix.length) timerId = setTimer(commit, HOLD_MS);
-        if (settleWanted) applySettle();
+        emitted = pending;
+        if (suffix.length > MAX_BURST) return onText("↺ nói lại");
+        for (const d of suffix) onDigit(d);
     };
-    const push = e => {
-        const rs = e.results, n = rs.length;
-        if (!n) return;
-        let digits = "", allFinal = true;
-        for (let i = 0; i < n; i++) {
-            digits += voiceDigits(txOf(rs[i]).trim());
-            if (!rs[i].isFinal) allFinal = false;
-        }
-        onText(txOf(rs[n - 1]).trim());
-        if (digits === pending && allFinal === settled) return;
-        settled = allFinal;
-        disarm();
-        if (!digits.startsWith(emitted)) {
+    return {
+        push(e) {
+            const rs = e.results, n = rs.length;
+            if (!n) return;
+            let digits = "";
+            for (let i = 0; i < n; i++) digits += voiceDigits(rs[i][0].transcript);
+            const final = rs[n - 1].isFinal;
+            onText(rs[n - 1][0].transcript.trim());
+            if (digits === pending && !final) return;
             pending = digits;
-            if (emitted.startsWith(digits)) return;
-            emitted = digits;
-            return onText("↺ nói lại");
-        }
-        pending = digits;
-        const suffix = digits.slice(emitted.length);
-        if (!suffix) return;
-        if (suffix.length % 2) {
-            if (allFinal) timerId = setTimer(absorb, RESYNC_MS);
-            return;
-        }
-        if (allFinal) return commit();
-        timerId = setTimer(commit, STABLE_MS);
+            disarm();
+            if (!digits.startsWith(emitted)) {
+                if (emitted.startsWith(digits)) return;
+                emitted = digits;
+                return onText("↺ nói lại");
+            }
+            const suffix = digits.slice(emitted.length);
+            if (!suffix) return;
+            if (suffix.length % 2) return arm(() => {
+                sync();
+                onText("↺ nghe thiếu, nói lại");
+            }, RESYNC_MS);
+            if (final) return commit();
+            arm(commit, STABLE_MS);
+        },
+        flush() {
+            if (timerId) arm(commit, FLUSH_MS);
+        },
+        settle() {
+            sync();
+            onText("");
+        },
+        reset() {
+            disarm();
+            emitted = pending = "";
+        },
     };
-    const flush = () => {
-        if (!timerId || pending.length - emitted.length < 2 || (pending.length - emitted.length) % 2) return;
-        clearTimer(timerId);
-        timerId = setTimer(commit, FLUSH_MS);
-    };
-    return { push, reset, flush, settle };
 }
 
 const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
-let rec = null, listening = false, heardAt = 0, restartAt = 0, restarts = 0, startedAt = 0, micArming = false;
 const HOLD_STATES = { count: 1, reveal: 1, room: 1 };
+let rec = null, listening = false, heardAt = 0, startedAt = 0, restarts = 0;
 const voiceIn = createVoiceInput({
     onDigit: typeDigit,
     gate: () => (state === "play" ? "play" : HOLD_STATES[state] ? "hold" : "drop"),
     onText: showHeard,
-    setTimer: (f, ms) => setTimeout(f, ms),
-    clearTimer: clearTimeout,
 });
 voiceSettle = () => {
     voiceIn.settle();
-    if (listening && rec && !micArming && now() - startedAt > 800) rec.abort();
+    if (listening && now() - startedAt > 800) rec.abort();
 };
 
 function startRec() {
     startedAt = now();
     voiceIn.reset();
-    rec.start();
-}
-
-function restartRec() {
-    if (!listening || !rec) return;
-    restarts = now() - startedAt < 500 ? restarts + 1 : 0;
-    if (restarts > 5) return setVoice(false);
-    const mine = rec;
     try {
-        startRec();
+        rec.start();
     } catch {
-        restartAt = setTimeout(() => {
-            restartAt = 0;
-            if (!listening || rec !== mine) return;
-            try {
-                startRec();
-            } catch {
-                setVoice(false);
-            }
-        }, 0);
+        setVoice(false);
     }
 }
 
 function setVoice(on) {
     if (!Rec || on === listening) return;
-    clearTimeout(restartAt);
-    restartAt = 0;
+    listening = on;
+    $("voice").classList.toggle("on", on);
+    $("voice").setAttribute("aria-pressed", String(on));
+    $("voice").blur();
     if (!on) {
-        listening = false;
-        micArming = false;
-        if (rec) {
-            rec.onstart = rec.onresult = rec.onspeechend = rec.onend = rec.onerror = null;
-            rec.abort();
-        }
+        rec.onresult = rec.onspeechend = rec.onend = rec.onerror = null;
+        rec.abort();
         rec = null;
         voiceIn.reset();
-        $("voice").classList.remove("on");
-        $("voice").setAttribute("aria-pressed", "false");
-        $("voice").blur();
-        showHeard("");
-        return;
+        return showHeard("");
     }
-    listening = true;
     restarts = 0;
-    micArming = true;
     rec = new Rec();
     rec.lang = "vi-VN";
     rec.continuous = true;
     rec.interimResults = true;
-    rec.onstart = () => {
-        micArming = false;
-        voiceIn.reset();
-    };
     rec.onresult = e => voiceIn.push(e);
     rec.onspeechend = () => voiceIn.flush();
     rec.onend = () => {
-        micArming = false;
-        restartRec();
+        if (!listening) return;
+        restarts = now() - startedAt < 400 ? restarts + 1 : 0;
+        if (restarts > 5) return setVoice(false);
+        startRec();
     };
     rec.onerror = e => {
-        micArming = false;
         if (e.error === "not-allowed" || e.error === "service-not-allowed") setVoice(false);
     };
-    try {
-        startRec();
-    } catch {
-        listening = false;
-        micArming = false;
-        rec = null;
-        return;
-    }
-    $("voice").classList.add("on");
-    $("voice").setAttribute("aria-pressed", "true");
-    $("voice").blur();
+    startRec();
 }
 
 function showHeard(text) {
