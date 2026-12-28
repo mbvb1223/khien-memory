@@ -406,16 +406,22 @@ const VOICE_WORDS = {
 const bare = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d");
 
 function voiceDigits(text) {
+    const words = bare(text.toLowerCase()).replace(/[^a-z0-9\s]/g, " ").split(/\s+/);
     let out = "";
-    for (const w of bare(text.toLowerCase()).replace(/[^a-z0-9\s]/g, " ").split(/\s+/)) {
-        if (/^\d+$/.test(w)) out += w;
-        else if (VOICE_WORDS[w] !== undefined) out += VOICE_WORDS[w];
-    }
+    words.forEach((w, i) => {
+        if (/^\d+$/.test(w)) return (out += w);
+        if (w === "muoi" || w === "mui") {
+            if (VOICE_WORDS[words[i - 1]] === undefined) out += "1";
+            if (VOICE_WORDS[words[i + 1]] === undefined) out += "0";
+            return;
+        }
+        if (VOICE_WORDS[w] !== undefined) out += VOICE_WORDS[w];
+    });
     return out;
 }
 
 const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
-let rec = null, listening = false, heardAt = 0, resultAt = -1;
+let rec = null, listening = false, heardAt = 0, seen = [];
 
 function setVoice(on) {
     if (!Rec) return;
@@ -430,17 +436,21 @@ function setVoice(on) {
         return;
     }
     rec = new Rec();
-    resultAt = -1;
+    seen = [];
     rec.lang = "vi-VN";
     rec.continuous = true;
     rec.interimResults = true;
+    rec.onstart = () => (seen = []);
     rec.onresult = e => {
         for (let i = e.resultIndex; i < e.results.length; i++) {
             const r = e.results[i];
-            showHeard(r[0].transcript.trim());
-            if (!r.isFinal || i <= resultAt) continue;
-            resultAt = i;
-            for (const d of voiceDigits(r[0].transcript)) typeDigit(d);
+            const prev = seen[i] || { digits: "", done: false };
+            if (prev.done) continue;
+            const text = r[0].transcript.trim();
+            const digits = voiceDigits(text);
+            showHeard(text);
+            if (digits.startsWith(prev.digits)) for (const d of digits.slice(prev.digits.length)) typeDigit(d);
+            seen[i] = { digits, done: r.isFinal };
         }
     };
     rec.onend = () => listening && setTimeout(() => {
@@ -463,8 +473,15 @@ function showHeard(text) {
 }
 
 if (Rec) {
-    $("voice").hidden = false;
-    $("voice").onclick = () => setVoice(!listening);
+    const mic = document.createElement("button");
+    mic.className = "key voice";
+    mic.id = "voice";
+    mic.textContent = "🎤";
+    mic.title = "Nhập bằng giọng nói (V)";
+    mic.setAttribute("aria-label", "Nhập bằng giọng nói");
+    mic.setAttribute("aria-pressed", "false");
+    mic.onclick = () => setVoice(!listening);
+    $("keys").append(mic);
 }
 
 $("lives").append(...range(1, LIVES).map(() => Object.assign(document.createElement("i"), { className: "life", textContent: "♥" })));

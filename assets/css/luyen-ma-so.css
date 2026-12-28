@@ -74,7 +74,18 @@ select.modebtn:disabled { opacity: .4; cursor: default; }
     color: #fbbf24; text-shadow: 0 0 24px #f59e0b; animation: tick .35s cubic-bezier(.2,.9,.3,1.4);
 }
 
-#voice.on { border-color: #f43f5e; color: #fff; background: #f43f5e33; animation: mic 1.4s ease-in-out infinite; }
+#keys .del {
+    color: #fbcfe8;
+    background: linear-gradient(180deg, #3b1330, #240c1d) padding-box, linear-gradient(135deg, #f0abfc77, #f43f5e99) border-box;
+}
+#keys .voice {
+    grid-column: 6; grid-row: 2;
+    background: linear-gradient(180deg, #0f3a2f, #08231c) padding-box, linear-gradient(135deg, #4ade8099, #22d3ee99) border-box;
+}
+#keys .voice.on {
+    background: linear-gradient(180deg, #4c0519, #2a0410) padding-box, linear-gradient(135deg, #fb7185, #f43f5e) border-box;
+    animation: mic 1.4s ease-in-out infinite;
+}
 .heard {
     min-height: 20px; padding: 3px 12px; border-radius: 99px; background: #ffffff10;
     font: 700 13px system-ui, sans-serif; color: #67e8f9; letter-spacing: .5px;
@@ -101,7 +112,7 @@ select.modebtn:disabled { opacity: .4; cursor: default; }
     border: 2px solid #67e8f9; box-shadow: 0 0 16px #22d3ee, inset 0 0 12px #a855f788;
     animation: ring .45s ease-out forwards;
 }
-#keys .del { grid-column: 6; grid-row: 1 / span 2; width: auto; height: auto; font-size: clamp(28px, 4.4vh, 38px); }
+#keys .del { grid-column: 6; grid-row: 1; width: auto; height: auto; font-size: clamp(28px, 4.4vh, 38px); }
 
 .result { grid-template-columns: repeat(4, 1fr); }
 .result b { font-size: 22px; }
@@ -144,6 +155,7 @@ select.modebtn:disabled { opacity: .4; cursor: default; }
     #keys { grid-template-columns: repeat(3, 1fr); gap: 10px; }
     #keys { gap: 12px; }
     #keys .key { height: clamp(74px, 13vh, 104px); font-size: clamp(38px, 6vh, 50px); border-radius: 20px; }
-    #keys .key:nth-child(10) { grid-column: 1 / span 2; }
-    #keys .del { grid-column: 3; grid-row: auto; font-size: 34px; }
+    #keys .key:nth-child(10) { grid-column: 2; grid-row: 4; }
+    #keys .del { grid-column: 3; grid-row: 4; font-size: 34px; }
+    #keys .voice { grid-column: 1; grid-row: 4; }
 }
