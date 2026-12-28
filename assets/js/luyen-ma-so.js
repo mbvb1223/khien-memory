@@ -181,6 +181,7 @@ function reveal(el, code, ok) {
 }
 
 function groupDone(ok) {
+    typed = "";
     const spent = timeSpent() - groupStart;
     const chip = chipOf(g);
     chip.classList.remove("current");
@@ -339,14 +340,16 @@ function setPaused(on) {
     } else {
         runningSince = now();
     }
+    if (on) typed = "";
     state = on ? "paused" : "play";
     $("paused").hidden = !on;
     $("pause").textContent = on ? "▶" : "⏸";
     $("pause").blur();
+    renderSlot();
     if (on) $("resume").focus({ preventScroll: true });
 }
 
-const pauseIfAway = () => (document.hidden || !document.hasFocus()) && setPaused(true);
+const pauseIfAway = () => !micArming && (document.hidden || !document.hasFocus()) && setPaused(true);
 
 function setText(el, text) {
     if (el.textContent !== text) el.textContent = text;
@@ -399,69 +402,197 @@ del.setAttribute("aria-label", "Xóa");
 del.onclick = backspace;
 $("keys").append(del);
 const VOICE_WORDS = {
-    khong: 0, hong: 0, ko: 0, o: 0, le: 0, linh: 0,
-    mot: 1, moc: 1, hai: 2, ai: 2, ba: 3, bo: 3, bon: 4, tu: 4, bun: 4,
-    nam: 5, lam: 5, sau: 6, xau: 6, bay: 7, bai: 7, tam: 8, dam: 8, chin: 9, chim: 9,
+    khong: 0, hong: 0, ko: 0, linh: 0,
+    mot: 1, hai: 2, ba: 3, bon: 4, tu: 4,
+    nam: 5, lam: 5, nham: 5, sau: 6, bay: 7, tam: 8, chin: 9,
 };
 const bare = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d");
+
+const isDigitWord = w => w !== undefined && (VOICE_WORDS[w] !== undefined || /^\d+$/.test(w));
 
 function voiceDigits(text) {
     const words = bare(text.toLowerCase()).replace(/[^a-z0-9\s]/g, " ").split(/\s+/);
     let out = "";
-    words.forEach((w, i) => {
-        if (/^\d+$/.test(w)) return (out += w);
-        if (w === "muoi" || w === "mui") {
-            if (VOICE_WORDS[words[i - 1]] === undefined) out += "1";
-            if (VOICE_WORDS[words[i + 1]] === undefined) out += "0";
-            return;
+    for (let i = 0; i < words.length; i++) {
+        const w = words[i];
+        if (/^\d{1,2}$/.test(w)) out += w;
+        else if (VOICE_WORDS[w] !== undefined) out += VOICE_WORDS[w];
+        else if (w === "muoi" || w === "mui") {
+            if (!isDigitWord(words[i - 1])) out += "1";
+            if (!isDigitWord(words[i + 1])) out += "0";
         }
-        if (VOICE_WORDS[w] !== undefined) out += VOICE_WORDS[w];
-    });
+    }
     return out;
 }
 
+const STABLE_MS = 650, FLUSH_MS = 200, RESYNC_MS = 1500, HOLD_MS = 250, MAX_BURST = 4;
+const txOf = r => (r[0] ? r[0].transcript : r.transcript);
+
+function createVoiceInput({ onDigit, gate, onText, setTimer, clearTimer }) {
+    let emitted = "", pending = "", settled = false, timerId = 0;
+    const disarm = () => {
+        if (timerId) {
+            clearTimer(timerId);
+            timerId = 0;
+        }
+    };
+    const reset = () => {
+        emitted = "";
+        pending = "";
+        settled = false;
+        disarm();
+    };
+    const absorb = () => {
+        timerId = 0;
+        emitted = pending;
+    };
+    const commit = () => {
+        timerId = 0;
+        const suffix = pending.slice(emitted.length);
+        if (!suffix || suffix.length % 2) return;
+        const where = gate();
+        if (where === "drop") return absorb();
+        if (where === "hold") {
+            onText("⏸ " + suffix);
+            timerId = setTimer(commit, HOLD_MS);
+            return;
+        }
+        if (suffix.length > MAX_BURST) {
+            absorb();
+            return onText("↺ nói lại");
+        }
+        let k = 0;
+        while (k < suffix.length && gate() === "play") {
+            onDigit(suffix[k]);
+            k++;
+        }
+        emitted += suffix.slice(0, k);
+        if (k < suffix.length) timerId = setTimer(commit, HOLD_MS);
+    };
+    const push = e => {
+        const rs = e.results, n = rs.length;
+        if (!n) return;
+        let digits = "", allFinal = true;
+        for (let i = 0; i < n; i++) {
+            digits += voiceDigits(txOf(rs[i]).trim());
+            if (!rs[i].isFinal) allFinal = false;
+        }
+        onText(txOf(rs[n - 1]).trim());
+        if (digits === pending && allFinal === settled) return;
+        settled = allFinal;
+        disarm();
+        if (!digits.startsWith(emitted)) {
+            pending = digits;
+            if (emitted.startsWith(digits)) return;
+            emitted = digits;
+            return onText("↺ nói lại");
+        }
+        pending = digits;
+        const suffix = digits.slice(emitted.length);
+        if (!suffix) return;
+        if (suffix.length % 2) {
+            if (allFinal) timerId = setTimer(absorb, RESYNC_MS);
+            return;
+        }
+        if (allFinal) return commit();
+        timerId = setTimer(commit, STABLE_MS);
+    };
+    const flush = () => {
+        if (!timerId || pending.length - emitted.length < 2 || (pending.length - emitted.length) % 2) return;
+        clearTimer(timerId);
+        timerId = setTimer(commit, FLUSH_MS);
+    };
+    return { push, reset, flush };
+}
+
 const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
-let rec = null, listening = false, heardAt = 0, seen = [];
+let rec = null, listening = false, heardAt = 0, restartAt = 0, restarts = 0, startedAt = 0, micArming = false;
+const HOLD_STATES = { count: 1, reveal: 1, room: 1 };
+const voiceIn = createVoiceInput({
+    onDigit: typeDigit,
+    gate: () => (state === "play" ? "play" : HOLD_STATES[state] ? "hold" : "drop"),
+    onText: showHeard,
+    setTimer: (f, ms) => setTimeout(f, ms),
+    clearTimer: clearTimeout,
+});
+
+function startRec() {
+    startedAt = now();
+    voiceIn.reset();
+    rec.start();
+}
+
+function restartRec() {
+    if (!listening || !rec) return;
+    restarts = now() - startedAt < 500 ? restarts + 1 : 0;
+    if (restarts > 5) return setVoice(false);
+    const mine = rec;
+    try {
+        startRec();
+    } catch {
+        restartAt = setTimeout(() => {
+            restartAt = 0;
+            if (!listening || rec !== mine) return;
+            try {
+                startRec();
+            } catch {
+                setVoice(false);
+            }
+        }, 0);
+    }
+}
 
 function setVoice(on) {
-    if (!Rec) return;
-    listening = on;
-    $("voice").classList.toggle("on", on);
-    $("voice").setAttribute("aria-pressed", String(on));
-    $("voice").blur();
+    if (!Rec || on === listening) return;
+    clearTimeout(restartAt);
+    restartAt = 0;
     if (!on) {
-        rec?.abort();
+        listening = false;
+        micArming = false;
+        if (rec) {
+            rec.onstart = rec.onresult = rec.onspeechend = rec.onend = rec.onerror = null;
+            rec.abort();
+        }
         rec = null;
+        voiceIn.reset();
+        $("voice").classList.remove("on");
+        $("voice").setAttribute("aria-pressed", "false");
+        $("voice").blur();
         showHeard("");
         return;
     }
+    listening = true;
+    restarts = 0;
+    micArming = true;
     rec = new Rec();
-    seen = [];
     rec.lang = "vi-VN";
     rec.continuous = true;
     rec.interimResults = true;
-    rec.onstart = () => (seen = []);
-    rec.onresult = e => {
-        for (let i = e.resultIndex; i < e.results.length; i++) {
-            const r = e.results[i];
-            const prev = seen[i] || { digits: "", done: false };
-            if (prev.done) continue;
-            const text = r[0].transcript.trim();
-            const digits = voiceDigits(text);
-            showHeard(text);
-            if (digits.startsWith(prev.digits)) for (const d of digits.slice(prev.digits.length)) typeDigit(d);
-            seen[i] = { digits, done: r.isFinal };
-        }
+    rec.onstart = () => {
+        micArming = false;
+        voiceIn.reset();
     };
-    rec.onend = () => listening && setTimeout(() => {
-        try {
-            rec?.start();
-        } catch {}
-    }, 200);
+    rec.onresult = e => voiceIn.push(e);
+    rec.onspeechend = () => voiceIn.flush();
+    rec.onend = () => {
+        micArming = false;
+        restartRec();
+    };
     rec.onerror = e => {
+        micArming = false;
         if (e.error === "not-allowed" || e.error === "service-not-allowed") setVoice(false);
     };
-    rec.start();
+    try {
+        startRec();
+    } catch {
+        listening = false;
+        micArming = false;
+        rec = null;
+        return;
+    }
+    $("voice").classList.add("on");
+    $("voice").setAttribute("aria-pressed", "true");
+    $("voice").blur();
 }
 
 function showHeard(text) {
@@ -494,7 +625,7 @@ $("mute").onclick = () => {
     $("mute").textContent = SFX.toggle() ? "🔇" : "🔊";
     $("mute").blur();
 };
-addEventListener("blur", () => setPaused(true));
+addEventListener("blur", () => micArming || setPaused(true));
 document.addEventListener("visibilitychange", () => document.hidden && setPaused(true));
 addEventListener("keydown", e => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
