@@ -80,11 +80,11 @@ select.modebtn:disabled { opacity: .4; cursor: default; }
 }
 #keys .voice {
     grid-column: 6; grid-row: 2;
-    background: linear-gradient(180deg, #0f3a2f, #08231c) padding-box, linear-gradient(135deg, #4ade8099, #22d3ee99) border-box;
+    background: linear-gradient(180deg, #3a2a0c, #231907) padding-box, linear-gradient(135deg, #fbbf2499, #f9731699) border-box;
 }
 #keys .voice.on {
-    background: linear-gradient(180deg, #4c0519, #2a0410) padding-box, linear-gradient(135deg, #fb7185, #f43f5e) border-box;
-    animation: mic 1.4s ease-in-out infinite;
+    background: linear-gradient(180deg, #06403a, #04231f) padding-box, linear-gradient(135deg, #5eead4, #22d3ee) border-box;
+    animation: mic .7s ease-in-out infinite;
 }
 .heard {
     min-height: 20px; padding: 3px 12px; border-radius: 99px; background: #ffffff10;
@@ -124,7 +124,7 @@ select.modebtn:disabled { opacity: .4; cursor: default; }
 .history tbody tr:first-child td { color: #67e8f9; }
 
 @keyframes pulse { 50% { box-shadow: 0 0 0 1px #22d3ee, 0 0 4px #22d3ee44; } }
-@keyframes mic { 0%, 100% { box-shadow: 0 0 0 0 #f43f5e55; } 50% { box-shadow: 0 0 16px 2px #f43f5eaa; } }
+@keyframes mic { 0%, 100% { box-shadow: 0 0 0 0 #22d3ee44; } 50% { box-shadow: 0 0 22px 3px #5eead4cc; } }
 @keyframes tick { from { transform: scale(.6); opacity: 0; } }
 @keyframes press {
     25% {
