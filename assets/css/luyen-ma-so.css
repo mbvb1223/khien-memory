@@ -24,8 +24,13 @@ select.modebtn:disabled { opacity: .4; cursor: default; }
 }
 .chip i { font-style: normal; font-size: 11px; font-weight: 600; max-width: 90px; text-align: center; line-height: 1.2; min-height: 13px; }
 .chip.current {
-    color: #fff; border-color: #22d3ee; background: #22d3ee22;
-    box-shadow: 0 0 0 1px #22d3ee, 0 0 18px #22d3ee88; animation: pulse 1.2s ease-in-out infinite;
+    position: relative; color: #fff; border-color: #22d3ee; background: #22d3ee22;
+    box-shadow: 0 0 0 1px #22d3ee;
+}
+.chip.current::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    box-shadow: 0 0 18px #22d3ee88;
+    animation: glow 1.2s ease-in-out infinite;
 }
 .chip.ok, .chip.miss { color: #fff; animation: pop-in .35s cubic-bezier(.3,1.5,.5,1); }
 .chip.ok { background: #22c55e2e; border-color: #4ade8077; }
@@ -84,7 +89,11 @@ select.modebtn:disabled { opacity: .4; cursor: default; }
 }
 #keys .voice.on {
     background: linear-gradient(180deg, #06403a, #04231f) padding-box, linear-gradient(135deg, #5eead4, #22d3ee) border-box;
-    animation: mic .7s ease-in-out infinite;
+}
+#keys .voice.on::after {
+    content: ""; position: absolute; inset: -2px; border-radius: inherit; pointer-events: none;
+    box-shadow: 0 0 22px 3px #5eead4cc;
+    animation: glow .7s ease-in-out infinite;
 }
 .heard {
     min-height: 20px; padding: 3px 12px; border-radius: 99px; background: #ffffff10;
@@ -123,8 +132,7 @@ select.modebtn:disabled { opacity: .4; cursor: default; }
 .history td { padding: 6px 4px; border-top: 1px solid #ffffff12; font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
 .history tbody tr:first-child td { color: #67e8f9; }
 
-@keyframes pulse { 50% { box-shadow: 0 0 0 1px #22d3ee, 0 0 4px #22d3ee44; } }
-@keyframes mic { 0%, 100% { box-shadow: 0 0 0 0 #22d3ee44; } 50% { box-shadow: 0 0 22px 3px #5eead4cc; } }
+@keyframes glow { 50% { opacity: .25; } }
 @keyframes tick { from { transform: scale(.6); opacity: 0; } }
 @keyframes press {
     25% {
