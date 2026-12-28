@@ -1,5 +1,5 @@
 const PER_POINT = 5;
-const LIMITS = [10, 15, 20, 30, 45];
+const LIMITS = [10, 15, 20, 30, 45, 60];
 const LIVES = 3;
 const SETTINGS_KEY = "nho-pi-diem-settings";
 const HISTORY_KEY = "nho-pi-diem-history";
@@ -206,7 +206,9 @@ function groupDone(ok) {
     hud();
     renderSlot();
     if (ok) {
-        timer = setTimeout(advance, 700);
+        elapsed = timeSpent();
+        runningSince = 0;
+        timer = setTimeout(advance, 2000);
         return;
     }
     elapsed = timeSpent();
@@ -218,10 +220,8 @@ function groupDone(ok) {
 }
 
 function advance() {
-    if (state === "review") {
-        $("next").hidden = true;
-        runningSince = now();
-    }
+    if (state === "review") $("next").hidden = true;
+    if (!runningSince) runningSince = now();
     state = "play";
     g++;
     hud();
@@ -253,7 +253,7 @@ function enterRoom() {
         runningSince = now();
         showGroup();
         pauseIfAway();
-    }, 2000);
+    }, 4000);
 }
 
 function finish() {
