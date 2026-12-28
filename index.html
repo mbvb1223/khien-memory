@@ -93,7 +93,15 @@
         .route { stroke-dasharray: 2 9; animation: walk 1.6s linear infinite; }
         .pin circle { fill: #2563eb; stroke: white; stroke-width: 2.5; }
         .pin text { fill: white; font: 700 13px system-ui, sans-serif; text-anchor: middle; }
-        footer { margin-top: 24px; font-size: 13px; text-align: center; color: #64748b; animation: rise .6s .4s ease-out both; }
+        footer {
+            margin: 40px 0 calc(12px + env(safe-area-inset-bottom));
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            padding: 16px 22px; border-radius: 20px;
+            background: linear-gradient(120deg, #1e1b4b, #0f2a43);
+            font-size: 13px; color: #a5b4cf; animation: rise .6s .4s ease-out both;
+        }
+        footer b { color: #e9e5ff; font-size: 14px; letter-spacing: -.2px; }
+        .dot { width: 4px; height: 4px; border-radius: 50%; background: #64748b; }
         .account { position: relative; z-index: 5; font-size: 13px; }
         .authbtn {
             display: flex; align-items: center; gap: 10px; height: 42px; cursor: pointer;
@@ -139,6 +147,7 @@
             .account { grid-row: 1; }
             h1 { font-size: 22px; letter-spacing: -.6px; }
             header p { grid-column: 1 / -1; margin-top: 10px; font-size: 15px; }
+            footer { margin-top: 28px; padding: 14px 16px; border-radius: 16px; }
         }
         @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
         @keyframes walk { to { stroke-dashoffset: -11; } }
@@ -214,7 +223,11 @@
         <span class="go">Mở <i>→</i></span>
     </a></li>
 </ul>
-<footer>memory.khien.io.vn</footer>
+<footer>
+    <b>Khien Memory</b>
+    <span class="dot" aria-hidden="true"></span>
+    <span>memory.khien.io.vn</span>
+</footer>
 </div>
 <script type="module">
     import { mountAccount } from "./assets/js/account.js";
