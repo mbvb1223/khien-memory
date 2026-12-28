@@ -74,6 +74,13 @@ select.modebtn:disabled { opacity: .4; cursor: default; }
     color: #fbbf24; text-shadow: 0 0 24px #f59e0b; animation: tick .35s cubic-bezier(.2,.9,.3,1.4);
 }
 
+#voice.on { border-color: #f43f5e; color: #fff; background: #f43f5e33; animation: mic 1.4s ease-in-out infinite; }
+.heard {
+    min-height: 20px; padding: 3px 12px; border-radius: 99px; background: #ffffff10;
+    font: 700 13px system-ui, sans-serif; color: #67e8f9; letter-spacing: .5px;
+}
+.heard[hidden] { display: none; }
+
 .timer { --p: 0; position: relative; width: min(780px, 100%); height: 22px; border-radius: 99px; background: #ffffff10; overflow: hidden; }
 .timer i {
     position: absolute; inset: 0; transform-origin: left; transform: scaleX(calc(1 - var(--p)));
@@ -106,6 +113,7 @@ select.modebtn:disabled { opacity: .4; cursor: default; }
 .history tbody tr:first-child td { color: #67e8f9; }
 
 @keyframes pulse { 50% { box-shadow: 0 0 0 1px #22d3ee, 0 0 4px #22d3ee44; } }
+@keyframes mic { 0%, 100% { box-shadow: 0 0 0 0 #f43f5e55; } 50% { box-shadow: 0 0 16px 2px #f43f5eaa; } }
 @keyframes tick { from { transform: scale(.6); opacity: 0; } }
 @keyframes press {
     25% {

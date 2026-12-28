@@ -398,6 +398,75 @@ del.textContent = "⌫";
 del.setAttribute("aria-label", "Xóa");
 del.onclick = backspace;
 $("keys").append(del);
+const VOICE_WORDS = {
+    khong: 0, hong: 0, ko: 0, o: 0, le: 0, linh: 0,
+    mot: 1, moc: 1, hai: 2, ai: 2, ba: 3, bo: 3, bon: 4, tu: 4, bun: 4,
+    nam: 5, lam: 5, sau: 6, xau: 6, bay: 7, bai: 7, tam: 8, dam: 8, chin: 9, chim: 9,
+};
+const bare = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d");
+
+function voiceDigits(text) {
+    let out = "";
+    for (const w of bare(text.toLowerCase()).replace(/[^a-z0-9\s]/g, " ").split(/\s+/)) {
+        if (/^\d+$/.test(w)) out += w;
+        else if (VOICE_WORDS[w] !== undefined) out += VOICE_WORDS[w];
+    }
+    return out;
+}
+
+const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, listening = false, heardAt = 0, resultAt = -1;
+
+function setVoice(on) {
+    if (!Rec) return;
+    listening = on;
+    $("voice").classList.toggle("on", on);
+    $("voice").setAttribute("aria-pressed", String(on));
+    $("voice").blur();
+    if (!on) {
+        rec?.abort();
+        rec = null;
+        showHeard("");
+        return;
+    }
+    rec = new Rec();
+    resultAt = -1;
+    rec.lang = "vi-VN";
+    rec.continuous = true;
+    rec.interimResults = true;
+    rec.onresult = e => {
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+            const r = e.results[i];
+            showHeard(r[0].transcript.trim());
+            if (!r.isFinal || i <= resultAt) continue;
+            resultAt = i;
+            for (const d of voiceDigits(r[0].transcript)) typeDigit(d);
+        }
+    };
+    rec.onend = () => listening && setTimeout(() => {
+        try {
+            rec?.start();
+        } catch {}
+    }, 200);
+    rec.onerror = e => {
+        if (e.error === "not-allowed" || e.error === "service-not-allowed") setVoice(false);
+    };
+    rec.start();
+}
+
+function showHeard(text) {
+    const el = $("heard");
+    el.textContent = text;
+    el.hidden = !text;
+    clearTimeout(heardAt);
+    if (text) heardAt = setTimeout(() => (el.hidden = true), 2500);
+}
+
+if (Rec) {
+    $("voice").hidden = false;
+    $("voice").onclick = () => setVoice(!listening);
+}
+
 $("lives").append(...range(1, LIVES).map(() => Object.assign(document.createElement("i"), { className: "life", textContent: "♥" })));
 $("again").onclick = start;
 $("next").onclick = () => state === "review" && advance();
@@ -413,12 +482,13 @@ document.addEventListener("visibilitychange", () => document.hidden && setPaused
 addEventListener("keydown", e => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
     if (e.target.tagName === "SELECT") {
-        if (!/^([0-9pPrR]|Escape|Backspace)$/.test(e.key)) return;
+        if (!/^([0-9pPrRvV]|Escape|Backspace)$/.test(e.key)) return;
         e.preventDefault();
         e.target.blur();
     }
     if (e.key === "p" || e.key === "P" || e.key === "Escape") setPaused(state === "play");
     else if (e.key === "r" || e.key === "R") start();
+    else if (e.key === "v" || e.key === "V") setVoice(!listening);
     else if (e.key === "Enter" && state === "done" && e.target.tagName !== "BUTTON") start();
     else if ((e.key === "Enter" || e.key === " ") && state === "review") {
         e.preventDefault();
