@@ -5,8 +5,8 @@ const DRAFTS_KEY = "thi-pi-drafts";
 const HISTORY_KEY = "thi-pi-history";
 const CONFIRM_MS = 3000;
 const ORDERS = {
-    forward: { mark: "", label: "Xuôi", apply: s => s },
-    reverse: { mark: "‹", label: "‹ Ngược", apply: s => s.match(/../g).reverse().join("") },
+    forward: { label: "Xuôi", apply: s => s },
+    reverse: { label: "Ngược", apply: s => s.match(/../g).reverse().join("") },
 };
 
 const $ = id => document.getElementById(id);
@@ -34,11 +34,12 @@ function showTime() {
 function pauseClock() {
     elapsed = timeSpent();
     runningSince = 0;
+    showTime();
 }
 
 function saveDraft() {
     const drafts = loadJSON(DRAFTS_KEY, {});
-    if (typed) drafts[draftKey()] = { typed, ms: Math.round(timeSpent()) };
+    if (typed) drafts[draftKey()] = { typed, ms: Math.floor(timeSpent()) };
     else delete drafts[draftKey()];
     saveJSON(DRAFTS_KEY, drafts);
 }
@@ -119,10 +120,9 @@ function complete() {
 function finish() {
     disarm();
     pauseClock();
-    showTime();
     state = "done";
     voice.set(false);
-    const ms = Math.round(elapsed), total = answer.length;
+    const ms = Math.floor(elapsed), total = answer.length;
     const correct = [...typed].filter((d, i) => d === answer[i]).length;
     const errors = typed.length - correct;
     const past = loadJSON(HISTORY_KEY, []).filter(h => h.total === total && orderOf(h) === order);
@@ -244,10 +244,12 @@ mountHistory({
         pauseClock();
         saveDraft();
     },
-    group: h => `${h.total}-${orderOf(h)}`,
+    title: () => `Lịch sử ${ORDERS[order].label.toLowerCase()}`,
+    filter: h => orderOf(h) === order,
+    group: h => h.total,
     better: betterRun,
     columns: [
-        { head: "Đúng", cell: h => `${h.correct}/${h.total} ${ORDERS[orderOf(h)].mark}`.trim() },
+        { head: "Đúng", cell: h => `${h.correct}/${h.total}` },
         { head: "Thời gian", cell: h => minSec(h.ms) },
         { head: "Sai", cell: h => h.errors },
     ],

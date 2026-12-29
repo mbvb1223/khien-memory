@@ -13,7 +13,7 @@ function runStamp(at) {
     return `${p(d.getDate())}/${p(d.getMonth() + 1)} ${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
-function mountHistory({ key, columns, onOpen, group, better }) {
+function mountHistory({ key, columns, onOpen, group, better, filter = () => true, title = () => "Lịch sử chơi" }) {
     const btn = document.createElement("button");
     btn.className = "modebtn icon";
     btn.textContent = "📜";
@@ -25,7 +25,7 @@ function mountHistory({ key, columns, onOpen, group, better }) {
     box.className = "overlay";
     box.hidden = true;
     box.innerHTML =
-        '<div class="panel wide"><h1>Lịch sử chơi</h1>' +
+        '<div class="panel wide"><h1></h1>' +
         '<div class="records" hidden><h2>🏆 Kỷ lục</h2><div class="runs"></div></div>' +
         `<h2 class="all" hidden>${HISTORY_SHOWN} lượt gần nhất</h2><div class="runs"></div>` +
         '<div class="actions"><button class="btn ghost">Đóng</button></div></div>';
@@ -48,7 +48,8 @@ function mountHistory({ key, columns, onOpen, group, better }) {
         }
     };
     const render = () => {
-        const runs = loadJSON(key, []).reverse();
+        box.querySelector("h1").textContent = title();
+        const runs = loadJSON(key, []).filter(filter).reverse();
         const bests = new Map();
         if (better) for (const run of runs) {
             const g = group ? group(run) : "";
