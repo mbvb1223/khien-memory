@@ -23,6 +23,7 @@ const settings = {
 };
 
 let state = "idle", groups = [], g = 0, slot = 0, typed = "";
+let groupErrors = 0;
 let errors = 0, lives = LIVES, correct = 0, streak = 0, missed = [], groupTimes = [];
 let elapsed = 0, runningSince = 0, groupStart = 0, timer = null;
 
@@ -100,6 +101,7 @@ function count(n) {
 function showGroup() {
     slot = 0;
     typed = "";
+    groupErrors = errors;
     $("where").textContent = pointName(g);
     $("hint").textContent = `${KHU_VUC[roomOf(g)]} · chữ số ${digitRange(g)}`;
     $("group").replaceChildren(...groups[g].map(() => {
@@ -183,6 +185,7 @@ function reveal(el, code, ok) {
 }
 
 function groupDone(ok) {
+    recordPoints([[pointOf(g), ok && errors === groupErrors]]);
     typed = "";
     const spent = timeSpent() - groupStart;
     const chip = chipOf(g);
