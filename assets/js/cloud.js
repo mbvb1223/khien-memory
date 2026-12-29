@@ -5,6 +5,9 @@ import { auth, db } from "./firebase.js";
 const better = (a, b, isBetter) => !a ? b : !b ? a : isBetter(b, a) ? b : a;
 const mergeEach = (a = {}, b = {}, pick) =>
     Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map(k => [k, pick(a[k], b[k])]));
+const mergeRuns = (a = [], b = []) =>
+    [...new Map([...a, ...b].map(h => [h.at + h.key, h])).values()]
+        .sort((p, q) => p.at.localeCompare(q.at)).slice(-500);
 
 const MERGE = {
     "lat-the-best": (a, b) => mergeEach(a, b, (x, y) =>
@@ -12,9 +15,8 @@ const MERGE = {
     "ma-so-rain-best": (a, b) => mergeEach(a, b, (x, y) => Math.max(x || 0, y || 0)),
     "ma-so-rain-stats": (a, b) => mergeEach(a, b, (x = {}, y = {}) =>
         ({ ok: Math.max(x.ok || 0, y.ok || 0), miss: Math.max(x.miss || 0, y.miss || 0) })),
-    "nho-pi-diem-history": (a = [], b = []) =>
-        [...new Map([...a, ...b].map(h => [h.at + h.key, h])).values()]
-            .sort((p, q) => p.at.localeCompare(q.at)).slice(-500),
+    "nho-pi-diem-history": mergeRuns,
+    "thi-pi-history": mergeRuns,
 };
 const KEYS = Object.keys(MERGE);
 

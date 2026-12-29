@@ -136,8 +136,6 @@ const press = label => {
     if (key) restartAnimation(key, "press");
 };
 
-let voiceSettle = () => {};
-
 function typeDigit(d) {
     if (state !== "play") return;
     press(d);
@@ -147,7 +145,7 @@ function typeDigit(d) {
     renderSlot();
     if (typed.length < 2) return;
     const el = $("group").children[slot];
-    voiceSettle();
+    voice.settle();
     if (+typed !== groups[g][slot]) {
         errors++;
         streak = 0;
@@ -350,8 +348,7 @@ function setPaused(on) {
     if (on) $("resume").focus({ preventScroll: true });
 }
 
-const micSettling = () => listening && now() - startedAt < 2000;
-const pauseIfAway = () => !micSettling() && (document.hidden || !document.hasFocus()) && setPaused(true);
+const pauseIfAway = () => !voice.settling() && (document.hidden || !document.hasFocus()) && setPaused(true);
 
 function setText(el, text) {
     if (el.textContent !== text) el.textContent = text;
@@ -403,153 +400,14 @@ del.textContent = "⌫";
 del.setAttribute("aria-label", "Xóa");
 del.onclick = backspace;
 $("keys").append(del);
-const VOICE_WORDS = {
-    khong: 0, hong: 0, ko: 0, linh: 0,
-    mot: 1, hai: 2, ba: 3, bon: 4, tu: 4,
-    nam: 5, nay: 5, lam: 5, nham: 5, sau: 6, bay: 7, tam: 8, chin: 9, chinh: 9,
-};
-const bare = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d");
-
-const isDigitWord = w => w !== undefined && (VOICE_WORDS[w] !== undefined || /^\d+$/.test(w));
-
-function voiceDigits(text) {
-    const words = bare(text.toLowerCase()).replace(/[^a-z0-9\s]/g, " ").split(/\s+/);
-    let out = "";
-    for (let i = 0; i < words.length; i++) {
-        const w = words[i];
-        if (/^\d{1,2}$/.test(w)) out += w;
-        else if (VOICE_WORDS[w] !== undefined) out += VOICE_WORDS[w];
-        else if (w === "muoi" || w === "mui") {
-            if (!isDigitWord(words[i - 1])) out += "1";
-            if (!isDigitWord(words[i + 1])) out += "0";
-        }
-    }
-    return out;
-}
-
-const STABLE_MS = 330, FLUSH_MS = 140, RESYNC_MS = 1500, HOLD_MS = 250, MAX_BURST = 4;
-
-function createVoiceInput({ onDigit, gate, onText }) {
-    let emitted = "", pending = "", timerId = 0;
-    const arm = (fn, ms) => {
-        clearTimeout(timerId);
-        timerId = setTimeout(fn, ms);
-    };
-    const disarm = () => {
-        clearTimeout(timerId);
-        timerId = 0;
-    };
-    const sync = () => {
-        disarm();
-        emitted = pending;
-    };
-    const commit = () => {
-        timerId = 0;
-        const suffix = pending.slice(emitted.length);
-        if (!suffix || suffix.length % 2) return;
-        const where = gate();
-        if (where === "drop") return sync();
-        if (where === "hold") {
-            onText("⏸ " + suffix);
-            return arm(commit, HOLD_MS);
-        }
-        emitted = pending;
-        if (suffix.length > MAX_BURST) return onText("↺ nói lại");
-        for (const d of suffix) onDigit(d);
-    };
-    return {
-        push(e) {
-            const rs = e.results, n = rs.length;
-            if (!n) return;
-            let digits = "";
-            for (let i = 0; i < n; i++) digits += voiceDigits(rs[i][0].transcript);
-            const final = rs[n - 1].isFinal;
-            onText(rs[n - 1][0].transcript.trim());
-            if (digits === pending && !final) return;
-            pending = digits;
-            disarm();
-            if (!digits.startsWith(emitted)) {
-                if (emitted.startsWith(digits)) return;
-                emitted = digits;
-                return onText("↺ nói lại");
-            }
-            const suffix = digits.slice(emitted.length);
-            if (!suffix) return;
-            if (suffix.length % 2) return arm(() => {
-                sync();
-                onText("↺ nghe thiếu, nói lại");
-            }, RESYNC_MS);
-            if (final) return commit();
-            arm(commit, STABLE_MS);
-        },
-        flush() {
-            if (timerId) arm(commit, FLUSH_MS);
-        },
-        settle() {
-            sync();
-            onText("");
-        },
-        reset() {
-            disarm();
-            emitted = pending = "";
-        },
-    };
-}
-
-const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
 const HOLD_STATES = { count: 1, reveal: 1, room: 1 };
-let rec = null, listening = false, heardAt = 0, startedAt = 0, restarts = 0;
-const voiceIn = createVoiceInput({
+let heardAt = 0;
+const voice = createVoice({
+    host: $("keys"),
     onDigit: typeDigit,
     gate: () => (state === "play" ? "play" : HOLD_STATES[state] ? "hold" : "drop"),
     onText: showHeard,
 });
-voiceSettle = () => {
-    voiceIn.settle();
-    if (listening && now() - startedAt > 800) rec.abort();
-};
-
-function startRec() {
-    startedAt = now();
-    voiceIn.reset();
-    try {
-        rec.start();
-    } catch {
-        setVoice(false);
-    }
-}
-
-function setVoice(on) {
-    if (!Rec || on === listening) return;
-    listening = on;
-    $("voice").classList.toggle("on", on);
-    $("voice").setAttribute("aria-pressed", String(on));
-    $("voice").blur();
-    if (!on) {
-        rec.onresult = rec.onspeechend = rec.onend = rec.onerror = null;
-        rec.abort();
-        rec = null;
-        voiceIn.reset();
-        return showHeard("");
-    }
-    restarts = 0;
-    rec = new Rec();
-    rec.lang = "vi-VN";
-    rec.continuous = true;
-    rec.interimResults = true;
-    rec.onresult = e => voiceIn.push(e);
-    rec.onspeechend = () => voiceIn.flush();
-    rec.onend = () => {
-        if (!listening) return;
-        restarts = now() - startedAt < 400 ? restarts + 1 : 0;
-        if (restarts > 5) return setVoice(false);
-        startRec();
-    };
-    rec.onerror = e => {
-        if (e.error === "not-allowed" || e.error === "service-not-allowed") setVoice(false);
-    };
-    startRec();
-}
 
 function showHeard(text) {
     const el = $("heard");
@@ -557,18 +415,6 @@ function showHeard(text) {
     el.hidden = !text;
     clearTimeout(heardAt);
     if (text) heardAt = setTimeout(() => (el.hidden = true), 2500);
-}
-
-if (Rec) {
-    const mic = document.createElement("button");
-    mic.className = "key voice";
-    mic.id = "voice";
-    mic.textContent = "🎤";
-    mic.title = "Nhập bằng giọng nói (V)";
-    mic.setAttribute("aria-label", "Nhập bằng giọng nói");
-    mic.setAttribute("aria-pressed", "false");
-    mic.onclick = () => setVoice(!listening);
-    $("keys").append(mic);
 }
 
 $("lives").append(...range(1, LIVES).map(() => Object.assign(document.createElement("i"), { className: "life", textContent: "♥" })));
@@ -591,7 +437,7 @@ $("mute").onclick = () => {
     $("mute").textContent = SFX.toggle() ? "🔇" : "🔊";
     $("mute").blur();
 };
-addEventListener("blur", () => micSettling() || setPaused(true));
+addEventListener("blur", () => voice.settling() || setPaused(true));
 document.addEventListener("visibilitychange", () => document.hidden && setPaused(true));
 addEventListener("keydown", e => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
@@ -602,7 +448,7 @@ addEventListener("keydown", e => {
     }
     if (e.key === "p" || e.key === "P" || e.key === "Escape") setPaused(state === "play");
     else if (e.key === "r" || e.key === "R") start();
-    else if (e.key === "v" || e.key === "V") setVoice(!listening);
+    else if (e.key === "v" || e.key === "V") voice.toggle();
     else if (e.key === "Enter" && state === "done" && e.target.tagName !== "BUTTON") start();
     else if ((e.key === "Enter" || e.key === " ") && state === "review") {
         e.preventDefault();
