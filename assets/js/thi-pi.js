@@ -106,6 +106,7 @@ function finish() {
     disarm();
     pauseClock();
     state = "done";
+    voice.set(false);
     const ms = Math.round(elapsed), total = answer.length;
     const correct = [...typed].filter((d, i) => d === answer[i]).length;
     const errors = typed.length - correct;
@@ -180,6 +181,25 @@ for (const d of "1234567890") keys[d] = makeKey(d, "", () => typeDigit(d));
 const del = makeKey("⌫", " del", backspace);
 del.setAttribute("aria-label", "Xóa");
 const submit = makeKey("Hoàn thành", " submit", complete);
+const overlayOpen = () => [...document.querySelectorAll(".overlay")].some(el => !el.hidden);
+let heardAt = 0;
+const voice = createVoice({
+    host: $("keys"),
+    onDigit: typeDigit,
+    onCommit: () => voice.settle(),
+    gate: () => state === "play" && !overlayOpen() ? "play" : "drop",
+    onText: showRetry,
+    maxBurst: Infinity,
+});
+$("keys").classList.toggle("voiced", voice.supported);
+
+function showRetry(text) {
+    if (!text.startsWith("↺")) return;
+    $("heard").textContent = text;
+    $("heard").hidden = false;
+    clearTimeout(heardAt);
+    heardAt = setTimeout(() => ($("heard").hidden = true), 2500);
+}
 
 $("room").append(...[-1, ...KHU_VUC.keys()].map(r =>
     new Option(r < 0 ? "Cả 500 số" : `${pad2(r + 1)} · ${KHU_VUC[r]}`, r, false, r === room)));
@@ -218,13 +238,14 @@ mountHistory({
 document.addEventListener("visibilitychange", () => {
     if (state !== "play") return;
     if (document.hidden) {
+        if (!voice.settling()) voice.set(false);
         pauseClock();
         saveDraft();
     } else if (typed) runningSince = now();
 });
 addEventListener("keydown", e => {
     if (e.ctrlKey || e.metaKey || e.altKey || state !== "play") return;
-    if ([...document.querySelectorAll(".overlay")].some(el => !el.hidden)) return;
+    if (overlayOpen() || e.target.tagName === "SELECT") return;
     if (/^\d$/.test(e.key) && !e.repeat) {
         e.preventDefault();
         document.activeElement.blur();
@@ -232,7 +253,8 @@ addEventListener("keydown", e => {
     } else if (e.key === "Backspace") {
         e.preventDefault();
         backspace();
-    } else if (e.key === "Enter" && !e.repeat && document.activeElement === document.body) {
+    } else if (/^v$/i.test(e.key) && !e.repeat) voice.toggle();
+    else if (e.key === "Enter" && !e.repeat && document.activeElement === document.body) {
         e.preventDefault();
         complete();
     }
