@@ -4,6 +4,10 @@ const SETTINGS_KEY = "thi-pi-settings";
 const DRAFTS_KEY = "thi-pi-drafts";
 const HISTORY_KEY = "thi-pi-history";
 const CONFIRM_MS = 3000;
+const ORDERS = {
+    forward: { label: "Xuôi", apply: s => s },
+    reverse: { label: "Ngược", apply: s => s.match(/../g).reverse().join("") },
+};
 
 const $ = id => document.getElementById(id);
 const pad2 = n => String(n).padStart(2, "0");
@@ -11,10 +15,14 @@ const now = () => performance.now();
 const minSec = ms => `${Math.floor(ms / 60000)}:${pad2(Math.floor(ms / 1000) % 60)}`;
 const betterRun = (a, b) => a.correct !== b.correct ? a.correct > b.correct : a.ms < b.ms;
 
-const savedRoom = loadJSON(SETTINGS_KEY, {}).room;
+const saved = loadJSON(SETTINGS_KEY, {});
+const savedRoom = saved.room;
+let order = Object.hasOwn(ORDERS, saved.order) ? saved.order : "forward";
 let room = Number.isInteger(savedRoom) && savedRoom >= -1 && savedRoom < KHU_VUC.length ? savedRoom : -1;
 let answer = "", typed = "", state = "play", elapsed = 0, runningSince = 0, confirmTimer = 0;
 
+const orderOf = run => run.order ?? "forward";
+const draftKey = () => order === "forward" ? String(room) : `${room}-${order}`;
 const firstDigit = () => room < 0 ? 0 : room * PER_ROOM;
 const timeSpent = () => elapsed + (runningSince ? now() - runningSince : 0);
 
@@ -26,18 +34,19 @@ function showTime() {
 function pauseClock() {
     elapsed = timeSpent();
     runningSince = 0;
+    showTime();
 }
 
 function saveDraft() {
     const drafts = loadJSON(DRAFTS_KEY, {});
-    if (typed) drafts[room] = { typed, ms: Math.round(timeSpent()) };
-    else delete drafts[room];
+    if (typed) drafts[draftKey()] = { typed, ms: Math.floor(timeSpent()) };
+    else delete drafts[draftKey()];
     saveJSON(DRAFTS_KEY, drafts);
 }
 
 function openSheet() {
-    answer = room < 0 ? PI_DIGITS : PI_DIGITS.slice(firstDigit(), firstDigit() + PER_ROOM);
-    const draft = loadJSON(DRAFTS_KEY, {})[room];
+    answer = ORDERS[order].apply(room < 0 ? PI_DIGITS : PI_DIGITS.slice(firstDigit(), firstDigit() + PER_ROOM));
+    const draft = loadJSON(DRAFTS_KEY, {})[draftKey()];
     typed = draft?.typed ?? "";
     elapsed = draft?.ms ?? 0;
     runningSince = 0;
@@ -111,16 +120,15 @@ function complete() {
 function finish() {
     disarm();
     pauseClock();
-    showTime();
     state = "done";
     voice.set(false);
-    const ms = Math.round(elapsed), total = answer.length;
+    const ms = Math.floor(elapsed), total = answer.length;
     const correct = [...typed].filter((d, i) => d === answer[i]).length;
     const errors = typed.length - correct;
-    const past = loadJSON(HISTORY_KEY, []).filter(h => h.total === total);
+    const past = loadJSON(HISTORY_KEY, []).filter(h => h.total === total && orderOf(h) === order);
     const isRecord = past.length > 0 && past.every(h => betterRun({ correct, ms }, h));
     const perfect = correct === total;
-    saveRun(HISTORY_KEY, { key: String(room), correct, total, ms, errors });
+    saveRun(HISTORY_KEY, { key: draftKey(), order, correct, total, ms, errors });
     renderReview();
     typed = "";
     saveDraft();
@@ -142,7 +150,8 @@ function renderReview() {
     for (let i = 0; i < typed.length; i += PER_POINT) {
         const mine = typed.slice(i, i + PER_POINT), right = answer.slice(i, i + PER_POINT);
         if (right.startsWith(mine)) continue;
-        const point = (firstDigit() + i) / PER_POINT;
+        const step = i / PER_POINT, points = answer.length / PER_POINT;
+        const point = firstDigit() / PER_POINT + (order === "forward" ? step : points - 1 - step);
         const row = document.createElement("div");
         row.className = "row";
         const name = document.createElement("small");
@@ -209,14 +218,16 @@ function showRetry(text) {
 }
 
 $("room").append(...[-1, ...KHU_VUC.keys()].map(r =>
-    new Option(r < 0 ? "Cả 500 số" : `${pad2(r + 1)} · ${KHU_VUC[r]}`, r, false, r === room)));
-$("room").onchange = e => {
+    new Option(r < 0 ? "500 số" : `${pad2(r + 1)} · ${KHU_VUC[r]}`, r, false, r === room)));
+$("order").append(...Object.entries(ORDERS).map(([key, o]) => new Option(o.label, key, false, key === order)));
+for (const id of ["room", "order"]) $(id).onchange = e => {
     if (state === "play") {
         pauseClock();
         saveDraft();
     }
-    room = +e.target.value;
-    saveJSON(SETTINGS_KEY, { room });
+    room = +$("room").value;
+    order = $("order").value;
+    saveJSON(SETTINGS_KEY, { room, order });
     e.target.blur();
     openSheet();
 };
@@ -233,6 +244,8 @@ mountHistory({
         pauseClock();
         saveDraft();
     },
+    title: () => `Lịch sử ${ORDERS[order].label.toLowerCase()}`,
+    filter: h => orderOf(h) === order,
     group: h => h.total,
     better: betterRun,
     columns: [
