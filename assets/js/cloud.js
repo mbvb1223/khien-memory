@@ -5,18 +5,37 @@ import { auth, db } from "./firebase.js";
 const better = (a, b, isBetter) => !a ? b : !b ? a : isBetter(b, a) ? b : a;
 const mergeEach = (a = {}, b = {}, pick) =>
     Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map(k => [k, pick(a[k], b[k])]));
-const mergeRuns = (a = [], b = []) =>
-    [...new Map([...a, ...b].map(h => [h.at + h.key, h])).values()]
-        .sort((p, q) => p.at.localeCompare(q.at)).slice(-500);
+const RUNS_KEPT = 500;
+const all = () => "";
+const mergeRuns = ({ isBetter, recordOf = all, listOf = all }) => (a = [], b = []) => {
+    const runs = [...new Map([...a, ...b].map(h => [h.at + (h.key ?? h.mode), h])).values()]
+        .sort((p, q) => p.at.localeCompare(q.at));
+    const records = new Map(), counts = new Map();
+    for (const h of runs) records.set(recordOf(h), better(records.get(recordOf(h)), h, isBetter));
+    const kept = new Set(records.values());
+    for (const h of [...runs].reverse()) {
+        const n = counts.get(listOf(h)) ?? 0;
+        if (n < RUNS_KEPT) kept.add(h);
+        counts.set(listOf(h), n + 1);
+    }
+    return runs.filter(h => kept.has(h));
+};
+
+const fewerMoves = (p, q) => p.moves < q.moves || (p.moves === q.moves && p.ms < q.ms);
+const higherScore = (p, q) => p.score !== q.score ? p.score > q.score : p.level > q.level;
+const moreCorrect = (p, q) => p.correct !== q.correct ? p.correct > q.correct
+    : p.ms !== q.ms ? p.ms < q.ms : p.errors < q.errors;
+const orderOf = h => h.order ?? "forward";
 
 const MERGE = {
-    "lat-the-best": (a, b) => mergeEach(a, b, (x, y) =>
-        better(x, y, (p, q) => p.moves < q.moves || (p.moves === q.moves && p.ms < q.ms))),
+    "lat-the-best": (a, b) => mergeEach(a, b, (x, y) => better(x, y, fewerMoves)),
+    "lat-the-history": mergeRuns({ isBetter: fewerMoves, recordOf: h => h.mode }),
     "ma-so-rain-best": (a, b) => mergeEach(a, b, (x, y) => Math.max(x || 0, y || 0)),
     "ma-so-rain-stats": (a, b) => mergeEach(a, b, (x = {}, y = {}) =>
         ({ ok: Math.max(x.ok || 0, y.ok || 0), miss: Math.max(x.miss || 0, y.miss || 0) })),
-    "nho-pi-diem-history": mergeRuns,
-    "thi-pi-history": mergeRuns,
+    "ma-so-rain-history": mergeRuns({ isBetter: higherScore }),
+    "nho-pi-diem-history": mergeRuns({ isBetter: moreCorrect }),
+    "thi-pi-history": mergeRuns({ isBetter: moreCorrect, recordOf: h => `${orderOf(h)}-${h.total}`, listOf: orderOf }),
 };
 const KEYS = Object.keys(MERGE);
 
