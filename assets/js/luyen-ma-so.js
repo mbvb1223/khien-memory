@@ -83,7 +83,7 @@ function count(n) {
     box.textContent = n || "GO";
     $("group").replaceChildren(box);
     $("where").textContent = pointName(0);
-    const scope = settings.room < 0 ? "Cả nhà" : chained() ? `Từ ${KHU_VUC[settings.room]} · nối phòng` : KHU_VUC[settings.room];
+    const scope = settings.room < 0 ? "Cả 50 điểm" : chained() ? `Từ ${KHU_VUC[settings.room]} · nối phòng` : KHU_VUC[settings.room];
     $("hint").textContent = `${scope} · ${pointCount()} điểm · ${settings.limit}s mỗi điểm`;
     setTimer(0);
     SFX.play("beep", !n);
@@ -328,6 +328,46 @@ function renderHistory() {
     }
 }
 
+function runLabel(key) {
+    const m = /^(-?\d+)-(\d+)(-chain)?$/.exec(key || "");
+    if (!m) return "—";
+    const room = +m[1];
+    return `${room < 0 ? "Cả 50 điểm" : KHU_VUC[room]}${m[3] ? " · nối" : ""} · ${m[2]}s`;
+}
+
+function renderRuns() {
+    const runs = loadJSON(HISTORY_KEY, []).slice().reverse();
+    const box = $("runs");
+    box.innerHTML = runs.length
+        ? "<table><thead><tr><th>Lúc</th><th>Chế độ</th><th>Đúng</th><th>Thời gian</th><th>Sai</th></tr></thead><tbody></tbody></table>"
+        : "<p class='empty'>Chưa có lượt chơi nào.</p>";
+    for (const h of runs) {
+        const d = new Date(h.at);
+        const tr = document.createElement("tr");
+        for (const text of [
+            `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`,
+            runLabel(h.key),
+            `${h.correct}/${h.total}`,
+            clock(h.ms),
+            h.errors,
+        ]) {
+            const td = document.createElement("td");
+            td.textContent = text;
+            tr.append(td);
+        }
+        box.querySelector("tbody").append(tr);
+    }
+}
+
+function showRuns(on) {
+    if (on) {
+        setPaused(true);
+        renderRuns();
+    }
+    $("logbox").hidden = !on;
+    $("log").blur();
+}
+
 function hud() {
     $("errors").textContent = errors;
     $("progress").textContent = `${g}/${groups.length} điểm`;
@@ -352,7 +392,8 @@ function setPaused(on) {
     if (on) $("resume").focus({ preventScroll: true });
 }
 
-const pauseIfAway = () => !micArming && (document.hidden || !document.hasFocus()) && setPaused(true);
+const micSettling = () => listening && now() - startedAt < 2000;
+const pauseIfAway = () => !micSettling() && (document.hidden || !document.hasFocus()) && setPaused(true);
 
 function setText(el, text) {
     if (el.textContent !== text) el.textContent = text;
@@ -379,7 +420,7 @@ function frame(t) {
     if (p >= 1) groupDone(false);
 }
 
-$("room").append(...range(-1, KHU_VUC.length - 1).map(r => new Option(r < 0 ? "Cả nhà (50 điểm)" : `${pad2(r + 1)} · ${KHU_VUC[r]}`, r, false, r === settings.room)));
+$("room").append(...range(-1, KHU_VUC.length - 1).map(r => new Option(r < 0 ? "Cả 50 điểm" : `${pad2(r + 1)} · ${KHU_VUC[r]}`, r, false, r === settings.room)));
 $("limit").append(...LIMITS.map(s => new Option(`${s}s`, s, false, s === settings.limit)));
 $("chain").append(new Option("1 phòng", 0, false, !settings.chain), new Option("Nối phòng", 1, false, !!settings.chain));
 const syncChain = () => $("chain").disabled = settings.room < 0;
@@ -576,22 +617,26 @@ $("lives").append(...range(1, LIVES).map(() => Object.assign(document.createElem
 $("again").onclick = start;
 $("next").onclick = () => state === "review" && advance();
 $("pause").onclick = () => setPaused(state === "play");
+$("log").onclick = () => showRuns($("logbox").hidden);
+$("logclose").onclick = () => showRuns(false);
 $("resume").onclick = () => setPaused(false);
 $("mute").textContent = SFX.muted ? "🔇" : "🔊";
 $("mute").onclick = () => {
     $("mute").textContent = SFX.toggle() ? "🔇" : "🔊";
     $("mute").blur();
 };
-addEventListener("blur", () => micArming || setPaused(true));
+addEventListener("blur", () => micSettling() || setPaused(true));
 document.addEventListener("visibilitychange", () => document.hidden && setPaused(true));
 addEventListener("keydown", e => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
     if (e.target.tagName === "SELECT") {
-        if (!/^([0-9pPrRvV]|Escape|Backspace)$/.test(e.key)) return;
+        if (!/^([0-9pPrRvVlL]|Escape|Backspace)$/.test(e.key)) return;
         e.preventDefault();
         e.target.blur();
     }
-    if (e.key === "p" || e.key === "P" || e.key === "Escape") setPaused(state === "play");
+    if (!$("logbox").hidden) return void (/^(Escape|l|L)$/.test(e.key) && showRuns(false));
+    if (e.key === "l" || e.key === "L") showRuns(true);
+    else if (e.key === "p" || e.key === "P" || e.key === "Escape") setPaused(state === "play");
     else if (e.key === "r" || e.key === "R") start();
     else if (e.key === "v" || e.key === "V") setVoice(!listening);
     else if (e.key === "Enter" && state === "done" && e.target.tagName !== "BUTTON") start();
@@ -603,7 +648,10 @@ addEventListener("keydown", e => {
     else if (e.key === "Backspace") backspace();
 });
 
-addEventListener("store-sync", () => { if (state === "done") renderHistory(); });
+addEventListener("store-sync", () => {
+    if (state === "done") renderHistory();
+    if (!$("logbox").hidden) renderRuns();
+});
 fx.resize();
 new ResizeObserver(() => fx.resize()).observe($("stage"));
 start();
