@@ -131,6 +131,7 @@ select.modebtn:disabled { opacity: .4; cursor: default; }
 .history th { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: #7c8db5; font-weight: 700; padding: 4px; }
 .history td { padding: 6px 4px; border-top: 1px solid #ffffff12; font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
 .history tbody tr:first-child td { color: #67e8f9; }
+.runs td:nth-child(2) { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; color: inherit; }
 
 @keyframes glow { 50% { opacity: .25; } }
 @keyframes tick { from { transform: scale(.6); opacity: 0; } }

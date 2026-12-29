@@ -325,13 +325,6 @@ function renderHistory() {
     }
 }
 
-function runLabel(key) {
-    const m = /^(-?\d+)-(\d+)(-chain)?$/.exec(key || "");
-    if (!m) return "—";
-    const room = +m[1];
-    return `${room < 0 ? "Cả 50 điểm" : KHU_VUC[room]}${m[3] ? " · nối" : ""} · ${m[2]}s`;
-}
-
 function hud() {
     $("errors").textContent = errors;
     $("progress").textContent = `${g}/${groups.length} điểm`;
@@ -586,7 +579,6 @@ mountHistory({
     onOpen: () => setPaused(true),
     better: betterRun,
     columns: [
-        { head: "Chế độ", cell: h => runLabel(h.key) },
         { head: "Đúng", cell: h => `${h.correct}/${h.total}` },
         { head: "Thời gian", cell: h => clock(h.ms) },
         { head: "Sai", cell: h => h.errors },
