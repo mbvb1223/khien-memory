@@ -12,6 +12,7 @@ const clock = ms => {
     const t = Math.round(ms / 100);
     return `${Math.floor(t / 600)}:${((t % 600) / 10).toFixed(1).padStart(4, "0")}`;
 };
+const minSec = ms => `${Math.floor(ms / 60000)}:${pad2(Math.floor(ms / 1000) % 60)}`;
 const secs = ms => (ms / 1000).toFixed(1) + "s";
 
 const saved = loadJSON(SETTINGS_KEY, {});
@@ -316,20 +317,13 @@ function renderHistory() {
     box.innerHTML = rows.length ? "<table><thead><tr><th>Ngày</th><th>Tốt nhất</th><th>Thời gian</th><th>Lượt</th></tr></thead><tbody></tbody></table>" : "";
     for (const [day, d] of rows) {
         const tr = document.createElement("tr");
-        for (const text of [day.slice(8) + "/" + day.slice(5, 7), `${d.best.correct}/${d.best.total}`, clock(d.best.ms), d.runs]) {
+        for (const text of [day.slice(8) + "/" + day.slice(5, 7), `${d.best.correct}/${d.best.total}`, minSec(d.best.ms), d.runs]) {
             const td = document.createElement("td");
             td.textContent = text;
             tr.append(td);
         }
         box.querySelector("tbody").append(tr);
     }
-}
-
-function runLabel(key) {
-    const m = /^(-?\d+)-(\d+)(-chain)?$/.exec(key || "");
-    if (!m) return "—";
-    const room = +m[1];
-    return `${room < 0 ? "Cả 50 điểm" : KHU_VUC[room]}${m[3] ? " · nối" : ""} · ${m[2]}s`;
 }
 
 function hud() {
@@ -586,9 +580,8 @@ mountHistory({
     onOpen: () => setPaused(true),
     better: betterRun,
     columns: [
-        { head: "Chế độ", cell: h => runLabel(h.key) },
         { head: "Đúng", cell: h => `${h.correct}/${h.total}` },
-        { head: "Thời gian", cell: h => clock(h.ms) },
+        { head: "Thời gian", cell: h => minSec(h.ms) },
         { head: "Sai", cell: h => h.errors },
     ],
 });
