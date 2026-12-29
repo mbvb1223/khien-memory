@@ -1,4 +1,5 @@
-const HISTORY_LIMIT = 500;
+const HISTORY_LIMIT = 10000;
+const HISTORY_SHOWN = 10;
 
 function saveRun(key, run) {
     const list = loadJSON(key, []);
@@ -26,7 +27,7 @@ function mountHistory({ key, columns, onOpen, group, better }) {
     box.innerHTML =
         '<div class="panel wide"><h1>Lịch sử chơi</h1>' +
         '<div class="records" hidden><h2>🏆 Kỷ lục</h2><div class="runs"></div></div>' +
-        '<h2 class="all" hidden>Tất cả lượt</h2><div class="runs"></div>' +
+        `<h2 class="all" hidden>${HISTORY_SHOWN} lượt gần nhất</h2><div class="runs"></div>` +
         '<div class="actions"><button class="btn ghost">Đóng</button></div></div>';
     document.getElementById("stage").append(box);
 
@@ -57,7 +58,7 @@ function mountHistory({ key, columns, onOpen, group, better }) {
         box.querySelector(".records").hidden = !tops.size;
         box.querySelector("h2.all").hidden = !tops.size;
         fill(box.querySelector(".records .runs"), [...tops], null);
-        fill(box.querySelectorAll(".runs")[1], runs, tops);
+        fill(box.querySelectorAll(".runs")[1], runs.slice(0, HISTORY_SHOWN), tops);
     };
     const show = on => {
         if (on) {

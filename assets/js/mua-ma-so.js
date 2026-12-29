@@ -460,8 +460,7 @@ $("startlevel").onchange = e => {
 mountHistory({
     key: HISTORY_KEY,
     onOpen: () => setPaused(true),
-    group: h => h.mode,
-    better: (a, b) => a.score > b.score || (a.score === b.score && a.level > b.level),
+    better: (a, b) => a.score !== b.score ? a.score > b.score : a.level > b.level,
     columns: [
         { head: "Chế độ", cell: h => h.mode },
         { head: "Điểm", cell: h => h.score },
