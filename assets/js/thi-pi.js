@@ -18,6 +18,11 @@ let answer = "", typed = "", state = "play", elapsed = 0, runningSince = 0, conf
 const firstDigit = () => room < 0 ? 0 : room * PER_ROOM;
 const timeSpent = () => elapsed + (runningSince ? now() - runningSince : 0);
 
+function showTime() {
+    const text = minSec(timeSpent());
+    if ($("time").textContent !== text) $("time").textContent = text;
+}
+
 function pauseClock() {
     elapsed = timeSpent();
     runningSince = 0;
@@ -38,6 +43,7 @@ function openSheet() {
     runningSince = 0;
     state = "play";
     $("done").hidden = true;
+    showTime();
     disarm();
     for (const el of $("digits").querySelectorAll("span")) el.remove();
     for (let i = 0; i < typed.length; i += 2) addPair(typed.slice(i, i + 2));
@@ -105,6 +111,7 @@ function complete() {
 function finish() {
     disarm();
     pauseClock();
+    showTime();
     state = "done";
     voice.set(false);
     const ms = Math.round(elapsed), total = answer.length;
@@ -260,3 +267,4 @@ addEventListener("keydown", e => {
     }
 });
 openSheet();
+setInterval(showTime, 200);
