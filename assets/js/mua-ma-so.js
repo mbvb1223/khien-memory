@@ -8,6 +8,7 @@ const LIVES = 3;
 const GROUND = 46;
 const STATS_KEY = "ma-so-rain-stats";
 const BEST_KEY = "ma-so-rain-best";
+const HISTORY_KEY = "ma-so-rain-history";
 const MODE_KEY = "ma-so-rain-mode";
 const LEVEL_KEY = "ma-so-rain-level";
 const RANGE_KEY = "ma-so-rain-range";
@@ -366,6 +367,7 @@ function gameOver() {
         best[bestKey()] = score;
         saveJSON(BEST_KEY, best);
     }
+    saveRun(HISTORY_KEY, { mode: `${mode === "num" ? "Số → Hình" : "Hình → Số"} · ${rangeName(tens)}`, score, level: level + 1 });
     SFX.play(isRecord && score > 0 ? "record" : "over");
     if (isRecord && score > 0) recordFx();
     $("o-level").textContent = level + 1;
@@ -455,5 +457,17 @@ $("startlevel").onchange = e => {
     e.target.blur();
     start();
 };
+mountHistory({
+    key: HISTORY_KEY,
+    onOpen: () => setPaused(true),
+    group: h => h.mode,
+    better: (a, b) => a.score > b.score || (a.score === b.score && a.level > b.level),
+    columns: [
+        { head: "Chế độ", cell: h => h.mode },
+        { head: "Điểm", cell: h => h.score },
+        { head: "Level", cell: h => h.level },
+    ],
+});
+
 start();
 requestAnimationFrame(frame);

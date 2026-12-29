@@ -3,7 +3,6 @@ const LIMITS = [10, 15, 20, 30, 45, 60];
 const LIVES = 3;
 const SETTINGS_KEY = "nho-pi-diem-settings";
 const HISTORY_KEY = "nho-pi-diem-history";
-const HISTORY_LIMIT = 500;
 
 const $ = id => document.getElementById(id);
 const pad2 = n => String(n).padStart(2, "0");
@@ -32,6 +31,7 @@ const firstPoint = () => settings.room < 0 ? 0 : settings.room * PER_POINT;
 const chained = () => settings.room >= 0 && settings.chain === 1;
 const pointCount = () => settings.room < 0 ? DIEM.length : chained() ? DIEM.length - firstPoint() : PER_POINT;
 const configKey = () => `${settings.room}-${settings.limit}${chained() ? "-chain" : ""}`;
+const betterRun = (a, b) => a.correct !== b.correct ? a.correct > b.correct : a.ms !== b.ms ? a.ms < b.ms : a.errors < b.errors;
 const roomOf = i => Math.floor(pointOf(i) / PER_POINT);
 const pointOf = i => firstPoint() + i;
 const pointName = i => `Điểm ${pointOf(i) + 1} · ${DIEM[pointOf(i)]}`;
@@ -267,12 +267,9 @@ function finish() {
     const ms = Math.round(elapsed);
     const total = groups.length;
     const complete = g >= total && lives > 0;
-    const history = loadJSON(HISTORY_KEY, []);
-    const best = history.filter(h => h.key === configKey())
-        .reduce((b, h) => !b || h.correct > b.correct || (h.correct === b.correct && h.ms < b.ms) ? h : b, null);
-    const isRecord = !!best && (correct > best.correct || (correct === best.correct && ms < best.ms));
-    history.push({ at: new Date().toISOString(), key: configKey(), correct, total, ms, errors });
-    saveJSON(HISTORY_KEY, history.slice(-HISTORY_LIMIT));
+    const best = loadJSON(HISTORY_KEY, []).reduce((b, h) => !b || betterRun(h, b) ? h : b, null);
+    const isRecord = !!best && betterRun({ correct, ms, errors }, best);
+    saveRun(HISTORY_KEY, { key: configKey(), correct, total, ms, errors });
 
     for (const el of $("track").querySelectorAll(".current")) el.classList.remove("current");
     const perfect = complete && !errors && !missed.length;
@@ -281,8 +278,8 @@ function finish() {
     $("d-points").textContent = `${correct}/${total}`;
     $("d-time").textContent = clock(ms);
     $("d-errors").textContent = errors;
-    const top = isRecord || !best ? { correct, ms } : best;
-    $("d-best").textContent = `${top.correct}/${total}`;
+    const top = isRecord || !best ? { correct, ms, total } : best;
+    $("d-best").textContent = `${top.correct}/${top.total}`;
     $("d-best").title = clock(top.ms);
     $("d-record").hidden = !isRecord;
 
@@ -307,11 +304,11 @@ function finish() {
 
 function renderHistory() {
     const days = new Map();
-    for (const h of loadJSON(HISTORY_KEY, []).filter(h => h.key === configKey())) {
+    for (const h of loadJSON(HISTORY_KEY, [])) {
         const day = new Date(h.at).toLocaleDateString("sv");
         const d = days.get(day) || { best: null, runs: 0 };
         d.runs++;
-        if (!d.best || h.correct > d.best.correct || (h.correct === d.best.correct && h.ms < d.best.ms)) d.best = h;
+        if (!d.best || betterRun(h, d.best)) d.best = h;
         days.set(day, d);
     }
     const rows = [...days].sort((a, b) => b[0].localeCompare(a[0])).slice(0, 5);
@@ -333,39 +330,6 @@ function runLabel(key) {
     if (!m) return "—";
     const room = +m[1];
     return `${room < 0 ? "Cả 50 điểm" : KHU_VUC[room]}${m[3] ? " · nối" : ""} · ${m[2]}s`;
-}
-
-function renderRuns() {
-    const runs = loadJSON(HISTORY_KEY, []).slice().reverse();
-    const box = $("runs");
-    box.innerHTML = runs.length
-        ? "<table><thead><tr><th>Lúc</th><th>Chế độ</th><th>Đúng</th><th>Thời gian</th><th>Sai</th></tr></thead><tbody></tbody></table>"
-        : "<p class='empty'>Chưa có lượt chơi nào.</p>";
-    for (const h of runs) {
-        const d = new Date(h.at);
-        const tr = document.createElement("tr");
-        for (const text of [
-            `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`,
-            runLabel(h.key),
-            `${h.correct}/${h.total}`,
-            clock(h.ms),
-            h.errors,
-        ]) {
-            const td = document.createElement("td");
-            td.textContent = text;
-            tr.append(td);
-        }
-        box.querySelector("tbody").append(tr);
-    }
-}
-
-function showRuns(on) {
-    if (on) {
-        setPaused(true);
-        renderRuns();
-    }
-    $("logbox").hidden = !on;
-    $("log").blur();
 }
 
 function hud() {
@@ -617,8 +581,17 @@ $("lives").append(...range(1, LIVES).map(() => Object.assign(document.createElem
 $("again").onclick = start;
 $("next").onclick = () => state === "review" && advance();
 $("pause").onclick = () => setPaused(state === "play");
-$("log").onclick = () => showRuns($("logbox").hidden);
-$("logclose").onclick = () => showRuns(false);
+mountHistory({
+    key: HISTORY_KEY,
+    onOpen: () => setPaused(true),
+    better: betterRun,
+    columns: [
+        { head: "Chế độ", cell: h => runLabel(h.key) },
+        { head: "Đúng", cell: h => `${h.correct}/${h.total}` },
+        { head: "Thời gian", cell: h => clock(h.ms) },
+        { head: "Sai", cell: h => h.errors },
+    ],
+});
 $("resume").onclick = () => setPaused(false);
 $("mute").textContent = SFX.muted ? "🔇" : "🔊";
 $("mute").onclick = () => {
@@ -634,9 +607,7 @@ addEventListener("keydown", e => {
         e.preventDefault();
         e.target.blur();
     }
-    if (!$("logbox").hidden) return void (/^(Escape|l|L)$/.test(e.key) && showRuns(false));
-    if (e.key === "l" || e.key === "L") showRuns(true);
-    else if (e.key === "p" || e.key === "P" || e.key === "Escape") setPaused(state === "play");
+    if (e.key === "p" || e.key === "P" || e.key === "Escape") setPaused(state === "play");
     else if (e.key === "r" || e.key === "R") start();
     else if (e.key === "v" || e.key === "V") setVoice(!listening);
     else if (e.key === "Enter" && state === "done" && e.target.tagName !== "BUTTON") start();
@@ -648,10 +619,7 @@ addEventListener("keydown", e => {
     else if (e.key === "Backspace") backspace();
 });
 
-addEventListener("store-sync", () => {
-    if (state === "done") renderHistory();
-    if (!$("logbox").hidden) renderRuns();
-});
+addEventListener("store-sync", () => { if (state === "done") renderHistory(); });
 fx.resize();
 new ResizeObserver(() => fx.resize()).observe($("stage"));
 start();

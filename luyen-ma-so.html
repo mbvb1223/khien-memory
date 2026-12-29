@@ -17,7 +17,6 @@
         <select class="modebtn" id="room" title="Phòng (5 điểm)"></select>
         <select class="modebtn" id="chain" title="Chế độ: 1 phòng hoặc tự sang phòng tiếp theo đến khi hết mạng"></select>
         <select class="modebtn" id="limit" title="Thời gian cho mỗi điểm (5 hình)"></select>
-        <button class="modebtn icon" id="log" title="Lịch sử chơi (L)">📜</button>
         <button class="modebtn icon" id="pause" title="Tạm dừng (P)">⏸</button>
         <button class="modebtn icon" id="mute" title="Bật/tắt âm thanh"></button>
     </div>
@@ -46,13 +45,6 @@
             <div class="actions"><button class="btn" id="resume">Tiếp tục</button></div>
         </div>
     </div>
-    <div class="overlay" id="logbox" hidden>
-        <div class="panel wide">
-            <h1>Lịch sử chơi</h1>
-            <div class="runs" id="runs"></div>
-            <div class="actions"><button class="btn ghost" id="logclose">Đóng</button></div>
-        </div>
-    </div>
     <div class="overlay" id="done" hidden>
         <div class="panel">
             <div class="big" id="d-icon"></div>
@@ -77,6 +69,7 @@
 </div>
 <script src="assets/js/ma-so-data.js"></script>
 <script src="assets/js/store.js"></script>
+<script src="assets/js/history.js"></script>
 <script src="assets/js/sfx.js"></script>
 <script src="assets/js/fx-overlay.js"></script>
 <script src="assets/js/luyen-ma-so.js"></script>

@@ -1,5 +1,6 @@
 const PAIR_OPTIONS = [6, 8, 10];
 const BEST_KEY = "lat-the-best";
+const HISTORY_KEY = "lat-the-history";
 const SETTINGS_KEY = "lat-the-settings";
 const MISMATCH_MS = 850;
 const CARD_RATIO = .78;
@@ -158,6 +159,7 @@ function win() {
         best[bestKey()] = { moves, ms };
         saveJSON(BEST_KEY, best);
     }
+    saveRun(HISTORY_KEY, { mode: `${rangeName(tens)} · ${pairs} cặp`, moves, ms });
     const top = best[bestKey()];
     $("w-moves").textContent = moves;
     $("w-time").textContent = clock(ms);
@@ -247,6 +249,18 @@ addEventListener("keydown", e => {
     if (e.key === "p" || e.key === "P" || e.key === "Escape") setPaused(state === "play");
     else if ((e.key === "n" || e.key === "N") && e.target.tagName !== "SELECT") deal();
     else if (e.key === "Enter" && state === "won" && e.target.tagName !== "BUTTON") deal();
+});
+
+mountHistory({
+    key: HISTORY_KEY,
+    onOpen: () => setPaused(true),
+    group: h => h.mode,
+    better: (a, b) => a.moves < b.moves || (a.moves === b.moves && a.ms < b.ms),
+    columns: [
+        { head: "Chế độ", cell: h => h.mode },
+        { head: "Lượt", cell: h => h.moves },
+        { head: "Thời gian", cell: h => clock(h.ms) },
+    ],
 });
 
 resize();

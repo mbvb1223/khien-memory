@@ -123,18 +123,6 @@ select.modebtn:disabled { opacity: .4; cursor: default; }
 }
 #keys .del { grid-column: 6; grid-row: 1; width: auto; height: auto; font-size: clamp(28px, 4.4vh, 38px); }
 
-.panel.wide { max-width: 580px; }
-.runs { max-height: 56vh; overflow: auto; margin-bottom: 18px; scrollbar-width: thin; scrollbar-color: #ffffff22 transparent; }
-.runs table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.runs th {
-    position: sticky; top: 0; background: #0b1030; padding: 6px 4px;
-    font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: #7c8db5;
-}
-.runs td { padding: 6px 4px; border-top: 1px solid #ffffff12; font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
-.runs td:nth-child(2) { font-family: system-ui, sans-serif; color: #a6b4d4; }
-.runs tbody tr:first-child td { color: #67e8f9; }
-.runs .empty { color: #7c8db5; }
-
 .result { grid-template-columns: repeat(4, 1fr); }
 .result b { font-size: 22px; }
 .history { margin: -6px 0 18px; }
