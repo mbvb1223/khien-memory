@@ -6,8 +6,7 @@ const HISTORY_KEY = "thi-pi-history";
 const CONFIRM_MS = 3000;
 const ORDERS = {
     forward: { mark: "", label: "Xuôi", apply: s => s },
-    pairs: { mark: "‹", label: "‹ Ngược cặp", apply: s => s.match(/../g).reverse().join("") },
-    digits: { mark: "«", label: "« Ngược số", apply: s => [...s].reverse().join("") },
+    reverse: { mark: "‹", label: "‹ Ngược", apply: s => s.match(/../g).reverse().join("") },
 };
 
 const $ = id => document.getElementById(id);

@@ -17,7 +17,7 @@ Nhớ 500 chữ số thập phân của π bằng cách đi qua căn nhà thật
   - **Hành trình:** sơ đồ từng khu vực và đường đi.
   - **Luyện nhớ chữ số π:** sơ đồ bên trái. Bấm vào vật thì hiện 10 chữ số của vật đó, bên dưới là ô ghi chú.
 - `ma-so.html`: bảng mã. `pi.html`: bảng 500 chữ số.
-- `game.html`: danh sách game luyện bảng mã. `mua-ma-so.html`: Mưa Mã Số. `lat-the.html`: Lật thẻ. `luyen-ma-so.html`: Nhớ π. `thi-pi.html`: Thi π (tự gõ, không gợi ý, chấm khi nhấn Hoàn thành; xuôi, ngược theo cặp hoặc ngược từng số).
+- `game.html`: danh sách game luyện bảng mã. `mua-ma-so.html`: Mưa Mã Số. `lat-the.html`: Lật thẻ. `luyen-ma-so.html`: Nhớ π. `thi-pi.html`: Thi π (tự gõ, không gợi ý, chấm khi nhấn Hoàn thành; xuôi hoặc ngược theo cặp).
 
 ## Yêu cầu dành cho Claude
 
