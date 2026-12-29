@@ -35,6 +35,9 @@ const MERGE = {
         ({ ok: Math.max(x.ok || 0, y.ok || 0), miss: Math.max(x.miss || 0, y.miss || 0) })),
     "ma-so-rain-history": mergeRuns({ isBetter: higherScore }),
     "nho-pi-diem-history": mergeRuns({ isBetter: moreCorrect }),
+    "on-diem-history": mergeRuns({ isBetter: moreCorrect, recordOf: h => h.total }),
+    "so-ngau-nhien-history": mergeRuns({ isBetter: moreCorrect, recordOf: h => h.total }),
+    "pi-diem-stats": (a, b) => mergeEach(a, b, (x, y) => better(x, y, (p, q) => p.at > q.at)),
     "thi-pi-history": mergeRuns({ isBetter: moreCorrect, recordOf: h => `${orderOf(h)}-${h.total}`, listOf: orderOf }),
 };
 const KEYS = Object.keys(MERGE);
