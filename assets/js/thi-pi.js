@@ -71,7 +71,7 @@ function finish(typed) {
     saveRun(HISTORY_KEY, { key: draftKey(), order, ...run });
     recordPoints(gradePoints(typed, answer, pointAt));
     saveDraft("");
-    showResult({ ...run, isRecord, rows: reviewRows(typed) });
+    showResult({ ...run, isRecord, rows: [...reviewRows(typed), typedRow(typed, answer)] });
 }
 
 function reviewRows(typed) {

@@ -1,4 +1,5 @@
 const CONFIRM_MS = 3000;
+const MIN_LINES = 3, MAX_LINES = 5;
 
 const $ = id => document.getElementById(id);
 const pad2 = n => String(n).padStart(2, "0");
@@ -50,6 +51,11 @@ function createSheet({ limit, canType, canSubmit, onInput = () => {}, onSubmit, 
         el.textContent = text;
         $("digits").insertBefore(el, $("caret"));
     };
+    const refresh = () => {
+        $("digits").classList.toggle("odd", typed.length % 2 === 1);
+        $("digits").classList.toggle("full", typed.length >= limit());
+        $("sheet").scrollTop = $("sheet").scrollHeight;
+    };
     const press = key => {
         key.classList.remove("press");
         void key.offsetWidth;
@@ -81,7 +87,7 @@ function createSheet({ limit, canType, canSubmit, onInput = () => {}, onSubmit, 
         else $("caret").previousElementSibling.textContent += d;
         press(keys[d]);
         SFX.play("key");
-        $("sheet").scrollTop = $("sheet").scrollHeight;
+        refresh();
         onInput(typed);
     }
 
@@ -93,6 +99,7 @@ function createSheet({ limit, canType, canSubmit, onInput = () => {}, onSubmit, 
         if (typed.length % 2) pair.textContent = pair.textContent.slice(0, -1);
         else pair.remove();
         press(del);
+        refresh();
         onInput(typed);
     }
 
@@ -156,6 +163,13 @@ function createSheet({ limit, canType, canSubmit, onInput = () => {}, onSubmit, 
         }
     });
 
+    new ResizeObserver(() => {
+        const row = parseFloat(getComputedStyle($("sheet")).getPropertyValue("--row"));
+        const lines = Math.floor(($("stage").clientHeight - 16) / row);
+        $("sheet").style.setProperty("--lines", Math.min(MAX_LINES, Math.max(MIN_LINES, lines)));
+        $("sheet").scrollTop = $("sheet").scrollHeight;
+    }).observe($("stage"));
+
     return {
         voice,
         submit,
@@ -164,7 +178,7 @@ function createSheet({ limit, canType, canSubmit, onInput = () => {}, onSubmit, 
             document.body.classList.remove("finished");
             for (const el of $("digits").querySelectorAll("span")) el.remove();
             for (let i = 0; i < text.length; i += 2) addPair(text.slice(i, i + 2));
-            $("sheet").scrollTop = $("sheet").scrollHeight;
+            refresh();
             disarm();
         },
         relabel(text) {
@@ -174,11 +188,8 @@ function createSheet({ limit, canType, canSubmit, onInput = () => {}, onSubmit, 
     };
 }
 
-function digitLine(label, digits, other) {
-    const line = document.createElement("p");
-    const tag = document.createElement("span");
-    tag.textContent = label;
-    line.append(tag);
+function digitPairs(digits, other) {
+    const pairs = [];
     for (let i = 0; i < digits.length; i += 2) {
         const pair = document.createElement("b");
         for (let k = i; k < Math.min(i + 2, digits.length); k++) {
@@ -187,9 +198,26 @@ function digitLine(label, digits, other) {
             if (k < other.length && digits[k] !== other[k]) el.className = "diff";
             pair.append(el);
         }
-        line.append(pair);
+        pairs.push(pair);
     }
+    return pairs;
+}
+
+function digitLine(label, digits, other) {
+    const line = document.createElement("p"), tag = document.createElement("span");
+    tag.textContent = label;
+    line.append(tag, ...digitPairs(digits, other));
     return line;
+}
+
+function typedRow(typed, answer) {
+    const row = document.createElement("div"), name = document.createElement("small"), all = document.createElement("p");
+    row.className = "row";
+    name.textContent = `Tất cả ${typed.length} số bạn đã gõ`;
+    all.className = "all";
+    all.append(...digitPairs(typed, answer));
+    row.append(name, all);
+    return row;
 }
 
 function reviewRow(title, mine, right) {
