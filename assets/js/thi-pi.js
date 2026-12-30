@@ -25,7 +25,6 @@ const sheet = createSheet({
     canType: () => state === "play",
     canSubmit: typed => state === "play" && !!typed,
     confirmShort: () => true,
-    fitAll: true,
     onInput: typed => {
         if (typed) clock.start();
         saveDraft(typed);
