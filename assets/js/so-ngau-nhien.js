@@ -16,6 +16,7 @@ const sheet = createSheet({
     canType: () => state === "recall",
     canSubmit: typed => state === "recall" ? !!typed : state !== "done",
     confirmShort: () => state === "recall",
+    fitAll: true,
     onSubmit: typed => state === "ready" ? memorize() : state === "memorize" ? recall() : finish(typed),
 });
 
