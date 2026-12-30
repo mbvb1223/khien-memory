@@ -210,14 +210,24 @@ function digitLine(label, digits, other) {
     return line;
 }
 
-function typedRow(typed, answer) {
-    const row = document.createElement("div"), name = document.createElement("small"), all = document.createElement("p");
-    row.className = "row";
-    name.textContent = `Tất cả ${typed.length} số bạn đã gõ`;
-    all.className = "all";
-    all.append(...digitPairs(typed, answer));
-    row.append(name, all);
-    return row;
+function compareLines(typed, answer) {
+    const box = document.createElement("div"), legend = document.createElement("small");
+    box.className = "compare";
+    legend.textContent = "Trên: bạn gõ · Dưới: đáp án";
+    box.append(legend);
+    for (let i = 0; i < answer.length; i += 10) {
+        const mine = typed.slice(i, i + 10), right = answer.slice(i, i + 10);
+        const group = document.createElement("div");
+        for (const [name, digits, other] of [["mine", mine, right], ["right", right, mine]]) {
+            if (!digits) continue;
+            const line = document.createElement("p");
+            line.className = name;
+            line.append(...digitPairs(digits, other));
+            group.append(line);
+        }
+        box.append(group);
+    }
+    return box;
 }
 
 function reviewRow(title, mine, right) {
