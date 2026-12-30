@@ -71,17 +71,7 @@ function finish(typed) {
     saveRun(HISTORY_KEY, { key: draftKey(), order, ...run });
     recordPoints(gradePoints(typed, answer, pointAt));
     saveDraft("");
-    showResult({ ...run, isRecord, rows: [...reviewRows(typed), typedRow(typed, answer)] });
-}
-
-function reviewRows(typed) {
-    const rows = [];
-    for (let i = 0; i < typed.length; i += PER_POINT) {
-        const mine = typed.slice(i, i + PER_POINT), right = answer.slice(i, i + PER_POINT);
-        const point = pointAt(i / PER_POINT);
-        if (!right.startsWith(mine)) rows.push(reviewRow(`${point + 1} · ${DIEM[point]}`, mine, right));
-    }
-    return rows;
+    showResult({ ...run, isRecord, rows: [compareLines(typed, answer)] });
 }
 
 $("room").append(...[-1, ...KHU_VUC.keys()].map(r =>
